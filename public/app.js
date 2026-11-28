@@ -5845,7 +5845,8 @@ function renderToolMenu() {
   const menu = document.querySelector("#toolMenu");
   if (!menu) return;
   menu.replaceChildren();
-  STUDIO_TOOLS.forEach((tool) => {
+  // 「更具有人味」改放在排版结果顶栏，不再进这个菜单。
+  STUDIO_TOOLS.filter((tool) => tool.id !== "humanize").forEach((tool) => {
     const item = document.createElement("button");
     item.type = "button";
     item.className = "tool-menu-item";
@@ -6090,7 +6091,7 @@ function setupHumanizeFloat() {
     const target = event.target;
     if (!(target instanceof Element)) return;
     if (target === humanizeButton || humanizeButton?.contains(target)) return;
-    if (target.closest(".tool-menu-wrap")) return;
+    if (target.closest(".tool-menu-wrap, #humanizeToolButton")) return;
     humanizeRemembered = null;
   });
   document.addEventListener("pointerup", () => {
@@ -6415,6 +6416,12 @@ function setupStudioTools() {
   renderToolMenu();
   setupHumanizeFloat();
   setupHighlightFloat();
+  document.querySelector("#humanizeToolButton")?.addEventListener("click", () => {
+    const tool = STUDIO_TOOLS.find((item) => item.id === "humanize");
+    if (!tool) return;
+    closeToolMenu();
+    beginTool(tool);
+  });
   document.querySelector("#toolMenuButton")?.addEventListener("click", (event) => {
     event.stopPropagation();
     openToolMenu();

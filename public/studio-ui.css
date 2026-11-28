@@ -162,6 +162,10 @@ html.studio-embedded .studio-navigation { display:none; }
 .preview-outline.is-collapsed .preview-outline-toggle { writing-mode:vertical-rl; min-height:72px; padding:12px 4px; letter-spacing:.2em; }
 .preview-header { min-height:64px; flex:none; padding:12px 24px; gap:16px; border-bottom:1px solid var(--line); background:var(--panel); }
 .preview-header-actions { display:flex; align-items:center; gap:12px; min-width:0; }
+.preview-tool-button { display:inline-flex; align-items:center; justify-content:center; flex:none; min-height:36px; padding:4px 14px; border:1px solid rgba(255,255,255,.18); border-radius:8px; background:rgba(255,255,255,.05); color:#ebebeb; font:600 14px/20px "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif; cursor:pointer; white-space:nowrap; }
+.preview-tool-button:hover { border-color:rgba(204,255,0,.45); color:#fff; }
+html[data-site] .preview-tool-button { border:1px solid var(--site-line); background:var(--site-surface); color:var(--site-ink); }
+html[data-site] .preview-tool-button:hover { border-color:var(--site-accent-text); background:var(--site-soft); color:var(--site-ink); }
 .copy-feedback { max-width:min(420px, 46vw); white-space:normal; overflow-wrap:anywhere; line-height:1.45; text-align:right; }
 .editor-view-tabs { display:flex; flex:none; gap:4px; padding:4px; border:1px solid rgba(255,255,255,.1); border-radius:999px; background:rgba(255,255,255,.05); backdrop-filter:blur(16px); }
 .editor-view-tabs button { min-height:36px; padding:4px 14px; border:1px solid transparent; border-radius:999px; background:transparent; color:rgba(255,255,255,.6); font:500 14px/20px "Space Grotesk","Noto Sans SC",sans-serif; cursor:pointer; }
@@ -248,7 +252,7 @@ html.studio-embedded .studio-navigation { display:none; }
   .source-panel textarea { min-height:220px; scroll-margin-top:12px; scroll-margin-bottom:calc(16px + env(safe-area-inset-bottom, 0px)); }
   .insight-panel { overflow:visible; border-left:0; border-top:1px solid var(--line); }
   .properties-title { position:static; }
-  .editor-view-tabs button,.ghost-button,.accent-button,.ai-button,.copy-button { min-height:44px; }
+  .editor-view-tabs button,.ghost-button,.accent-button,.ai-button,.copy-button,.preview-tool-button { min-height:44px; }
 }
 @media(prefers-reduced-motion:reduce) { .studio-main * { scroll-behavior:auto; transition:none; } }
 

@@ -2,6 +2,8 @@
 
 ## 当前接手摘要
 
+去掉更新日志（2026-11-29，PR #114，未合并、未部署）：首页、工作台侧栏、精品模板侧栏，以及登录、常见问题、说明页、账号共用的顶栏，都不再有「更新日志」。`/changelog` 页面删掉，旧地址走现成的 404「这一页不在。」站点地图不再收这一页。`lib/changelog.ts` 还留着，只给检查锁住以前那几句，页面不读它。动森、对焦浮现、MCP、收费页隐藏和繁简用字没改。`npm run check`（19 项）和 `npx tsc --noEmit` 已通过。截图在 `docs/previews/remove-changelog/`。没登录，没真调模型，没扣积分。正式站没动。预览 PR：https://github.com/badboy0080/yocoTextDesign/pull/114
+
 远程 MCP 第一期（2026-11-29，未合并、未部署）：登录后在 `/account` 签发、列出、吊销 API Key。明文只出现一次，库里只存哈希。`/mcp` 用 Bearer，只开查积分、列主题、优化排版。成功扣这个账号 1 积分，返回结构化主题稿。没有有效钥匙不能走按 IP 的试用。额度存不上就拒绝。同一把钥匙默认每分钟 30 次。首页顶栏有 MCP 图标，说明页在 `/mcp-guide`，不占用 `/mcp`。说明页在「在 Cursor 里添加」后面有一段可复制提示词，只有占位符，没有真钥匙。分支已在 master `f41f26f` 上，没有新的主线提交，没有强推。缓存号仍是 `normalize-focus-v1`。`npm run check`（19 项）和 `npx tsc --noEmit` 已通过。截图在 `docs/previews/mcp-account/` 和 `docs/previews/mcp-guide/`。没真调 DeepSeek，没打正式站改数据。不要合 master。
 
 优化排版入场（2026-11-29，未合并、未部署）：loading 没动。成功后文字和图案留在原位，从模糊、略微偏下、半透明对焦到清晰。大约每 100 字一批，一批 1 到 2 秒，下一批隔 1 秒。中文按词或短短语，不把「排版」「公众号」拆开。滚动仍跟着走，用户自己滚就停。失败不播。减少动效直接出全文。`npm run check`（18 项）已通过。截图在 `docs/previews/normalize-focus/`。没登录，没真调 DeepSeek，没扣积分。11 月 23 日和 11 月 26 日那两句「本次尚未上线」没改。正式站没动。
@@ -233,6 +235,14 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 
 ## 最近 5 次工作记录
 
+### 2026-11-29 去掉更新日志
+
+- 想做什么：站点上不要再出现「更新日志」，`/changelog` 也不再提供。只开预览 PR，不合、不部署、不打正式站。
+- 做成了什么：首页顶栏、工作台侧栏、精品模板侧栏、账号外壳顶栏都拿掉这个入口。页面文件删了，旧地址是现成 404。站点地图不再收 `/changelog`。检查改成：这些地方再出现入口或页面就失败。动森样式、对焦浮现、MCP、收费页隐藏、繁简用字没改。
+- 改了哪些文件：`app/home-landing.tsx`、`components/account-layout.tsx`、`components/works-frame.tsx`、`public/studio.html`、`app/sitemap.ts`、`lib/site-seo.ts`、`app/account.css`、`app/changelog/page.tsx`（删除）、`scripts/check-island-changelog.js`、`docs/previews/remove-changelog/`、`handoff-log.md`、`handoff-archive.md`。
+- 如何验证：`npm run check` 19 项通过。`npx tsc --noEmit` 通过。本地看了首页白天、黑夜、390 宽，以及工作台和常见问题顶栏。导航里是精品模板、工作室、MCP，没有更新日志。`/changelog` 返回 404，页面写「这一页不在。」站点地图没有这一页。没登录，没真调模型，没扣积分。
+- 待办/风险：预览 PR https://github.com/badboy0080/yocoTextDesign/pull/114 还开着，没有合并，没有部署。没在正式站验证。
+
 ### 2026-11-29 入场改成原位对焦
 
 - 想做什么：排版成功后不要再从下面喷出来。字留在最终位置，从模糊、略微偏下、半透明对焦变清晰。长文仍按大约 100 字一批。失败不播。减少动效直接出全文。滚动跟随留着。只开 PR，不合、不部署。
@@ -264,11 +274,3 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 - 改了哪些文件：`public/themes.js`、`public/styles.css`、`public/app.js`、`public/studio.html`、`lib/deepseek-normalizer.js`、`scripts/check-island-changelog.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`CONTEXT.md`、`docs/previews/island-decor/06-island-white-day.png`、`docs/previews/island-decor/07-island-white-night.png`、`docs/previews/island-decor/08-island-white-copy.png`、`handoff-log.md`、`workUp.md`。
 - 如何验证：`npm run check` 15 项通过。本地工作台贴了一篇带动森装饰的稿，没登录，没点优化。量到白天外壳 #F5EFE3、夜间外壳 #0F0C0A，纸面都是 #FFFFFF。点了「复制排版」，复制稿外层底也是 #FFFFFF。
 - 待办/风险：PR #106 还没合并，没部署，没贴微信，没真调 DeepSeek。
-
-### 2026-11-21 划选弹窗字看清、拖字号不再闪
-
-- 想做什么：划选弹窗里「标重点」黑底看不清字。拖字号滑块时弹窗一直闪。只开 PR，不合并不部署。
-- 做成了什么：黑底的「标重点」、选中的「取消重点」和选中的标题级别改成白字。白底按钮仍是深字。白天黑夜都这样，因为这个弹窗本来就是浅底。拖滑块时弹窗停在原地，字号仍实时变。松手后才按新选区摆一次。
-- 改了哪些文件：`public/site-chrome.css`、`public/app.js`、`public/block-style.js`、`public/studio.html`、`scripts/check-selection-popup.js`、`scripts/check-mobile-layout.js`、`docs/previews/selection-popup/`、`handoff-log.md`、`handoff-archive.md`。
-- 如何验证：`npm run check` 通过。无头 Chrome 打开工作台，用示例文章，没登录，没调优化。白天和黑夜「标重点」都是白字黑底，「复制」仍是深字浅底。已经是重点时，「取消重点」是白字黑底，「标重点」变成浅底深字。拖滑块的 10 步里，弹窗上边和左边都没动，字号从 16 升到 48，没有来回跳，也没有消失。松手后弹窗还在，并按变大后的选区摆了一次。接到含 #104 的 master 后，冲突只在交接日志，弹窗样式没再改。
-- 待办/风险：PR https://github.com/badboy0080/yocoTextDesign/pull/105 已开，没有合并，没有部署。字号仍改整块，不是只改划中的几个字。

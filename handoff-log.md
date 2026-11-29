@@ -2,6 +2,8 @@
 
 ## 当前接手摘要
 
+优化排版入场（2026-11-29，未合并、未部署）：loading 没动。成功后文字和图案留在原位，从模糊、略微偏下、半透明对焦到清晰。大约每 100 字一批，一批 1 到 2 秒，下一批隔 1 秒。中文按词或短短语，不把「排版」「公众号」拆开。滚动仍跟着走，用户自己滚就停。失败不播。减少动效直接出全文。`npm run check`（18 项）已通过。截图在 `docs/previews/normalize-focus/`。没登录，没真调 DeepSeek，没扣积分。11 月 23 日和 11 月 26 日那两句「本次尚未上线」没改。正式站没动。
+
 去 AI 味入口挪位（2026-11-28，未合并、未部署）：工具菜单里原来的「更具有人味」挪到排版结果顶上，「手机预览」和「复制排版」之间。菜单里不再列这一条。菜单里本来也没有别的工具，所以打开后是空的。「工具」按钮还在。点新按钮仍走原来的对比，文案、说明、1 积分和 `/api/tools` 没改。原文划词的「去AI味」没动。样式和脚本缓存号是 `deai-toolbar-v1`。`npm run check`（18 项）已通过。截图在 `docs/previews/deai-toolbar/`。没登录，没真调 DeepSeek，没扣积分。更新日志没改。正式站没动。
 
 优化排版入场（2026-11-27，未合并、未部署）：loading 没动。成功后文字和图案从结果区下方同一个点喷出，透明度从无到有，落到文中的位置。堆到哪里，结果区滚动条就跟到哪里；用户自己拖滚动条后不再抢。失败不播入场，三句提示没改。减少动效时直接显示。`npm run check`（17 项）已通过。截图在 `docs/previews/normalize-spray/`。没登录，没真调 DeepSeek，没扣积分。11 月 23 日和 11 月 26 日那两句「本次尚未上线」没改。正式站没动。
@@ -229,6 +231,14 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 
 ## 最近 5 次工作记录
 
+### 2026-11-29 入场改成原位对焦
+
+- 想做什么：排版成功后不要再从下面喷出来。字留在最终位置，从模糊、略微偏下、半透明对焦变清晰。长文仍按大约 100 字一批。失败不播。减少动效直接出全文。滚动跟随留着。只开 PR，不合、不部署。
+- 做成了什么：按词或短短语分段，「排版」「公众号」「放进去」和英文词、网址都不拆开。一批仍是 100 字、1 到 2 秒，下一批隔 1 秒。缓存号改成 `normalize-focus-v1`。日志 11 月 27 日那句改成原位对焦，仍写「本次尚未上线」。11 月 23 日和 11 月 26 日没改。「更具有人味」的位置、文案、积分和接口没动。
+- 改了哪些文件：`public/app.js`、`public/studio-ui.css`、`public/studio.html`、`lib/changelog.ts`、`scripts/check-normalize-motion.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`scripts/check-site-chrome.js`、`docs/previews/normalize-focus/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
+- 如何验证：`npm run check` 18 项通过。本地静态页用示例文章，没有调用优化。白天中途前半清晰、后半仍模糊；结束后全文清晰。夜间外壳是暖黑，纸面全文清晰。减少动效没有对焦层，直接出全文。滚动条在入场中从 0 跟到 137，滚轮之后停在 137。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：只开了预览 PR，没有合并，没有部署。合进 master 会自动上正式站。没在正式站点浏览器里看。
+
 ### 2026-11-27 入场改成从下方一点喷出，滚动跟着走
 
 - 想做什么：loading 不动。成功后不要再从四周飞入。文字从结果区下方同一个点喷出，透明度从无到有，落到自己的位置。图案跟所在批次一起入场。滚动条跟着最新在堆的内容走，堆完交给用户；用户自己拖了滚动条就不要抢。失败不播。减少动效直接显示。只开 PR，不合、不部署。
@@ -260,12 +270,3 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 - 改了哪些文件：`public/site-chrome.css`、`public/app.js`、`public/block-style.js`、`public/studio.html`、`scripts/check-selection-popup.js`、`scripts/check-mobile-layout.js`、`docs/previews/selection-popup/`、`handoff-log.md`、`handoff-archive.md`。
 - 如何验证：`npm run check` 通过。无头 Chrome 打开工作台，用示例文章，没登录，没调优化。白天和黑夜「标重点」都是白字黑底，「复制」仍是深字浅底。已经是重点时，「取消重点」是白字黑底，「标重点」变成浅底深字。拖滑块的 10 步里，弹窗上边和左边都没动，字号从 16 升到 48，没有来回跳，也没有消失。松手后弹窗还在，并按变大后的选区摆了一次。接到含 #104 的 master 后，冲突只在交接日志，弹窗样式没再改。
 - 待办/风险：PR https://github.com/badboy0080/yocoTextDesign/pull/105 已开，没有合并，没有部署。字号仍改整块，不是只改划中的几个字。
-
-### 2026-11-21 精品模板外壳对齐工作台
-
-- 想做什么：精品模板还是旧的黑底石灰风格。按工作台已经改好的暖米 / 暖黑改外壳，能走到的旧页面一起换。筛选、打开和模板内容不变。不要把「杂志编辑部」加回筛选。只开 PR，不合并不部署。
-- 做成了什么：`/works` 侧栏、顶栏、日夜开关、筛选胶囊、卡片框和详情弹窗改用站点外壳。模板纸色不跟日夜变。登录、注册、常见问题、公众号答案页和找不到页面也换成同一套。窄屏导航不再把「精品模板」拆成两行。
-- 改了哪些文件：`app/works.css`、`components/works-frame.tsx`、`components/works-gallery.tsx`、`app/account.css`、`components/account-layout.tsx`、`app/gongzhonghao-paiban/landing.css`、`app/not-found.tsx`、`docs/previews/works-shell/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
-- 如何验证：`npm run check` 13 项通过。本地打开精品模板白天、黑夜、390 宽、点「清氧绿」、点开第一张详情。筛选没有「杂志编辑部」。对照了工作台白天 1440 和黑夜 1280。登录日夜、注册、常见问题、答案页、404 也看过。没登录，没点优化排版，没调 DeepSeek。
-- 待办/风险：PR https://github.com/badboy0080/yocoTextDesign/pull/104 已 squash 合进 master `d60153f`，没有部署。首页、工作台内部、后台、漏斗、订阅跳转和邀请弹窗没改。这台没有宋体，截图标题会落到文泉驿，和工作台是同一台对照。
-

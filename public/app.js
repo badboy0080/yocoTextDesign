@@ -2712,8 +2712,8 @@ const NORMALIZE_LOADING_PHRASES = [
 ];
 const RAIN_BATCH_CHARS = 100;
 const RAIN_BATCH_GAP_MS = 1000;
-const RAIN_CHAR_STAGGER_MS = 6;
-const RAIN_FLY_MS = 420;
+const RAIN_CHAR_STAGGER_MS = 8;
+const RAIN_FLY_MS = 720;
 const RAIN_DECOR_SELECTOR = [
   ".texture-num",
   ".texture-rule",
@@ -2736,19 +2736,54 @@ const RAIN_DECOR_SELECTOR = [
 ].join(",");
 const RAIN_WHOLE_SELECTOR = ".ac-tag, .fake-image";
 
+function focusHanCount(text) {
+  let count = 0;
+  for (const ch of String(text || "")) {
+    if (/\p{Script=Han}/u.test(ch)) count += 1;
+  }
+  return count;
+}
+
+function focusIsSpace(text) {
+  return /^\s+$/u.test(text);
+}
+
+function focusShouldJoin(prev, piece) {
+  if (!prev || focusIsSpace(prev) || !piece || focusIsSpace(piece)) return false;
+  if (/^[\p{P}\p{S}]+$/u.test(piece)) return true;
+  if (/^https?:\/\/\S*$/i.test(prev) && !/\s/u.test(piece) && focusHanCount(piece) === 0) return true;
+  if (/^https?:?$/i.test(prev) && /^[/:]+$/u.test(piece)) return true;
+  if ([...piece].length === 1 && /\p{Script=Han}/u.test(piece) && !/[\p{P}\p{S}]$/u.test(prev)) {
+    const prevHan = focusHanCount(prev);
+    if (prevHan > 0 && prevHan < 4) return true;
+  }
+  return false;
+}
+
+function packFocusUnits(text) {
+  const source = String(text || "");
+  if (!source) return [];
+  let parts = [];
+  try {
+    const segmenter = new Intl.Segmenter("zh-Hans", { granularity: "word" });
+    parts = [...segmenter.segment(source)].map((part) => part.segment);
+  } catch {
+    parts = source.match(/\s+|[A-Za-z0-9]+(?:[./:#_+-][A-Za-z0-9]+)*|[\u3400-\u9fff]{1,4}|[^\s]/g) || [source];
+  }
+  const units = [];
+  for (const piece of parts) {
+    if (!piece) continue;
+    const prev = units.length ? units[units.length - 1] : "";
+    if (focusShouldJoin(prev, piece)) units[units.length - 1] = prev + piece;
+    else units.push(piece);
+  }
+  return units;
+}
+
 function rainDelayMs(charIndex) {
   const batch = Math.floor(charIndex / RAIN_BATCH_CHARS);
   const slot = charIndex - batch * RAIN_BATCH_CHARS;
   return batch * RAIN_BATCH_GAP_MS + slot * RAIN_CHAR_STAGGER_MS;
-}
-
-function sprayOrigin(scroller) {
-  const width = scroller.clientWidth;
-  const height = scroller.clientHeight;
-  return {
-    x: scroller.scrollLeft + width / 2,
-    y: scroller.scrollTop + Math.max(0, height - 28),
-  };
 }
 
 function rainScroller() {
@@ -2780,7 +2815,6 @@ let rainMotion = false;
 let rainFollow = false;
 let rainPlannedScroll = null;
 let rainAnchor = null;
-let rainOriginKey = "";
 let rainScrollUnbind = null;
 let rainFollowFrame = 0;
 let rainStartedAt = 0;
@@ -2880,13 +2914,6 @@ function tagRain(el, index, kind) {
   el.classList.add(kind === "decor" ? "rain-decor" : "rain-piece");
 }
 
-function writeSpray(el, origin) {
-  const point = rainLayout.get(el);
-  if (!point) return;
-  el.style.setProperty("--rain-x", `${Math.round(origin.x - point.x)}px`);
-  el.style.setProperty("--rain-y", `${Math.round(origin.y - point.y)}px`);
-}
-
 function rememberSprayLayout(scroller) {
   const host = scroller.getBoundingClientRect();
   articlePage.querySelectorAll("[data-rain-index]").forEach((el) => {
@@ -2971,15 +2998,11 @@ function followNormalizeStack(token, scroller, total) {
   const elapsed = performance.now() - rainStartedAt;
   const motionEnd = (total > 0 ? rainDelayMs(Math.max(0, total - 1)) : 0) + RAIN_FLY_MS;
   let leading = null;
-  const waiting = [];
   articlePage.querySelectorAll("[data-rain-index]").forEach((el) => {
     const index = Number(el.dataset.rainIndex);
     if (!Number.isFinite(index)) return;
     if (!rainLayout.has(el)) return;
-    if (rainDelayMs(index) > elapsed) {
-      waiting.push(el);
-      return;
-    }
+    if (rainDelayMs(index) > elapsed) return;
     if (!el.classList.contains("rain-piece")) return;
     const point = rainLayout.get(el);
     if (!leading || index >= leading.index) leading = { index, y: point.y };
@@ -2995,14 +3018,6 @@ function followNormalizeStack(token, scroller, total) {
         rainAnchor = next;
         scroller.scrollTop = next;
       }
-    }
-  }
-  if (waiting.length) {
-    const origin = sprayOrigin(scroller);
-    const key = `${Math.round(origin.x)}:${Math.round(origin.y)}`;
-    if (key !== rainOriginKey) {
-      rainOriginKey = key;
-      waiting.forEach((el) => writeSpray(el, origin));
     }
   }
   if (elapsed < motionEnd) {
@@ -3053,18 +3068,20 @@ function armNormalizeRain() {
     if (node.nodeType === 3) {
       const text = node.textContent || "";
       if (!text || !node.parentNode) return;
+      const units = packFocusUnits(text);
+      if (!units.some((unit) => visibleCharCount(unit) > 0)) return;
       const frag = document.createDocumentFragment();
       let changed = false;
-      for (const ch of text) {
-        if (/\s/.test(ch)) {
-          frag.append(document.createTextNode(ch));
+      for (const unit of units) {
+        if (!visibleCharCount(unit)) {
+          frag.append(document.createTextNode(unit));
           continue;
         }
         const span = document.createElement("span");
         span.className = "rain-char";
-        span.textContent = ch;
+        span.textContent = unit;
         tagRain(span, charIndex, "piece");
-        charIndex += 1;
+        charIndex += visibleCharCount(unit);
         frag.append(span);
         changed = true;
       }
@@ -3108,9 +3125,6 @@ function armNormalizeRain() {
   articlePage.style.setProperty("--rain-fly", `${RAIN_FLY_MS}ms`);
   articlePage.classList.add("is-raining", "is-rain-measuring");
   rememberSprayLayout(scroller);
-  const origin = sprayOrigin(scroller);
-  rainOriginKey = `${Math.round(origin.x)}:${Math.round(origin.y)}`;
-  articlePage.querySelectorAll("[data-rain-index]").forEach((el) => writeSpray(el, origin));
   articlePage.classList.remove("is-rain-measuring");
   rainStartedAt = performance.now();
   rainMotion = true;

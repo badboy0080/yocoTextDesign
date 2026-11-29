@@ -958,26 +958,28 @@ html[data-site] .preview-stage.is-phone-preview.is-normalizing .normalize-loadin
   to { opacity: 1; }
 }
 
-/* 成功后：字和图案从结果区下方同一个点喷出，透明度从 0 到 1，落到文中的位置。用 translate，免得盖掉装饰自己的 transform。 */
+/* 成功后：字和图案留在原位，从模糊、略微偏下、半透明对焦到清晰。用 translate，免得盖掉装饰自己的 transform。 */
 .article-page.is-rain-measuring .rain-piece,
 .article-page.is-rain-measuring .rain-decor::before,
 .article-page.is-rain-measuring .rain-decor::after {
   animation: none !important;
   opacity: 1 !important;
+  filter: none !important;
   translate: none !important;
 }
 .article-page.is-raining .rain-piece {
-  animation: yooco-rain var(--rain-fly, 420ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: yooco-focus var(--rain-fly, 720ms) cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--rain-delay, 0ms);
 }
 .article-page.is-raining .rain-char {
   display: inline-block;
-  white-space: pre;
+  white-space: pre-wrap;
   vertical-align: baseline;
+  max-width: 100%;
 }
 .article-page.is-raining .rain-decor::before,
 .article-page.is-raining .rain-decor::after {
-  animation: yooco-rain var(--rain-fly, 420ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: yooco-focus var(--rain-fly, 720ms) cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--rain-delay, 0ms);
 }
 .article-page.is-raining .rain-mark {
@@ -992,14 +994,9 @@ html[data-site] .preview-stage.is-phone-preview.is-normalizing .normalize-loadin
   pointer-events: none;
 }
 .article-page.is-raining .rain-mark .rain-char { position: relative; z-index: 1; }
-.article-page.is-rain-soft { animation: yooco-rain-soft 180ms ease both; }
-@keyframes yooco-rain {
-  from { opacity: 0; translate: var(--rain-x, 0px) var(--rain-y, 72px); }
-  to { opacity: 1; translate: 0 0; }
-}
-@keyframes yooco-rain-soft {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes yooco-focus {
+  from { opacity: 0.28; filter: blur(10px); translate: 0 8px; }
+  to { opacity: 1; filter: blur(0); translate: 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .normalize-loading-char,
@@ -1009,6 +1006,7 @@ html[data-site] .preview-stage.is-phone-preview.is-normalizing .normalize-loadin
   .article-page.is-raining .rain-decor::after {
     animation: none !important;
     opacity: 1 !important;
+    filter: none !important;
     translate: none !important;
   }
   .normalize-loading-bars i {

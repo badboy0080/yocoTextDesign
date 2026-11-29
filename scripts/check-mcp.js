@@ -80,6 +80,24 @@ for (const piece of [
   assert(guide.includes(piece), `说明页要写明：${piece}`);
 }
 assert(!existsSync(new URL("../app/mcp/page.tsx", import.meta.url)), "说明页不能占用 /mcp");
+assert(guide.includes("AgentPrompt"), "说明页要放上可复制提示词");
+const prompt = read("app/mcp-guide/agent-prompt.tsx");
+assert(prompt.includes("发给个人 agent 的提示词"), "提示词一节要有标题");
+assert(prompt.includes("navigator.clipboard.writeText"), "提示词要能复制");
+assert(prompt.includes(">复制<"), "提示词要有复制按钮");
+for (const piece of [
+  "yooco_credits",
+  "yooco_themes",
+  "yooco_normalize",
+  "https://www.yoooco.com/mcp",
+  "不要走未登录试用",
+  "不是可直接粘贴到公众号的 HTML",
+  "成功会扣 1 积分",
+  "额度存不上",
+]) {
+  assert(prompt.includes(piece), `可复制提示词要写明：${piece}`);
+}
+assert(!/yooco_[A-Za-z0-9_-]{16,}/.test(prompt), "提示词里不能写真实钥匙");
 
 for (const relative of ["app/mcp/route.ts", "lib/mcp-http.js", "lib/mcp-api-keys.js", "lib/mcp-themes.js"]) {
   const source = read(relative);

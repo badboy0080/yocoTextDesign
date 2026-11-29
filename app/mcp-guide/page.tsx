@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AccountLayout } from "@/components/account-layout";
 import { absoluteUrl } from "@/lib/site-seo";
+import { AgentPrompt } from "./agent-prompt";
 
 const title = "远程 MCP | Yooco";
 const description = "在 Cursor 里用 API Key 连接 Yooco 远程 MCP：查积分、列主题、优化排版。";
@@ -47,6 +48,8 @@ export default function McpGuidePage() {
             <li>值是 <code>Bearer</code>，加一个空格，再加签发时看到的钥匙。</li>
           </ol>
         </section>
+
+        <AgentPrompt />
 
         <section>
           <h2>可以调用的工具</h2>

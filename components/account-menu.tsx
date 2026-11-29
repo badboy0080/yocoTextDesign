@@ -49,6 +49,7 @@ export function AccountMenu() {
         </button>
         {open ? (
           <div className="account-menu-popover" role="menu">
+            <Link href="/account" role="menuitem" onClick={() => setOpen(false)}>API Key</Link>
             <button type="button" role="menuitem" onClick={logout}>退出</button>
           </div>
         ) : null}

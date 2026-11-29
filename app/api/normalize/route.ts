@@ -20,16 +20,30 @@ function trialHeaders(): Record<string, string> {
 }
 
 export async function GET(request: Request) {
-  const trial = await peekNormalizeQuota(request);
-  return Response.json(
-    {
-      ok: true,
-      trial,
-      credits: trial.credits,
-      upgrade: trial.remaining === 0 ? UPGRADE_OFFER : undefined,
-    },
-    { headers: trialHeaders() },
-  );
+  try {
+    const trial = await peekNormalizeQuota(request);
+    return Response.json(
+      {
+        ok: true,
+        trial,
+        credits: trial.credits,
+        upgrade: trial.remaining === 0 ? UPGRADE_OFFER : undefined,
+      },
+      { headers: trialHeaders() },
+    );
+  } catch (error) {
+    const known = error instanceof AppError;
+    return Response.json(
+      {
+        ok: false,
+        error: {
+          code: known ? error.code : "INTERNAL_ERROR",
+          message: known ? error.message : "服务出现意外错误，请稍后重试。",
+        },
+      },
+      { status: known ? error.status : 500, headers: trialHeaders() },
+    );
+  }
 }
 
 export async function POST(request: Request) {

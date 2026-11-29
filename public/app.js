@@ -5403,6 +5403,19 @@ async function showLocalAccount() {
     more.setAttribute("aria-expanded", open ? "true" : "false");
   });
   document.querySelector("#studioProfile")?.addEventListener("click", closeMenu);
+  document.querySelector("#studioApiKeys")?.addEventListener("click", () => {
+    closeMenu();
+    const url = "/account";
+    try {
+      if (window.top && window.top !== window) {
+        window.top.location.assign(url);
+        return;
+      }
+    } catch {
+      /* 顶层打不开就在当前页走 */
+    }
+    location.assign(url);
+  });
   const goToLogin = () => {
     const url = "/login";
     try {

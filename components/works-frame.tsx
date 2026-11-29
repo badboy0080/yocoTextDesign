@@ -164,6 +164,7 @@ export function WorksFrame() {
               {menuOpen ? (
                 <div className="works-account-popover" role="menu">
                   <button type="button" role="menuitem" onClick={() => setMenuOpen(false)}>个人信息</button>
+                  <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); location.href = "/account"; }}>API Key</button>
                   <button
                     type="button"
                     role="menuitem"

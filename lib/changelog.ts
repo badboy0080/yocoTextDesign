@@ -7,7 +7,7 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-11-27",
-    summary: "优化排版时，纸面先显示等待提示；排好后，文字和图案从四周落入位置。本次尚未上线。",
+    summary: "优化排版时，纸面先显示等待提示；排好后，文字和图案留在原位，从模糊略微偏下对焦变清晰。本次尚未上线。",
   },
   {
     date: "2026-11-26",

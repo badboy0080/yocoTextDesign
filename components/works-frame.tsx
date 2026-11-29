@@ -120,9 +120,6 @@ export function WorksFrame() {
           <a href="/works" className="is-active" aria-current="page">
             <span>精品模板</span>
           </a>
-          <a href="/changelog">
-            <span>更新日志</span>
-          </a>
         </nav>
         {account ? (
           <div className="works-account">
@@ -164,6 +161,7 @@ export function WorksFrame() {
               {menuOpen ? (
                 <div className="works-account-popover" role="menu">
                   <button type="button" role="menuitem" onClick={() => setMenuOpen(false)}>个人信息</button>
+                  <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); location.href = "/account"; }}>API Key</button>
                   <button
                     type="button"
                     role="menuitem"

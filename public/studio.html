@@ -11,7 +11,7 @@
     <script src="./site-theme-boot.js?v=site-paper-v2"></script>
     <link rel="stylesheet" href="./design-tokens.css?v=dimensional-v11" />
     <link rel="stylesheet" href="./styles.css?v=island-v4" />
-    <link rel="stylesheet" href="./studio-ui.css?v=normalize-motion-v1" />
+    <link rel="stylesheet" href="./studio-ui.css?v=normalize-focus-v1" />
     <link rel="stylesheet" href="./site-chrome.css?v=selection-popup-v1" />
     <script>if (window.self !== window.top) document.documentElement.classList.add("studio-embedded");</script>
   </head>
@@ -19,7 +19,7 @@
     <div class="studio-layout">
       <aside class="studio-navigation" aria-label="网站导航">
         <a class="studio-logo" href="/" aria-label="Yooco 首页"><img class="yooco-brand-bubble" src="./yooco-mark-lime.svg" alt="" width="40" height="32" /><span class="yooco-brand-word">Yooco</span></a>
-        <nav><a href="/studio.html" aria-current="page">工作台</a><a href="/works">精品模板</a><a href="/changelog">更新日志</a></nav>
+        <nav><a href="/studio.html" aria-current="page">工作台</a><a href="/works">精品模板</a></nav>
         <section class="studio-history" id="historyRail" aria-labelledby="historyTitle">
           <h2 id="historyTitle">历史</h2>
           <p class="history-status" id="historyStatus" role="status"></p>
@@ -54,6 +54,7 @@
               </button>
               <div class="studio-account-popover" id="studioAccountPopover" role="menu" hidden>
                 <button type="button" role="menuitem" id="studioProfile">个人信息</button>
+                <button type="button" role="menuitem" id="studioApiKeys">API Key</button>
                 <button type="button" role="menuitem" id="studioLogout">退出登录</button>
               </div>
             </div>
@@ -121,6 +122,7 @@
                 <button type="button" id="sourceViewTab" role="tab" aria-selected="false" aria-controls="sourcePanel" tabindex="-1">原文</button>
               </div>
               <button type="button" class="phone-preview-toggle" id="phonePreviewToggle" aria-pressed="false">手机预览</button>
+              <button type="button" class="preview-tool-button" id="humanizeToolButton">更具有人味</button>
             </div>
             <div class="preview-header-actions">
               <p class="copy-feedback" id="copyFeedback" role="status"></p>
@@ -464,7 +466,7 @@
     <script src="./samples/sample-try.js?v=sample-yooco-article-v1"></script>
     <script src="./block-style.js?v=selection-popup-v1"></script>
     <script src="./slash-cards.js?v=smart-grid-v1"></script>
-    <script src="./app.js?v=island-motion-v1"></script>
+    <script src="./app.js?v=island-focus-v1"></script>
     <script src="./preview-outline.js?v=outline-search-v1"></script>
   </body>
 </html>

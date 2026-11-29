@@ -2832,8 +2832,8 @@ const NORMALIZE_LOADING_PHRASES = [
 ];
 const RAIN_BATCH_CHARS = 100;
 const RAIN_BATCH_GAP_MS = 1000;
-const RAIN_CHAR_STAGGER_MS = 6;
-const RAIN_FLY_MS = 420;
+const RAIN_CHAR_STAGGER_MS = 8;
+const RAIN_FLY_MS = 720;
 const RAIN_DECOR_SELECTOR = [
   ".texture-num",
   ".texture-rule",
@@ -2856,29 +2856,61 @@ const RAIN_DECOR_SELECTOR = [
 ].join(",");
 const RAIN_WHOLE_SELECTOR = ".ac-tag, .fake-image";
 
+function focusHanCount(text) {
+  let count = 0;
+  for (const ch of String(text || "")) {
+    if (/\p{Script=Han}/u.test(ch)) count += 1;
+  }
+  return count;
+}
+
+function focusIsSpace(text) {
+  return /^\s+$/u.test(text);
+}
+
+function focusShouldJoin(prev, piece) {
+  if (!prev || focusIsSpace(prev) || !piece || focusIsSpace(piece)) return false;
+  if (/^[\p{P}\p{S}]+$/u.test(piece)) return true;
+  if (/^https?:\/\/\S*$/i.test(prev) && !/\s/u.test(piece) && focusHanCount(piece) === 0) return true;
+  if (/^https?:?$/i.test(prev) && /^[/:]+$/u.test(piece)) return true;
+  if ([...piece].length === 1 && /\p{Script=Han}/u.test(piece) && !/[\p{P}\p{S}]$/u.test(prev)) {
+    const prevHan = focusHanCount(prev);
+    if (prevHan > 0 && prevHan < 4) return true;
+  }
+  return false;
+}
+
+function packFocusUnits(text) {
+  const source = String(text || "");
+  if (!source) return [];
+  let parts = [];
+  try {
+    const segmenter = new Intl.Segmenter("zh-Hans", { granularity: "word" });
+    parts = [...segmenter.segment(source)].map((part) => part.segment);
+  } catch {
+    parts = source.match(/\s+|[A-Za-z0-9]+(?:[./:#_+-][A-Za-z0-9]+)*|[\u3400-\u9fff]{1,4}|[^\s]/g) || [source];
+  }
+  const units = [];
+  for (const piece of parts) {
+    if (!piece) continue;
+    const prev = units.length ? units[units.length - 1] : "";
+    if (focusShouldJoin(prev, piece)) units[units.length - 1] = prev + piece;
+    else units.push(piece);
+  }
+  return units;
+}
+
 function rainDelayMs(charIndex) {
   const batch = Math.floor(charIndex / RAIN_BATCH_CHARS);
   const slot = charIndex - batch * RAIN_BATCH_CHARS;
   return batch * RAIN_BATCH_GAP_MS + slot * RAIN_CHAR_STAGGER_MS;
 }
 
-function rainVector(index) {
-  const cursor = Math.abs(index);
-  const edge = cursor % 8;
-  const dist = 168 + (cursor % 7) * 28;
-  const slip = ((cursor * 13) % 48) - 24;
-  const table = [
-    [slip, -dist],
-    [dist, slip],
-    [slip, dist],
-    [-dist, slip],
-    [-dist, -Math.round(dist * 0.72)],
-    [dist, -Math.round(dist * 0.72)],
-    [-dist, Math.round(dist * 0.65)],
-    [dist, Math.round(dist * 0.65)],
-  ];
-  const pair = table[edge];
-  return [`${pair[0]}px`, `${pair[1]}px`];
+function rainScroller() {
+  if (previewStage?.classList.contains("is-phone-preview")) {
+    return previewStage.querySelector(".web-preview") || previewStage;
+  }
+  return previewStage;
 }
 
 function prefersReducedMotion() {
@@ -2898,6 +2930,14 @@ let normalizePhraseTimer = 0;
 let normalizePhraseIndex = 0;
 let rainToken = 0;
 let rainTimer = 0;
+const rainLayout = new WeakMap();
+let rainMotion = false;
+let rainFollow = false;
+let rainPlannedScroll = null;
+let rainAnchor = null;
+let rainScrollUnbind = null;
+let rainFollowFrame = 0;
+let rainStartedAt = 0;
 
 function normalizeLoadingEl() {
   return document.querySelector("#normalizeLoading");
@@ -2987,32 +3027,143 @@ function endNormalizeLoading() {
   if (normalizeLoadingHome && loading.parentElement !== normalizeLoadingHome) normalizeLoadingHome.prepend(loading);
 }
 
-function paintRainPiece(el, index, salt) {
-  const pair = rainVector(index + salt * 5);
-  el.style.setProperty("--rain-x", pair[0]);
-  el.style.setProperty("--rain-y", pair[1]);
-  el.style.setProperty("--rain-delay", `${rainDelayMs(Math.max(0, index))}ms`);
-  el.classList.add("rain-piece");
+function tagRain(el, index, kind) {
+  const at = Math.max(0, index);
+  el.dataset.rainIndex = String(at);
+  el.style.setProperty("--rain-delay", `${rainDelayMs(at)}ms`);
+  el.classList.add(kind === "decor" ? "rain-decor" : "rain-piece");
+}
+
+function rememberSprayLayout(scroller) {
+  const host = scroller.getBoundingClientRect();
+  articlePage.querySelectorAll("[data-rain-index]").forEach((el) => {
+    const box = el.getBoundingClientRect();
+    if (box.width < 0.5 && box.height < 0.5) return;
+    rainLayout.set(el, {
+      x: box.left - host.left + scroller.scrollLeft + box.width / 2,
+      y: box.top - host.top + scroller.scrollTop + box.height / 2,
+    });
+  });
+}
+
+function releaseRainFollow() {
+  rainFollow = false;
+  rainPlannedScroll = null;
+  rainAnchor = null;
+  if (rainScrollUnbind) {
+    rainScrollUnbind();
+    rainScrollUnbind = null;
+  }
+}
+
+function stopRainMotion() {
+  rainMotion = false;
+  releaseRainFollow();
+  if (rainFollowFrame) {
+    window.cancelAnimationFrame(rainFollowFrame);
+    rainFollowFrame = 0;
+  }
+  if (rainTimer) {
+    window.clearTimeout(rainTimer);
+    rainTimer = 0;
+  }
+}
+
+function bindRainScroll(scroller) {
+  if (rainScrollUnbind) releaseRainFollow();
+  rainFollow = true;
+  const baseTop = scroller.scrollTop;
+  const onScroll = () => {
+    if (!rainFollow) return;
+    const expected = rainPlannedScroll != null ? rainPlannedScroll : rainAnchor;
+    if (expected != null && Math.abs(scroller.scrollTop - expected) <= 4) {
+      rainPlannedScroll = null;
+      return;
+    }
+    if (expected == null && Math.abs(scroller.scrollTop - baseTop) <= 4) return;
+    releaseRainFollow();
+  };
+  const onWheel = () => releaseRainFollow();
+  const onTouch = () => releaseRainFollow();
+  const onPointer = (event) => {
+    const gutter = scroller.offsetWidth - scroller.clientWidth;
+    if (gutter <= 2) return;
+    const rect = scroller.getBoundingClientRect();
+    if (event.clientX >= rect.right - gutter) releaseRainFollow();
+  };
+  const onKey = (event) => {
+    const keys = ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "];
+    if (!keys.includes(event.key)) return;
+    if (event.target && scroller.contains(event.target)) releaseRainFollow();
+  };
+  scroller.addEventListener("scroll", onScroll, { passive: true });
+  scroller.addEventListener("wheel", onWheel, { passive: true, capture: true });
+  scroller.addEventListener("touchmove", onTouch, { passive: true, capture: true });
+  scroller.addEventListener("pointerdown", onPointer, true);
+  scroller.addEventListener("keydown", onKey);
+  rainScrollUnbind = () => {
+    scroller.removeEventListener("scroll", onScroll);
+    scroller.removeEventListener("wheel", onWheel, { capture: true });
+    scroller.removeEventListener("touchmove", onTouch, { capture: true });
+    scroller.removeEventListener("pointerdown", onPointer, true);
+    scroller.removeEventListener("keydown", onKey);
+  };
+}
+
+function followNormalizeStack(token, scroller, total) {
+  if (!rainMotion || token !== rainToken || !articlePage) return;
+  if (rainFollow && rainAnchor != null && Math.abs(scroller.scrollTop - rainAnchor) > 4) {
+    releaseRainFollow();
+  }
+  const elapsed = performance.now() - rainStartedAt;
+  const motionEnd = (total > 0 ? rainDelayMs(Math.max(0, total - 1)) : 0) + RAIN_FLY_MS;
+  let leading = null;
+  articlePage.querySelectorAll("[data-rain-index]").forEach((el) => {
+    const index = Number(el.dataset.rainIndex);
+    if (!Number.isFinite(index)) return;
+    if (!rainLayout.has(el)) return;
+    if (rainDelayMs(index) > elapsed) return;
+    if (!el.classList.contains("rain-piece")) return;
+    const point = rainLayout.get(el);
+    if (!leading || index >= leading.index) leading = { index, y: point.y };
+  });
+  if (rainFollow && leading) {
+    const viewH = scroller.clientHeight || 1;
+    const intoView = leading.y - scroller.scrollTop;
+    if (intoView < viewH * 0.16 || intoView > viewH * 0.58) {
+      const max = Math.max(0, scroller.scrollHeight - viewH);
+      const next = Math.max(0, Math.min(max, leading.y - viewH * 0.36));
+      if (Math.abs(scroller.scrollTop - next) >= 8) {
+        rainPlannedScroll = next;
+        rainAnchor = next;
+        scroller.scrollTop = next;
+      }
+    }
+  }
+  if (elapsed < motionEnd) {
+    rainFollowFrame = window.requestAnimationFrame(() => followNormalizeStack(token, scroller, total));
+    return;
+  }
+  releaseRainFollow();
 }
 
 function clearRainPaint(el) {
   el.style.removeProperty("--rain-x");
   el.style.removeProperty("--rain-y");
   el.style.removeProperty("--rain-delay");
+  delete el.dataset.rainIndex;
   el.classList.remove("rain-piece", "rain-decor", "rain-mark");
 }
 
 function settleNormalizeRain() {
   rainToken += 1;
-  if (rainTimer) {
-    window.clearTimeout(rainTimer);
-    rainTimer = 0;
-  }
+  stopRainMotion();
   if (!articlePage) return;
   const raining = articlePage.classList.contains("is-raining")
     || articlePage.classList.contains("is-rain-soft")
+    || articlePage.classList.contains("is-rain-measuring")
     || articlePage.querySelector(".rain-char, .rain-piece, .rain-mark-chip, .rain-decor");
-  articlePage.classList.remove("is-raining", "is-rain-soft");
+  articlePage.classList.remove("is-raining", "is-rain-soft", "is-rain-measuring");
   articlePage.style.removeProperty("--rain-fly");
   if (!raining) return;
   articlePage.querySelectorAll(".rain-mark-chip").forEach((chip) => chip.remove());
@@ -3026,14 +3177,9 @@ function settleNormalizeRain() {
 function armNormalizeRain() {
   if (!articlePage || previewStage?.hidden) return;
   settleNormalizeRain();
-  if (prefersReducedMotion()) {
-    articlePage.classList.add("is-rain-soft");
-    rainTimer = window.setTimeout(() => {
-      articlePage?.classList.remove("is-rain-soft");
-      rainTimer = 0;
-    }, 240);
-    return;
-  }
+  if (prefersReducedMotion()) return;
+  const scroller = rainScroller();
+  if (!scroller) return;
   const token = rainToken;
   let charIndex = 0;
 
@@ -3042,18 +3188,20 @@ function armNormalizeRain() {
     if (node.nodeType === 3) {
       const text = node.textContent || "";
       if (!text || !node.parentNode) return;
+      const units = packFocusUnits(text);
+      if (!units.some((unit) => visibleCharCount(unit) > 0)) return;
       const frag = document.createDocumentFragment();
       let changed = false;
-      for (const ch of text) {
-        if (/\s/.test(ch)) {
-          frag.append(document.createTextNode(ch));
+      for (const unit of units) {
+        if (!visibleCharCount(unit)) {
+          frag.append(document.createTextNode(unit));
           continue;
         }
         const span = document.createElement("span");
-        span.className = "rain-char rain-piece";
-        span.textContent = ch;
-        paintRainPiece(span, charIndex, 0);
-        charIndex += 1;
+        span.className = "rain-char";
+        span.textContent = unit;
+        tagRain(span, charIndex, "piece");
+        charIndex += visibleCharCount(unit);
         frag.append(span);
         changed = true;
       }
@@ -3063,11 +3211,11 @@ function armNormalizeRain() {
     if (node.nodeType !== 1) return;
     if (node.matches("[data-slash-slot], .rain-mark-chip")) return;
     if (node.matches(RAIN_DECOR_SELECTOR)) {
-      paintRainPiece(node, charIndex, 2);
+      tagRain(node, charIndex, "piece");
       return;
     }
     if (node.matches(RAIN_WHOLE_SELECTOR)) {
-      paintRainPiece(node, charIndex, 1);
+      tagRain(node, charIndex, "piece");
       charIndex += visibleCharCount(node.textContent);
       return;
     }
@@ -3076,22 +3224,16 @@ function armNormalizeRain() {
       const bg = style.backgroundColor;
       if (bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)") {
         const chip = document.createElement("span");
-        chip.className = "rain-mark-chip rain-piece";
+        chip.className = "rain-mark-chip";
         chip.setAttribute("aria-hidden", "true");
         chip.style.backgroundColor = bg;
         chip.style.borderRadius = style.borderRadius;
-        paintRainPiece(chip, charIndex, 4);
+        tagRain(chip, charIndex, "piece");
         node.classList.add("rain-mark");
         node.insertBefore(chip, node.firstChild);
       }
     }
-    if (node.matches(".section-title, #articleTitle")) {
-      const pair = rainVector(charIndex + 5);
-      node.style.setProperty("--rain-x", pair[0]);
-      node.style.setProperty("--rain-y", pair[1]);
-      node.style.setProperty("--rain-delay", `${rainDelayMs(charIndex)}ms`);
-      node.classList.add("rain-decor");
-    }
+    if (node.matches(".section-title, #articleTitle")) tagRain(node, charIndex, "decor");
     [...node.childNodes].forEach((kid) => {
       if (kid.nodeType === 1 && kid.classList.contains("rain-mark-chip")) return;
       walk(kid);
@@ -3101,8 +3243,15 @@ function armNormalizeRain() {
   if (articleTitle && !articleTitle.hidden) walk(articleTitle);
   if (articleBody) walk(articleBody);
   articlePage.style.setProperty("--rain-fly", `${RAIN_FLY_MS}ms`);
-  articlePage.classList.add("is-raining");
-  const end = (charIndex > 0 ? rainDelayMs(charIndex - 1) : 0) + RAIN_FLY_MS + 80;
+  articlePage.classList.add("is-raining", "is-rain-measuring");
+  rememberSprayLayout(scroller);
+  articlePage.classList.remove("is-rain-measuring");
+  rainStartedAt = performance.now();
+  rainMotion = true;
+  bindRainScroll(scroller);
+  const total = charIndex;
+  const end = (total > 0 ? rainDelayMs(total - 1) : 0) + RAIN_FLY_MS + 80;
+  rainFollowFrame = window.requestAnimationFrame(() => followNormalizeStack(token, scroller, total));
   rainTimer = window.setTimeout(() => {
     if (token !== rainToken) return;
     settleNormalizeRain();
@@ -5376,6 +5525,19 @@ async function showLocalAccount() {
     more.setAttribute("aria-expanded", open ? "true" : "false");
   });
   document.querySelector("#studioProfile")?.addEventListener("click", closeMenu);
+  document.querySelector("#studioApiKeys")?.addEventListener("click", () => {
+    closeMenu();
+    const url = "/account";
+    try {
+      if (window.top && window.top !== window) {
+        window.top.location.assign(url);
+        return;
+      }
+    } catch {
+      /* 顶层打不开就在当前页走 */
+    }
+    location.assign(url);
+  });
   const goToLogin = () => {
     const url = "/login";
     try {
@@ -5832,7 +5994,8 @@ function renderToolMenu() {
   const menu = document.querySelector("#toolMenu");
   if (!menu) return;
   menu.replaceChildren();
-  STUDIO_TOOLS.forEach((tool) => {
+  // 「更具有人味」改放在排版结果顶栏，不再进这个菜单。
+  STUDIO_TOOLS.filter((tool) => tool.id !== "humanize").forEach((tool) => {
     const item = document.createElement("button");
     item.type = "button";
     item.className = "tool-menu-item";
@@ -6077,7 +6240,7 @@ function setupHumanizeFloat() {
     const target = event.target;
     if (!(target instanceof Element)) return;
     if (target === humanizeButton || humanizeButton?.contains(target)) return;
-    if (target.closest(".tool-menu-wrap")) return;
+    if (target.closest(".tool-menu-wrap, #humanizeToolButton")) return;
     humanizeRemembered = null;
   });
   document.addEventListener("pointerup", () => {
@@ -6402,6 +6565,12 @@ function setupStudioTools() {
   renderToolMenu();
   setupHumanizeFloat();
   setupHighlightFloat();
+  document.querySelector("#humanizeToolButton")?.addEventListener("click", () => {
+    const tool = STUDIO_TOOLS.find((item) => item.id === "humanize");
+    if (!tool) return;
+    closeToolMenu();
+    beginTool(tool);
+  });
   document.querySelector("#toolMenuButton")?.addEventListener("click", (event) => {
     event.stopPropagation();
     openToolMenu();

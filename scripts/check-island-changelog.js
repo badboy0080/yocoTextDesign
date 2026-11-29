@@ -1,4 +1,6 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { normalizeWithDeepSeek } from "../lib/deepseek-normalizer.js";
 
 function fail(message) {
@@ -11,11 +13,6 @@ const app = readFileSync(new URL("../public/app.js", import.meta.url), "utf8");
 const css = readFileSync(new URL("../public/styles.css", import.meta.url), "utf8");
 const normalizer = readFileSync(new URL("../lib/deepseek-normalizer.js", import.meta.url), "utf8");
 const changelog = readFileSync(new URL("../lib/changelog.ts", import.meta.url), "utf8");
-const page = readFileSync(new URL("../app/changelog/page.tsx", import.meta.url), "utf8");
-const home = readFileSync(new URL("../app/home-landing.tsx", import.meta.url), "utf8");
-const account = readFileSync(new URL("../components/account-layout.tsx", import.meta.url), "utf8");
-const studio = readFileSync(new URL("../public/studio.html", import.meta.url), "utf8");
-const works = readFileSync(new URL("../components/works-frame.tsx", import.meta.url), "utf8");
 const gallery = readFileSync(new URL("../components/works-gallery.tsx", import.meta.url), "utf8");
 const seo = readFileSync(new URL("../lib/site-seo.ts", import.meta.url), "utf8");
 
@@ -48,17 +45,34 @@ const islandCss = css.slice(css.indexOf('.article-page[data-theme="island"] {'))
 if (!islandCss.slice(0, 220).includes("background-color: #ffffff")) fail("预览纸色要写死纯白");
 if (!app.includes("#ffffff ${palette.fill} ${palette.fill}")) fail("折角露出的纸要是纯白");
 
-for (const file of [home, account, studio, works]) {
-  if (!file.includes('href="/changelog"') && !file.includes("href=\"/changelog\"")) fail("导航要能进更新日志");
+const root = path.dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
+if (existsSync(path.join(root, "app", "changelog"))) fail("不要再提供 /changelog 页面");
+
+function collectFiles(dir, files) {
+  for (const name of readdirSync(dir)) {
+    const full = path.join(dir, name);
+    if (statSync(full).isDirectory()) collectFiles(full, files);
+    else files.push(full);
+  }
 }
-if (!home.includes("更新日志") || !account.includes("更新日志") || !studio.includes("更新日志")) fail("入口文案要是更新日志");
+
+const surfaces = [];
+for (const rel of ["app", "components", "public"]) collectFiles(path.join(root, rel), surfaces);
+surfaces.push(path.join(root, "lib", "site-seo.ts"), path.join(root, "next.config.ts"));
+const textExt = new Set([".tsx", ".ts", ".jsx", ".js", ".html", ".mjs", ".css"]);
+for (const file of surfaces) {
+  if (!textExt.has(path.extname(file))) continue;
+  const text = readFileSync(file, "utf8");
+  const rel = path.relative(root, file);
+  if (/\/changelog\b/.test(text)) fail(`${rel} 还指着 /changelog`);
+  if (text.includes("更新日志")) fail(`${rel} 还出现更新日志`);
+}
+if (seo.includes('"/changelog"')) fail("站点地图不要再收更新日志");
 if (!gallery.includes('"动森"')) fail("精品模板筛选要认到动森");
 if (!gallery.includes('label !== "杂志编辑部"')) fail("杂志编辑部不能回到筛选");
-if (!seo.includes('"/changelog"')) fail("更新日志要进站点地图");
-if (!page.includes("CHANGELOG") || !page.includes('skin="obsidian"')) fail("日志页要用现有日夜外壳");
 
 const dates = [...changelog.matchAll(/date: "(\d{4}-\d{2}-\d{2})"/g)].map((match) => match[1]);
-if (dates[0] !== "2026-11-27") fail("最新一条要是等待和落入");
+if (dates[0] !== "2026-11-27") fail("最新一条要是原位对焦");
 if (dates[1] !== "2026-11-26") fail("失败提示那条要紧跟在后面");
 if (dates[2] !== "2026-11-24") fail("动森样式那条要留着");
 if (!changelog.includes("动森补充浅底标签、虚线标签、浅色纸卡、提醒条，以及更淡的分隔线。本次尚未上线。")) fail("动森样式日志要留下");
@@ -208,4 +222,4 @@ if (freshSeen[0].messages[0].content.includes("ac-title-ribbon")) fail("其它�
 if (freshResult.document.decor) fail("其它主题不要留下动森标题标签");
 if (freshResult.document.blocks.some((block) => block.className || block.tags)) fail("其它主题不要留下动森标签");
 
-console.log("island theme and changelog checks passed");
+console.log("island theme checks passed; changelog entry stays gone");

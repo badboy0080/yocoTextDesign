@@ -98,6 +98,12 @@ html[data-site="night"] .ol-home { color-scheme: dark; }
   text-decoration: none;
 }
 .ol-nav a:hover { background: color-mix(in srgb, var(--site-ink) 8%, transparent); }
+.ol-nav a.ol-mcp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ol-mcp-mark { display: block; flex: none; }
 .ol-header-end { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 .ol-login, .ol-account {
   min-height: 36px;

@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -52,7 +52,34 @@ const doc = read("docs/mcp.md");
 assert(doc.includes(defaultRate[1]), "说明里的每分钟次数要和代码一致");
 assert(doc.includes("120"), "说明里要写每分钟上限");
 assert(doc.includes("https://www.yoooco.com/mcp"), "说明里要有远程地址");
+assert(doc.includes("/mcp-guide"), "说明里要写公开说明页");
 assert(doc.includes("Bearer"), "说明里要写 Bearer");
+
+const home = read("app/home-landing.tsx");
+assert(home.includes('className="ol-mcp"') && home.includes('href="/mcp-guide"') && home.includes(">MCP<"), "首页顶栏要有 MCP 图标入口");
+const guide = read("app/mcp-guide/page.tsx");
+for (const piece of [
+  "AccountLayout",
+  "/account",
+  "明文只在签发当时出现一次",
+  "Streamable HTTP",
+  "https://www.yoooco.com/mcp",
+  "Authorization",
+  "Bearer",
+  "yooco_credits",
+  "yooco_themes",
+  "yooco_normalize",
+  "1 积分",
+  "结构化主题稿",
+  "未登录试用",
+  "人味改写",
+  "历史稿",
+  "OAuth",
+  "本地安装包",
+]) {
+  assert(guide.includes(piece), `说明页要写明：${piece}`);
+}
+assert(!existsSync(new URL("../app/mcp/page.tsx", import.meta.url)), "说明页不能占用 /mcp");
 
 for (const relative of ["app/mcp/route.ts", "lib/mcp-http.js", "lib/mcp-api-keys.js", "lib/mcp-themes.js"]) {
   const source = read(relative);

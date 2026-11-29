@@ -1,6 +1,8 @@
 # 远程 MCP（第一期）
 
-地址：`https://www.yoooco.com/mcp`
+给人看的说明页：`/mcp-guide`。首页顶栏的 MCP 图标进这一页。
+
+程序调用地址：`https://www.yoooco.com/mcp`
 
 认证：请求头 `Authorization: Bearer <API Key>`。没有有效钥匙就拒绝，不走网站上按 IP 给的试用。
 

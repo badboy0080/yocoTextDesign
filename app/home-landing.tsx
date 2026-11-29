@@ -28,6 +28,21 @@ import "./home-book.css";
 
 const STUDIO_URL = "/studio.html";
 
+function McpMark() {
+  return (
+    <svg className="ol-mcp-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M6.4 3.1 2.5 8l3.9 4.9M9.6 3.1 13.5 8 9.6 12.9"
+      />
+    </svg>
+  );
+}
+
 function HomeAccountLink() {
   const [email, setEmail] = useState("");
 
@@ -211,6 +226,10 @@ export function HomeLanding() {
           <Link href="/changelog">更新日志</Link>
           {SHOW_PRICING ? <a href="#yooco-pricing">价格</a> : null}
           <a href={STUDIO_URL}>工作室</a>
+          <Link className="ol-mcp" href="/mcp-guide">
+            <McpMark />
+            <span>MCP</span>
+          </Link>
         </nav>
         <div className="ol-header-end">
           <SiteThemeSwitch />

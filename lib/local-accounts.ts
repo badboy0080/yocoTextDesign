@@ -213,31 +213,45 @@ export function toPublicAccount(user: UserRecord): PublicAccount {
   };
 }
 
-async function openDoc(): Promise<{ doc: AccountDoc; save: (next: AccountDoc) => Promise<void> }> {
+let accountStoreFailureForTests = false;
+
+/** 检查脚本用来假装账号库打不开。正式请求不要开。 */
+export function useAccountStoreFailureForTests(failed: boolean) {
+  accountStoreFailureForTests = failed;
+}
+
+async function openDoc(): Promise<{ doc: AccountDoc; save: (next: AccountDoc) => Promise<void>; persistent: boolean }> {
   const opened = await readAccountDoc();
   if (applyKnownAccountSeeds(opened.doc)) await opened.save(opened.doc);
   return opened;
 }
 
-async function readAccountDoc(): Promise<{ doc: AccountDoc; save: (next: AccountDoc) => Promise<void> }> {
+function memoryAccountDoc(): { doc: AccountDoc; save: (next: AccountDoc) => Promise<void>; persistent: false } {
+  return {
+    doc: memory,
+    persistent: false,
+    save: async (next) => {
+      memory.users = next.users;
+      memory.sessions = next.sessions;
+    },
+  };
+}
+
+async function readAccountDoc(): Promise<{ doc: AccountDoc; save: (next: AccountDoc) => Promise<void>; persistent: boolean }> {
+  if (accountStoreFailureForTests) return memoryAccountDoc();
   try {
     const { getStore } = await import("@edgeone/pages-blob");
     const store = await getStore(STORE_NAME);
     const value = await store.get(DOC_KEY, { type: "json", consistency: "strong" });
     return {
       doc: accountDocFromStored(value),
+      persistent: true,
       save: async (next) => {
         await store.setJSON(DOC_KEY, next);
       },
     };
   } catch {
-    return {
-      doc: memory,
-      save: async (next) => {
-        memory.users = next.users;
-        memory.sessions = next.sessions;
-      },
-    };
+    return memoryAccountDoc();
   }
 }
 
@@ -409,11 +423,40 @@ export type QuotaAccount = {
 export async function currentQuotaAccount(request?: Request): Promise<QuotaAccount | null> {
   const user = await currentUserRecord(request);
   if (!user) return null;
+  return quotaAccountFromUser(user);
+}
+
+function quotaAccountFromUser(user: UserRecord): QuotaAccount {
   return {
     id: user.id,
     ...(user.unlimitedUses === true ? { unlimitedUses: true } : {}),
     ...(user.dailyLimit !== undefined ? { dailyLimit: user.dailyLimit } : {}),
   };
+}
+
+/**
+ * 按账号 id 取排版额度。
+ * 正式环境账号库打不开时返回 unavailable，调用方必须拒绝，不能当成访客。
+ * 本机没有 Blob 时仍用内存里的账号。
+ */
+export async function quotaAccountById(userId: number): Promise<
+  | { ok: true; account: QuotaAccount }
+  | { ok: false; reason: "missing" | "unavailable" }
+> {
+  if (!Number.isInteger(userId) || userId <= 0) return { ok: false, reason: "missing" };
+  let opened: { doc: AccountDoc; persistent: boolean };
+  try {
+    opened = await openDoc();
+  } catch (error) {
+    console.warn("[accounts] quota lookup failed", error);
+    return { ok: false, reason: "unavailable" };
+  }
+  if (!opened.persistent && process.env.NODE_ENV === "production") {
+    return { ok: false, reason: "unavailable" };
+  }
+  const user = opened.doc.users.find((item) => item.id === userId);
+  if (!user) return { ok: false, reason: "missing" };
+  return { ok: true, account: quotaAccountFromUser(user) };
 }
 
 export type ManagedAccount = {

@@ -35,6 +35,8 @@ export type CreditUser = {
   userId: number | null;
   limit: number;
   bonus: number;
+  /** 为 true 时，加成也读不到就拒绝，不能按 0 继续扣。 */
+  strict?: boolean;
 };
 
 export type TrialQuota = {
@@ -165,15 +167,50 @@ async function readQuotaAccount(request?: Request): Promise<Partial<QuotaAccount
   }
 }
 
-async function readBonus(userId: number | null): Promise<number> {
+async function readBonus(userId: number | null, strict = false): Promise<number> {
   if (!userId) return 0;
   try {
     return await peekInviteBonus(userId);
   } catch (error) {
     console.warn("[rate-limit] account bonus unavailable", error);
+    if (strict) throw quotaUnavailable();
     return 0;
   }
 }
+
+function quotaUnavailable(message = "这次没扣成积分，请稍后再试。"): AppError {
+  return new AppError("QUOTA_UNAVAILABLE", message, 503);
+}
+
+const DEFAULT_MCP_KEY_PER_MINUTE = 30;
+const MAX_MCP_KEY_PER_MINUTE = 120;
+
+/** 同一把 API Key 每分钟最多几次。没配或配坏了用 30，上限 120。 */
+export function mcpKeyPerMinuteLimit(): number {
+  const raw = (process.env.MCP_KEY_PER_MINUTE || "").trim();
+  if (!raw) return DEFAULT_MCP_KEY_PER_MINUTE;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 1) return DEFAULT_MCP_KEY_PER_MINUTE;
+  return Math.min(value, MAX_MCP_KEY_PER_MINUTE);
+}
+
+let counterStoreForTests: (() => Promise<CounterStore | null>) | null = null;
+
+/** 检查脚本用来换掉额度计数。传入 null 恢复真实存储。 */
+export function useCounterStoreForTests(opener: (() => Promise<CounterStore | null>) | null) {
+  counterStoreForTests = opener;
+}
+
+export type CreditSpendOptions = {
+  /** 已经认好的登录账号。有它就不再读 Cookie，也不会落到访客额度。 */
+  account?: QuotaAccount;
+  /** 必须是登录账号。没有就拒绝，不能改走 IP 试用。 */
+  requireAccount?: boolean;
+  /** 不套「同一 IP 每分钟 2 次」。MCP 另按 API Key 限流。 */
+  skipIpMinute?: boolean;
+  /** 存储失败必须拒绝，不能跳过额度。 */
+  requireStore?: boolean;
+};
 
 function memoryCounterStore(): CounterStore {
   const g = globalThis as typeof globalThis & { __yoocoRateLimit?: Map<string, number> };
@@ -240,15 +277,27 @@ async function openBlobStore(): Promise<CounterStore> {
   };
 }
 
-async function openStore(): Promise<CounterStore | null> {
+async function openStore(): Promise<CounterStore> {
+  if (counterStoreForTests) {
+    try {
+      const store = await counterStoreForTests();
+      if (!store) throw quotaUnavailable();
+      return store;
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      console.warn("[rate-limit] store unavailable", error);
+      throw quotaUnavailable();
+    }
+  }
   if (isCloudflareWorker()) return openCacheStore();
   try {
     return await openBlobStore();
   } catch (error) {
-    console.warn("[rate-limit] Blob store unavailable, skip quota", error);
-    // 本机没有 Blob 时记在内存里，邀请加成才能跟每天次数加在一起验。线上 Blob 失败仍放行。
+    console.warn("[rate-limit] Blob store unavailable", error);
+    // 本机没有 Blob 时记在内存里，邀请加成才能跟每天次数加在一起验。
+    // 正式环境读不到或写不了就拒绝，不能跳过额度直接排版。
     if (process.env.NODE_ENV !== "production") return memoryCounterStore();
-    return null;
+    throw quotaUnavailable();
   }
 }
 
@@ -301,22 +350,14 @@ async function readQuotaSubject(request?: Request): Promise<{ unlimited: true } 
  * Read remaining free AI-normalize uses without consuming a slot.
  * Logged-in accounts use their own daily limit and user id.
  * Guests stay on the IP counter plus no invite bonus.
- * No-op when the backing store is unavailable.
+ * 额度存储打不开时拒绝，不再跳过。显式关掉全站限额时仍不强制。
  */
 export async function peekNormalizeQuota(request: Request): Promise<TrialQuota> {
   const subject = await readQuotaSubject(request);
   if (subject.unlimited) return presentQuota(unlimitedQuota());
   if (!isRateLimitEnabled()) return presentQuota(skippedQuota());
   const { limit, bonus } = subject.subject;
-
-  let store: CounterStore | null;
-  try {
-    store = await openStore();
-  } catch (error) {
-    console.warn("[rate-limit] store unavailable, skip quota", error);
-    return presentQuota(skippedQuota(bonus));
-  }
-  if (!store) return presentQuota(skippedQuota(bonus));
+  const store = await openStore();
 
   try {
     const { dayCount } = await readQuota(store, request, subject.subject.userId);
@@ -328,8 +369,34 @@ export async function peekNormalizeQuota(request: Request): Promise<TrialQuota> 
     });
   } catch (error) {
     if (error instanceof AppError) throw error;
-    console.warn("[rate-limit] quota peek failed, skip", error);
-    return presentQuota(skippedQuota(bonus));
+    console.warn("[rate-limit] quota peek failed", error);
+    throw quotaUnavailable();
+  }
+}
+
+/** 已登录账号的积分。不读 Cookie，存储失败就拒绝。 */
+export async function peekAccountCredits(account: QuotaAccount): Promise<TrialQuota> {
+  if (account.unlimitedUses === true) return presentQuota(unlimitedQuota());
+  const userId = account.id;
+  if (!Number.isInteger(userId) || userId <= 0) {
+    throw new AppError("UNAUTHORIZED", "请先登录。", 401);
+  }
+  const limit = effectiveDailyLimit(account);
+  const bonus = await readBonus(userId, true);
+  const store = await openStore();
+  try {
+    const request = new Request("https://yooco.invalid/mcp");
+    const { dayCount } = await readQuota(store, request, userId);
+    return presentQuota({
+      remaining: quotaRemaining(dayCount, limit, bonus),
+      limit,
+      enforced: true,
+      bonus,
+    });
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    console.warn("[rate-limit] account credit peek failed", error);
+    throw quotaUnavailable();
   }
 }
 
@@ -337,9 +404,10 @@ function creditUserFrom(
   request: Request,
   account: { unlimited: true } | { unlimited: false; subject: QuotaSubject },
   skipped: boolean,
+  strict = false,
 ): CreditUser {
   if (account.unlimited) {
-    return { request, unlimited: true, skipped: false, userId: null, limit: TRIAL_LIMIT, bonus: 0 };
+    return { request, unlimited: true, skipped: false, userId: null, limit: TRIAL_LIMIT, bonus: 0, strict };
   }
   return {
     request,
@@ -348,35 +416,54 @@ function creditUserFrom(
     userId: account.subject.userId,
     limit: account.subject.limit,
     bonus: account.subject.bonus,
+    strict,
   };
+}
+
+async function resolveSpendSubject(request: Request, options?: CreditSpendOptions) {
+  if (options?.account || options?.requireAccount) {
+    const account = options.account;
+    if (!account || !Number.isInteger(account.id) || account.id <= 0) {
+      throw new AppError("UNAUTHORIZED", "请先登录。", 401);
+    }
+    if (account.unlimitedUses === true) return { unlimited: true as const };
+    return {
+      unlimited: false as const,
+      subject: {
+        userId: account.id,
+        limit: effectiveDailyLimit(account),
+        bonus: await readBonus(account.id, options.requireStore === true),
+      },
+    };
+  }
+  return readQuotaSubject(request);
 }
 
 /**
  * 先看积分够不够，并记一笔限流（同一 IP 一分钟、全站当天名额）。
  * 这里不扣每日积分，也不扣邀请加成。AI 成功后再调 spendCredits。
+ * 存储失败会拒绝。显式关掉全站限额时，网站仍可以跳过；MCP 传 requireStore 则不行。
  */
-export async function prepareCreditSpend(request: Request, cost: number): Promise<CreditUser> {
+export async function prepareCreditSpend(
+  request: Request,
+  cost: number,
+  options?: CreditSpendOptions,
+): Promise<CreditUser> {
   if (!Number.isInteger(cost) || cost < 1) {
     throw new AppError("INVALID_INPUT", "这次扣分不对。", 400);
   }
-  const subject = await readQuotaSubject(request);
-  if (subject.unlimited) return creditUserFrom(request, subject, false);
+  const strict = options?.requireStore === true;
+  const subject = await resolveSpendSubject(request, options);
+  if (subject.unlimited) return creditUserFrom(request, subject, false, strict);
   const { userId, limit, bonus } = subject.subject;
-  if (!isRateLimitEnabled()) return creditUserFrom(request, subject, true);
+  if (!strict && !isRateLimitEnabled()) return creditUserFrom(request, subject, true, false);
 
-  let store: CounterStore | null;
-  try {
-    store = await openStore();
-  } catch (error) {
-    console.warn("[rate-limit] store unavailable, skip quota", error);
-    return creditUserFrom(request, subject, true);
-  }
-  if (!store) return creditUserFrom(request, subject, true);
+  const store = await openStore();
 
   try {
     const { keys, minuteCount, dayCount, globalCount } = await readQuota(store, request, userId);
     const remaining = quotaRemaining(dayCount, limit, bonus);
-    if (minuteCount >= IP_PER_MINUTE_LIMIT) {
+    if (!options?.skipIpMinute && minuteCount >= IP_PER_MINUTE_LIMIT) {
       throw new RateLimitError(
         "RATE_LIMITED",
         "操作太频繁，请稍等一分钟再试。",
@@ -406,15 +493,14 @@ export async function prepareCreditSpend(request: Request, cost: number): Promis
         bonus,
       );
     }
-    await Promise.all([
-      store.write(keys.minuteKey, minuteCount + 1, keys.minuteTtl),
-      store.write(keys.globalKey, globalCount + 1, keys.dayTtl),
-    ]);
-    return creditUserFrom(request, subject, false);
+    const writes = [store.write(keys.globalKey, globalCount + 1, keys.dayTtl)];
+    if (!options?.skipIpMinute) writes.push(store.write(keys.minuteKey, minuteCount + 1, keys.minuteTtl));
+    await Promise.all(writes);
+    return creditUserFrom(request, subject, false, strict);
   } catch (error) {
     if (error instanceof AppError) throw error;
-    console.warn("[rate-limit] quota check failed, skip", error);
-    return creditUserFrom(request, subject, true);
+    console.warn("[rate-limit] quota check failed", error);
+    throw quotaUnavailable();
   }
 }
 
@@ -430,18 +516,11 @@ export async function spendCredits(user: CreditUser, action: string, cost: numbe
     throw new AppError("INVALID_INPUT", "这次扣分不对。", 400);
   }
 
-  let store: CounterStore | null;
-  try {
-    store = await openStore();
-  } catch (error) {
-    console.warn("[rate-limit] store unavailable, skip quota", error);
-    return presentQuota(skippedQuota(user.bonus), extra);
-  }
-  if (!store) return presentQuota(skippedQuota(user.bonus), extra);
+  const store = await openStore();
 
   try {
     const { keys, dayCount } = await readQuota(store, user.request, user.userId);
-    const bonus = user.userId ? await readBonus(user.userId) : 0;
+    const bonus = user.userId ? await readBonus(user.userId, user.strict === true) : 0;
     const remaining = quotaRemaining(dayCount, user.limit, bonus);
     if (remaining < cost) {
       throw new RateLimitError(
@@ -500,8 +579,36 @@ export async function spendCredits(user: CreditUser, action: string, cost: numbe
     );
   } catch (error) {
     if (error instanceof AppError) throw error;
-    console.warn("[rate-limit] credit spend failed, skip", error);
-    return presentQuota(skippedQuota(user.bonus), extra);
+    console.warn("[rate-limit] credit spend failed", error);
+    throw quotaUnavailable();
+  }
+}
+
+/** 按 API Key 记每分钟次数。存储失败就拒绝。不占用网站「同一 IP 每分钟 2 次」。 */
+export async function consumeMcpKeyRate(keyId: string): Promise<void> {
+  const safe = keyId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
+  if (!safe) throw new AppError("UNAUTHORIZED", "API Key 无效。", 401);
+  const store = await openStore();
+  const now = Date.now();
+  const key = `mcp/${beijingDateKey(now)}/${safe}/m/${minuteSlot(now)}`;
+  try {
+    const count = await store.read(key);
+    const limit = mcpKeyPerMinuteLimit();
+    if (count >= limit) {
+      throw new RateLimitError(
+        "RATE_LIMITED",
+        "这把 API Key 调用太频繁，请稍等一分钟再试。",
+        secondsUntilNextMinute(now),
+        0,
+        limit,
+        0,
+      );
+    }
+    await store.write(key, count + 1, secondsUntilNextMinute(now));
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    console.warn("[rate-limit] mcp key rate failed", error);
+    throw quotaUnavailable("服务暂时不可用，请稍后再试。");
   }
 }
 

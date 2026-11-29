@@ -399,6 +399,135 @@ html[data-site="night"] .account-app.is-obsidian .auth-field-error { color: #ffb
 .account-missing { margin: 16px 0 0; color: var(--site-muted); font-size: 16px; line-height: 1.7; }
 .account-missing a { color: var(--site-accent-text); font-weight: 650; text-decoration: none; }
 .account-missing a:hover { text-decoration: underline; }
+.mcp-account h1 { margin-bottom: 0; }
+.mcp-note { margin: 18px 0 0; color: var(--account-muted); font-size: 14px; line-height: 1.7; }
+.mcp-note a { color: var(--account-link); font-weight: 700; }
+.mcp-note code, .mcp-secret code, .mcp-key-list code {
+  padding: 1px 6px; border-radius: 6px; background: rgba(0, 0, 0, .06);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
+}
+.mcp-issue { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 22px; }
+.mcp-issue label { display: grid; gap: 8px; flex: 1 1 220px; font-size: 14px; font-weight: 700; }
+.mcp-issue input {
+  height: 48px; padding: 0 13px; border: 1px solid var(--account-line); border-radius: 8px;
+  background: var(--yooco-color-surface, #fff); color: var(--account-ink); font: inherit; font-weight: 500;
+}
+.mcp-issue button, .mcp-secret button, .mcp-key-list button {
+  height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--account-ink); color: var(--account-paper);
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.mcp-issue button:disabled, .mcp-key-list button:disabled { opacity: .45; cursor: not-allowed; }
+.mcp-secret {
+  display: grid; gap: 10px; margin-top: 16px; padding: 16px; border: 1px solid var(--account-line); border-radius: 16px;
+  background: var(--yooco-color-surface, #fff);
+}
+.mcp-secret p, .mcp-message { margin: 0; font-size: 14px; line-height: 1.6; }
+.mcp-secret code { display: block; padding: 10px 12px; overflow-wrap: anywhere; }
+.mcp-secret button { width: fit-content; }
+.mcp-message { margin-top: 12px; color: var(--account-link); font-weight: 650; }
+.mcp-key-list { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+.mcp-key-list li {
+  display: flex; justify-content: space-between; gap: 12px; align-items: center;
+  padding: 14px 16px; border: 1px solid var(--account-line); border-radius: 16px; background: var(--yooco-color-surface, #fff);
+}
+.mcp-key-list strong { display: block; font-size: 15px; }
+.mcp-key-list small { display: block; margin-top: 4px; color: var(--account-muted); font-size: 12px; }
+.mcp-empty { color: var(--account-muted); }
+.account-menu-popover a {
+  min-height: 36px; padding: 6px 10px; border-radius: 8px; color: var(--account-ink);
+  font: 600 13px/1.3 inherit; text-decoration: none; display: flex; align-items: center;
+}
+.account-menu-popover a:hover { background: rgba(204, 255, 0, .12); }
+.account-app.is-obsidian .mcp-note,
+.account-app.is-obsidian .mcp-key-list small,
+.account-app.is-obsidian .mcp-empty { color: var(--site-muted); }
+.account-app.is-obsidian .mcp-note a,
+.account-app.is-obsidian .mcp-message { color: var(--site-accent-text); }
+.account-app.is-obsidian .mcp-note code,
+.account-app.is-obsidian .mcp-secret code,
+.account-app.is-obsidian .mcp-key-list code { background: var(--site-soft); color: var(--site-ink); }
+.account-app.is-obsidian .mcp-issue input,
+.account-app.is-obsidian .mcp-secret,
+.account-app.is-obsidian .mcp-key-list li {
+  border-color: var(--site-line);
+  background: var(--site-surface);
+  color: var(--site-ink);
+}
+.account-app.is-obsidian .mcp-issue button,
+.account-app.is-obsidian .mcp-secret button,
+.account-app.is-obsidian .mcp-key-list button { background: var(--site-ink); color: var(--site-canvas); }
+.account-app.is-obsidian .account-menu-popover a { color: var(--site-ink); }
+.account-app.is-obsidian .account-menu-popover a:hover { background: var(--site-soft); }
+.mcp-guide { display: grid; gap: 14px; }
+.mcp-guide h2 { margin: 0; font-size: 22px; font-weight: 500; }
+.mcp-guide section {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--account-line);
+  border-radius: 16px;
+  background: var(--yooco-color-surface, #fff);
+}
+.mcp-guide p, .mcp-guide li { margin: 0; color: var(--account-ink); font-size: 15px; line-height: 1.7; }
+.mcp-guide ol { display: grid; gap: 6px; margin: 0; padding-left: 1.2em; }
+.mcp-guide a { color: var(--account-link); font-weight: 700; text-decoration: none; }
+.mcp-guide a:hover { text-decoration: underline; }
+.mcp-guide code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--account-ink) 8%, transparent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+}
+.mcp-guide-prompt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mcp-guide-prompt button {
+  width: fit-content;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--account-ink);
+  color: var(--yooco-color-surface, #fff);
+  font: 700 14px/1 inherit;
+  cursor: pointer;
+}
+.mcp-guide pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--account-ink) 6%, transparent);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mcp-guide pre code {
+  padding: 0;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.mcp-guide-prompt [role="status"] {
+  min-height: 1.2em;
+  color: var(--account-link);
+  font-size: 13px;
+  font-weight: 700;
+}
+.account-app.is-obsidian .mcp-guide section {
+  border-color: var(--site-line);
+  background: var(--site-surface);
+}
+.account-app.is-obsidian .mcp-guide p,
+.account-app.is-obsidian .mcp-guide li { color: var(--site-ink); }
+.account-app.is-obsidian .mcp-guide a { color: var(--site-accent-text); }
+.account-app.is-obsidian .mcp-guide-prompt button { background: var(--site-ink); color: var(--site-canvas); }
+.account-app.is-obsidian .mcp-guide pre { background: var(--site-soft); }
+.account-app.is-obsidian .mcp-guide-prompt [role="status"] { color: var(--site-accent-text); }
 @media (max-width: 640px) {
   .faq-page { width: min(100% - 24px, 640px); margin: 20px auto 40px; }
   .account-app.is-obsidian .faq-card { padding: 12px; border-radius: 20px; }

@@ -13,6 +13,7 @@ import {
 } from "../lib/mcp-api-keys.js";
 import { handleMcpHttp } from "../lib/mcp-http.js";
 import { MCP_THEMES } from "../lib/mcp-themes.js";
+import { buildWorkbenchCopyHtml } from "../lib/wechat-copy.js";
 
 function fail(message) {
   console.error(message);
@@ -70,7 +71,8 @@ for (const piece of [
   "yooco_themes",
   "yooco_normalize",
   "1 积分",
-  "结构化主题稿",
+  "能直接复制进微信公众号",
+  "复制排版",
   "未登录试用",
   "人味改写",
   "历史稿",
@@ -90,13 +92,25 @@ for (const piece of [
   "yooco_themes",
   "yooco_normalize",
   "https://www.yoooco.com/mcp",
+  "https://www.yoooco.com/account",
   "不要走未登录试用",
-  "不是可直接粘贴到公众号的 HTML",
+  "能直接复制进微信公众号",
   "成功会扣 1 积分",
   "额度存不上",
+  "不要编造",
 ]) {
   assert(prompt.includes(piece), `可复制提示词要写明：${piece}`);
 }
+for (const relative of ["app/mcp-guide/page.tsx", "app/mcp-guide/agent-prompt.tsx", "docs/mcp.md", "lib/mcp-http.js"]) {
+  const source = read(relative);
+  for (const stale of ["结构化主题稿", "不是可直接粘贴到公众号的 HTML", "不是能直接贴进微信", "不是微信 HTML", "这还不是"]) {
+    assert(!source.includes(stale), `${relative} 还写着旧说法：${stale}`);
+  }
+}
+assert(doc.includes("能直接复制进微信公众号") && doc.includes("复制排版"), "说明文档要写明返回的是公众号稿");
+assert(!doc.includes("公众号 HTML、本地安装包"), "说明文档不要再把公众号稿写成不做");
+const copyLib = read("lib/wechat-copy.js");
+assert(copyLib.includes("public/app.js") && copyLib.includes("function buildCopyHtml()"), "公众号稿要复用工作台的 buildCopyHtml");
 assert(!/yooco_[A-Za-z0-9_-]{16,}/.test(prompt), "提示词里不能写真实钥匙");
 
 for (const relative of ["app/mcp/route.ts", "lib/mcp-http.js", "lib/mcp-api-keys.js", "lib/mcp-themes.js"]) {
@@ -208,6 +222,9 @@ assert(listed.status === 200 && listed.type.includes("application/json"), "工�
 assert(!listed.type.includes("text/event-stream"), "第一期默认不走 SSE");
 const names = listed.body.result.tools.map((tool) => tool.name);
 assert(names.join(",") === "yooco_credits,yooco_themes,yooco_normalize", "第一期只有三个工具");
+const normalizeTool = listed.body.result.tools.find((tool) => tool.name === "yooco_normalize");
+assert(normalizeTool.description.includes("微信公众号") && normalizeTool.description.includes("复制排版"), "工具说明要写明返回公众号稿");
+assert(!normalizeTool.description.includes("不是"), "工具说明不要再写返回不是公众号稿");
 
 const credits = deps();
 const creditResponse = await readJson(await handleMcpHttp(post(rpc("tools/call", { name: "yooco_credits", arguments: {} }), { token: "yooco_valid_key_abcdefghijklm" }), credits));
@@ -222,20 +239,101 @@ assert(returned.find((theme) => theme.id === "mono")?.label === "素墨", "素�
 assert(returned.find((theme) => theme.id === "serene")?.label === "静山", "静山标识要对");
 assert(returned.find((theme) => theme.id === "island")?.label === "动森", "动森标识要对");
 
+const sampleSource = [
+  "周末小记",
+  "",
+  "今天把文章排好。重点是先看配图。",
+  "",
+  "![配图](https://example.com/pic.png)",
+  "",
+  "也可以打开[说明](https://example.com/note)。",
+].join("\n");
+const sampleDocument = {
+  title: "周末小记",
+  blocks: [
+    { type: "paragraph", text: "今天把文章排好。重点是先看配图。", marks: [{ type: "highlight", text: "先看配图" }] },
+    { type: "image", url: "https://example.com/pic.png", alt: "配图" },
+    { type: "paragraph", text: "也可以打开[说明](https://example.com/note)。" },
+  ],
+};
+function sampleResult(theme) {
+  return {
+    document: JSON.parse(JSON.stringify(sampleDocument)),
+    template: { name: theme, params: { theme } },
+    summary: { paragraphCount: 2 },
+  };
+}
+function pasted(theme) {
+  return buildWorkbenchCopyHtml({
+    document: JSON.parse(JSON.stringify(sampleDocument)),
+    template: { name: theme, params: { theme } },
+    assignment: { mode: "fixed", theme },
+    source: sampleSource,
+  }).html;
+}
+
 const normalized = deps();
+normalized.normalizeWithDeepSeek = async () => {
+  normalized.calls.normalize += 1;
+  return sampleResult("mono");
+};
 const normalizeResponse = await readJson(await handleMcpHttp(post(rpc("tools/call", {
   name: "yooco_normalize",
-  arguments: { source: "今天把文章排好。", theme: "mono" },
+  arguments: { source: sampleSource, theme: "mono" },
 }), { token: "yooco_valid_key_abcdefghijklm" }), normalized));
+const monoHtml = normalizeResponse.body.result.content[0].text;
+const monoDirect = pasted("mono");
 assert(normalizeResponse.body.result.isError !== true, "排版成功要返回文稿");
-assert(normalizeResponse.body.result.structuredContent.data.document.title === "稿", "返回结构化文稿");
-assert(!JSON.stringify(normalizeResponse.body).includes("<section"), "不要返回公众号 HTML");
+assert(monoHtml === normalizeResponse.body.result.structuredContent.html, "要复制的那段就是公众号稿");
+assert(monoHtml === monoDirect, "MCP 返回的稿要和工作台复制排版一致");
+assert(normalizeResponse.body.result.structuredContent.theme.id === "mono", "元数据留下主题 id");
+assert(normalizeResponse.body.result.structuredContent.theme.label === "素墨", "元数据留下主题名");
+assert(monoHtml.includes("<section") && monoHtml.includes("background-color:#ffffff"), "素墨纸面是白的");
+assert(monoHtml.includes("color:#52525b"), "素墨用主题字色");
+assert(monoHtml.includes("border-bottom:3px solid #f4f4f5"), "素墨重点是下划线");
+assert(monoHtml.includes("<img") && monoHtml.includes("https://example.com/pic.png"), "图片要能带进公众号稿");
+assert(monoHtml.includes("<a ") && monoHtml.includes("https://example.com/note"), "链接要留在公众号稿里");
+assert(!monoHtml.includes("font-family"), "公众号稿不写字体名");
+assert(!monoHtml.includes("#0a0a0a") && !monoHtml.includes("#ccff00"), "不要用站点外壳色");
+assert(!normalizeResponse.body.result.structuredContent.document, "不要再把结构化主题稿交给调用方拼");
 assert(normalized.calls.prepare === 1 && normalized.calls.spend === 1 && normalized.calls.normalize === 1, "成功才扣 1 次");
 assert(normalized.calls.cost === 1, "扣的是 1 积分");
 assert(normalized.calls.prepareOptions.requireAccount === true, "不能落到未登录试用");
 assert(normalized.calls.prepareOptions.skipIpMinute === true, "不能套 IP 每分钟 2 次");
 assert(normalized.calls.prepareOptions.requireStore === true, "额度存不上必须拒绝");
 assert(normalized.calls.prepareOptions.account.id === 4, "扣的是钥匙所属账号");
+
+const islandRun = deps();
+islandRun.normalizeWithDeepSeek = async () => {
+  islandRun.calls.normalize += 1;
+  return sampleResult("island");
+};
+const islandResponse = await readJson(await handleMcpHttp(post(rpc("tools/call", {
+  name: "yooco_normalize",
+  arguments: { source: sampleSource, theme: "island" },
+}), { token: "yooco_valid_key_abcdefghijklm" }), islandRun));
+const islandHtml = islandResponse.body.result.content[0].text;
+assert(islandHtml === pasted("island"), "动森稿也要和工作台复制排版一致");
+assert(islandHtml !== monoHtml, "换主题后稿不能还是上一套");
+assert(islandHtml.includes("background-color:#ffffff") && islandHtml.includes("color:#794f27"), "动森纸面是纯白，字用主题棕色");
+assert(islandHtml.includes("background-color:#f5c31c"), "动森重点用主题黄");
+assert(islandHtml.includes("border-width:26px 14px 26px 0"), "动森标题用复制排版里的飘带");
+assert(!islandHtml.includes("#52525b") && !islandHtml.includes("#0a0a0a") && !islandHtml.includes("#ccff00"), "动森不要套素墨色或站点外壳色");
+assert(islandResponse.body.result.structuredContent.theme.label === "动森", "动森要带回主题名");
+assert(islandRun.calls.spend === 1, "动森成功也扣 1 积分");
+
+const blank = deps();
+blank.normalizeWithDeepSeek = async () => {
+  blank.calls.normalize += 1;
+  return { document: { title: "稿" }, template: { name: "样" }, summary: { paragraphCount: 1 } };
+};
+const blankResponse = await readJson(await handleMcpHttp(post(rpc("tools/call", {
+  name: "yooco_normalize",
+  arguments: { source: "今天把文章排好。", theme: "mono" },
+}), { token: "yooco_valid_key_abcdefghijklm" }), blank));
+assert(blankResponse.body.result.isError === true, "没有可编辑正文时要拒绝");
+assert(!blankResponse.text.includes("<section"), "没有正文时不能编一份能贴的稿");
+assert(blank.calls.spend === 0, "没有可编辑正文不能扣成功的积分");
 
 const broke = deps({
   normalizeWithDeepSeek: async () => {
@@ -251,6 +349,7 @@ const brokeResponse = await readJson(await handleMcpHttp(post(rpc("tools/call", 
 }), { token: "yooco_valid_key_abcdefghijklm" }), broke));
 assert(brokeResponse.body.result.isError === true, "模型失败要告诉调用方");
 assert(brokeResponse.body.result.content[0].text === "网络异常，请再试一次！", "失败提示不要改写");
+assert(!brokeResponse.text.includes("<section"), "失败不能给一份能贴的稿");
 assert(broke.calls.spend === 0, "失败不能扣成功的积分");
 
 const poor = deps({
@@ -284,7 +383,7 @@ const storedResponse = await readJson(await handleMcpHttp(post(rpc("tools/call",
   arguments: { source: "今天把文章排好。", theme: "serene" },
 }), { token: "yooco_valid_key_abcdefghijklm" }), storedDown));
 assert(storedResponse.status === 503, "额度存不上要拒绝");
-assert(!storedResponse.text.includes("稿"), "额度存不上不能把文稿交出去");
+assert(!storedResponse.text.includes("稿") && !storedResponse.text.includes("<section"), "额度存不上不能把文稿交出去");
 assert(storedDown.calls.normalize === 0, "额度存不上不能去排版");
 
 let rateHits = 0;
@@ -342,6 +441,8 @@ const oldResponse = await readJson(await handleMcpHttp(post({
 }, { token: "yooco_valid_key_abcdefghijklm", version: "" }), oldClient));
 assert(oldResponse.body.result.protocolVersion === "2025-03-26", "旧客户端仍可完成 initialize");
 assert(oldResponse.body.result.serverInfo.name === "Yooco", "服务名是 Yooco");
+assert(oldResponse.body.result.instructions.includes("微信公众号"), "初始化说明要写明返回公众号稿");
+assert(!oldResponse.body.result.instructions.includes("不是微信"), "初始化说明不要再否定公众号稿");
 
 const notified = await handleMcpHttp(post({ jsonrpc: "2.0", method: "notifications/initialized" }, { token: "yooco_valid_key_abcdefghijklm" }), deps());
 assert(notified.status === 202 && (await notified.text()) === "", "初始化通知返回空的 202");

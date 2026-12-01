@@ -57,7 +57,7 @@ export default function McpGuidePage() {
             <li><code>yooco_credits</code>：查这把钥匙所属账号的积分。不扣分。</li>
             <li><code>yooco_themes</code>：列出主题标识和显示名，例如素墨、静山、动森。</li>
             <li>
-              <code>yooco_normalize</code>：传入正文，可选主题。成功扣 1 积分，返回结构化主题稿。这还不是能直接粘贴进微信公众号的 HTML。失败不会扣掉这次成功的积分。
+              <code>yooco_normalize</code>：传入正文，可选主题。成功扣 1 积分。返回的就是能直接复制进微信公众号编辑器的稿，和工作台「复制排版」是同一套。失败不会扣掉这次成功的积分，也不会给一份能贴的稿。
             </li>
           </ol>
         </section>

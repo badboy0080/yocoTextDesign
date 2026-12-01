@@ -17,8 +17,8 @@ const app = fs.readFileSync(new URL("../public/app.js", import.meta.url), "utf8"
 const css = fs.readFileSync(new URL("../public/studio-ui.css", import.meta.url), "utf8");
 const credits = fs.readFileSync(new URL("../lib/credits.js", import.meta.url), "utf8");
 
-if (!html.includes("studio-ui.css?v=normalize-focus-v1")) fail("工作台样式缓存不是 normalize-focus-v1");
-if (!html.includes("app.js?v=normalize-focus-v1")) fail("工作台脚本缓存不是 normalize-focus-v1");
+if (!html.includes("studio-ui.css?v=quote-card-v1")) fail("工作台样式缓存不是 quote-card-v1");
+if (!html.includes("app.js?v=quote-card-v1")) fail("工作台脚本缓存不是 quote-card-v1");
 if (html.includes("normalize-spray-v1") || html.includes("deai-toolbar-v1")) fail("旧的样式或脚本缓存号还留在工作台页面上");
 
 const headerStart = html.indexOf('class="preview-header"');

@@ -829,6 +829,68 @@ html[data-site] .preview-tool-button:hover { border-color:var(--site-accent-text
   background: #2a2a2a;
   color: #fff;
 }
+.block-style-panel.is-quote-card { width: min(360px, calc(100vw - 16px)); }
+.quote-card-open {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #161616;
+  color: #fff;
+  font: 700 13px/1.2 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  cursor: pointer;
+}
+.quote-card-open:hover { background: #2a2a2a; }
+.quote-card-chooser { display: flex; flex-direction: column; gap: 8px; min-width: 0; max-width: 100%; }
+.quote-card-head { display: flex; align-items: center; gap: 8px; }
+.quote-card-head strong { font-size: 15px; }
+.quote-card-head button,
+.quote-card-option {
+  margin: 0;
+  border: 1px solid #e2e2e2;
+  border-radius: 8px;
+  background: #f7f7f7;
+  color: #161616;
+  font: 650 13px/1.2 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  cursor: pointer;
+}
+.quote-card-head button { min-height: 44px; padding: 0 12px; }
+.quote-card-source { display: flex; flex-direction: column; gap: 4px; color: #333; font-size: 12px; font-weight: 650; }
+.quote-card-source input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #e2e2e2;
+  border-radius: 8px;
+  background: #fff;
+  color: #161616;
+  font: 400 14px/1.4 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.quote-card-options { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.quote-card-option {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  padding: 8px;
+  text-align: left;
+}
+.quote-card-option canvas {
+  display: block;
+  width: 100%;
+  height: 168px;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 6px;
+  background: transparent;
+}
+.article-image.is-quote-card figcaption { display: none; }
 
 /* 优化排版等待：纸面改白，外壳日夜不动。文案逐字弹入，并有一道高亮扫过。 */
 .normalize-loading[hidden] { display: none !important; }

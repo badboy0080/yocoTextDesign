@@ -170,6 +170,7 @@ let blockStyleOverrides = {};
 let blockStyleSelection = null;
 let blockStylePanel = null;
 let markPick = null;
+let quoteCardDraft = null;
 let stylePanelHold = 0;
 let stylePointerInPanel = false;
 let styleSliderDrag = false;
@@ -2143,7 +2144,11 @@ function renderBody() {
       return `<hr class="article-divider" data-type="divider" ${idx} />`;
     }
     if (item.type === "image") {
-      if (item.url) return `<figure class="article-image" data-type="image" data-url="${escapeHtml(item.url)}" ${idx}><img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt)}" loading="lazy" /><figcaption contenteditable="${editable}">${escapeHtml(item.alt || "文章配图")}</figcaption></figure>`;
+      if (item.url) {
+        const quoteCard = item.alt === "金句卡片";
+        const figureClass = quoteCard ? "article-image is-quote-card" : "article-image";
+        return `<figure class="${figureClass}" data-type="image" data-url="${escapeHtml(item.url)}" ${idx}><img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt)}" loading="lazy" /><figcaption contenteditable="${editable}">${escapeHtml(item.alt || "文章配图")}</figcaption></figure>`;
+      }
       if (state.showImage) return `<div class="fake-image" data-type="image" role="img" aria-label="文章配图占位" ${idx} contenteditable="${editable}">${escapeHtml(item.alt || "文章配图占位")}</div>`;
       return `<p class="image-note" data-type="image" ${idx} contenteditable="${editable}">[图片：${escapeHtml(item.alt || "文章配图")}]</p>`;
     }
@@ -3690,7 +3695,14 @@ function buildCopyHtml() {
         const dataAttrs = meta
           ? ` data-w="${meta.width}"${meta.ratio ? ` data-ratio="${meta.ratio}"` : ""}`
           : "";
-        return `<section style="margin:22px 0 26px;text-align:center;"><img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt)}"${dataAttrs} style="display:block;width:100%;max-width:100%;height:auto;margin:0 auto;border-radius:${state.imageRadius}px;" /><p style="margin:7px 0 0;color:${mutedColor};font-size:${state.captionSize}px;line-height:1.6;text-align:center;">${escapeHtml(item.alt || "文章配图")}</p></section>`;
+        const quoteCard = item.alt === "金句卡片";
+        const img = quoteCard && globalThis.YoocoQuoteCard?.quoteCardCopyImg
+          ? globalThis.YoocoQuoteCard.quoteCardCopyImg(escapeHtml(item.url), escapeHtml(item.alt || "金句卡片"), state.imageRadius, dataAttrs)
+          : `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt)}"${dataAttrs} style="display:block;width:100%;max-width:100%;height:auto;margin:0 auto;border-radius:${state.imageRadius}px;" />`;
+        const caption = quoteCard
+          ? ""
+          : `<p style="margin:7px 0 0;color:${mutedColor};font-size:${state.captionSize}px;line-height:1.6;text-align:center;">${escapeHtml(item.alt || "文章配图")}</p>`;
+        return `<section style="margin:22px 0 26px;text-align:center;">${img}${caption}</section>`;
       }
       if (state.showImage) {
         return `<section style="${imageBoxStyle}"><p style="margin:0;color:inherit;text-align:center;">${escapeHtml(item.alt || "图片待补")}</p></section>`;
@@ -4827,6 +4839,7 @@ function markBlockStyleTarget(el) {
 }
 
 function hideBlockStylePanel(forget) {
+  closeQuoteCardChooser();
   if (blockStylePanel) blockStylePanel.hidden = true;
   articlePage?.querySelectorAll(".is-block-style-target").forEach((node) => node.classList.remove("is-block-style-target"));
   if (forget) {
@@ -4880,6 +4893,7 @@ function syncBlockStylePanel(el, pick) {
   blockStylePanel.querySelectorAll("[data-style-section]").forEach((node) => {
     const section = node.dataset.styleSection;
     const visible = section === "size"
+      || section === "quote-card"
       || (section === "color" && mode === "body")
       || (section === "mark" && mode === "body")
       || (section === "level" && mode === "heading" && !isTitle);
@@ -4994,6 +5008,135 @@ function finishBlockStyles() {
   applyBlockStyleOverrides();
 }
 
+function currentQuoteTheme() {
+  return {
+    pageColor: state.pageColor,
+    textColor: state.textColor,
+    titleColor: state.titleColor || state.textColor,
+    accentColor: state.accentColor,
+    mutedColor: state.mutedColor,
+    cardColor: state.cardColor,
+    borderColor: state.borderColor,
+    bodyFont: state.bodyFont,
+    headingFont: state.headingFont,
+    cardPadding: state.cardPadding,
+    cardRadius: state.cardRadius,
+  };
+}
+
+function closeQuoteCardChooser() {
+  quoteCardDraft = null;
+  if (!blockStylePanel) return;
+  blockStylePanel.classList.remove("is-quote-card");
+  const home = blockStylePanel.querySelector("[data-quote-card-home]");
+  const chooser = blockStylePanel.querySelector("[data-quote-card-chooser]");
+  if (home) home.hidden = false;
+  if (chooser) chooser.hidden = true;
+}
+
+function quoteOccurrence(pick) {
+  const api = globalThis.YoocoQuoteCard;
+  const needle = api?.compact ? api.compact(pick?.fragment) : String(pick?.fragment || "").replace(/\s+/g, "");
+  if (!needle || !pick?.host) return 0;
+  const nodes = [];
+  if (articleTitle && !articleTitle.hidden) nodes.push(articleTitle);
+  if (articleBody) nodes.push(...articleBody.querySelectorAll("[data-type]"));
+  let seen = 0;
+  for (const node of nodes) {
+    if (node === pick.host) return seen;
+    const text = String(node.innerText || "").replace(/\s+/g, "");
+    if (text.includes(needle)) seen += 1;
+  }
+  return 0;
+}
+
+function paintQuoteCardPreviews() {
+  const api = globalThis.YoocoQuoteCard;
+  const box = blockStylePanel?.querySelector("[data-quote-card-options]");
+  if (!api || !box || !quoteCardDraft) return;
+  const source = blockStylePanel.querySelector("[data-quote-card-source]")?.value.trim() || "";
+  const theme = currentQuoteTheme();
+  box.replaceChildren();
+  api.layouts.forEach((layout) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "quote-card-option";
+    button.dataset.quoteCardLayout = layout.id;
+    const canvas = document.createElement("canvas");
+    canvas.width = 420;
+    canvas.height = 240;
+    const label = document.createElement("span");
+    label.textContent = layout.label;
+    button.append(canvas, label);
+    box.append(button);
+    api.paintQuoteCard(canvas, {
+      layout: layout.id,
+      text: quoteCardDraft.fragment,
+      source,
+      theme,
+      width: 840,
+    });
+  });
+}
+
+function openQuoteCardChooser() {
+  const api = globalThis.YoocoQuoteCard;
+  const pick = markPick;
+  const fragment = String(pick?.fragment || "").trim();
+  if (!blockStylePanel || !fragment) return;
+  if (!api?.layouts || !api.paintQuoteCard) {
+    setFeedback("这张卡片做不出来。");
+    return;
+  }
+  quoteCardDraft = { fragment, occurrence: quoteOccurrence(pick) };
+  const home = blockStylePanel.querySelector("[data-quote-card-home]");
+  const chooser = blockStylePanel.querySelector("[data-quote-card-chooser]");
+  if (home) home.hidden = true;
+  if (chooser) chooser.hidden = false;
+  blockStylePanel.classList.add("is-quote-card");
+  const input = blockStylePanel.querySelector("[data-quote-card-source]");
+  if (input) input.value = "";
+  paintQuoteCardPreviews();
+  placeBlockStylePanel();
+  window.requestAnimationFrame(placeBlockStylePanel);
+}
+
+function insertChosenQuoteCard(layoutId) {
+  const api = globalThis.YoocoQuoteCard;
+  const draft = quoteCardDraft;
+  if (!api || !draft?.fragment) return;
+  const sourceText = blockStylePanel?.querySelector("[data-quote-card-source]")?.value.trim() || "";
+  const theme = currentQuoteTheme();
+  const canvas = document.createElement("canvas");
+  const dataUrl = api.paintQuoteCard(canvas, {
+    layout: layoutId,
+    text: draft.fragment,
+    source: sourceText,
+    theme,
+    width: 840,
+  });
+  if (!dataUrl) {
+    setFeedback("这张卡片太大，缩短一点再试。");
+    return;
+  }
+  let source = articleSource;
+  if (!api.compact(api.plainMarkdown(source)).includes(api.compact(draft.fragment))) flushPendingPreviewEdits();
+  source = articleSource;
+  const next = api.insertQuoteCardSource(source, draft.fragment, dataUrl, draft.occurrence);
+  if (!next || next === source || !next.includes(dataUrl)) {
+    setFeedback("这句话对不上，请再划一次。");
+    return;
+  }
+  sampleStaticActive = false;
+  articleSource = next;
+  if (articleInput && document.activeElement !== articleInput) articleInput.value = next;
+  persistArticleSource();
+  render();
+  window.getSelection()?.removeAllRanges();
+  hideBlockStylePanel(true);
+  setFeedback("已插到这句话后面。");
+}
+
 function ensureBlockStylePanel() {
   if (blockStylePanel || !globalThis.YoocoBlockStyle) return;
   const panel = document.createElement("div");
@@ -5007,6 +5150,7 @@ function ensureBlockStylePanel() {
     .join("");
   const levels = HEADING_LEVELS.map((level) => `<button type="button" data-heading-level="${level}" aria-label="${level}级标题">${["", "", "二", "三", "四", "五", "六"][level]}级</button>`).join("");
   panel.innerHTML = `
+  <div data-quote-card-home>
     <div class="block-style-head">
       <p class="block-style-kicker">划选</p>
       <strong data-block-style-kind>段落</strong>
@@ -5032,18 +5176,36 @@ function ensureBlockStylePanel() {
       <p>标题级别</p>
       <div class="block-style-levels" role="group" aria-label="标题级别">${levels}</div>
     </section>
-    <button type="button" class="block-style-reset" data-block-style-reset>恢复字号颜色</button>`;
+    <section class="block-style-section" data-style-section="quote-card">
+      <button type="button" class="quote-card-open" data-quote-card-open>做成卡片</button>
+    </section>
+    <button type="button" class="block-style-reset" data-block-style-reset>恢复字号颜色</button>
+  </div>
+  <div class="quote-card-chooser" data-quote-card-chooser hidden>
+    <div class="quote-card-head">
+      <button type="button" data-quote-card-back>返回</button>
+      <strong>做成卡片</strong>
+    </div>
+    <label class="quote-card-source">出处
+      <input type="text" data-quote-card-source maxlength="32" placeholder="可空" aria-label="出处，可空" />
+    </label>
+    <div class="quote-card-options" data-quote-card-options></div>
+  </div>`;
   document.body.appendChild(panel);
   panel.addEventListener("mousedown", (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    if (target.closest("input[type='range'], input[type='color']")) return;
+    if (target.closest("input[type='range'], input[type='color'], input[type='text']")) return;
     event.preventDefault();
   });
   panel.addEventListener("pointerdown", (event) => event.stopPropagation());
   panel.addEventListener("click", (event) => event.stopPropagation());
   panel.addEventListener("input", (event) => {
     if (!blockStyleSelection) return;
+    if (event.target.matches?.("[data-quote-card-source]")) {
+      paintQuoteCardPreviews();
+      return;
+    }
     const field = event.target.dataset.blockStyle;
     if (field !== "fontSize" && field !== "color") return;
     const value = field === "color" ? event.target.value : Number(event.target.value);
@@ -5066,6 +5228,22 @@ function ensureBlockStylePanel() {
       if (name === "add") applyPreviewHighlight();
       else if (name === "clear") clearPreviewHighlight();
       else if (name === "copy") void copyPreviewHighlight();
+      return;
+    }
+    if (event.target.closest("[data-quote-card-open]")) {
+      openQuoteCardChooser();
+      return;
+    }
+    if (event.target.closest("[data-quote-card-back]")) {
+      closeQuoteCardChooser();
+      const host = markPick?.host;
+      if (host) syncBlockStylePanel(host, markPick);
+      placeBlockStylePanel();
+      return;
+    }
+    const layoutButton = event.target.closest("[data-quote-card-layout]");
+    if (layoutButton) {
+      insertChosenQuoteCard(layoutButton.dataset.quoteCardLayout);
       return;
     }
     if (event.target.closest("[data-block-style-close]")) {
@@ -6410,6 +6588,13 @@ function paintSelectionStyle() {
   ensureBlockStylePanel();
   const track = globalThis.YoocoBlockStyle?.selectionPopupTracksSelection;
   if (typeof track === "function" && !track(styleSliderDrag)) return;
+  if (quoteCardDraft) {
+    if (stylePanelHold > 0 || stylePointerInPanel) {
+      placeBlockStylePanel();
+      return;
+    }
+    closeQuoteCardChooser();
+  }
   if (humanizeDialogOpen() || activeEditorKind() !== "preview") {
     hideBlockStylePanel(true);
     return;

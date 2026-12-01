@@ -2,7 +2,7 @@
 
 ## 当前接手摘要
 
-按日期时间线重做更新日志（2026-12-01，未合并、未部署）：`/changelog` 恢复。左边是超大问句，右边写更新日期；下面是全部、工作台、首页、主题；再往下左侧月份、右侧日期和短句。外壳仍是日间暖米、夜间暖黑。补了 11 月 28 日「更具有人味」挪到预览上方，11 月 29 日登录后在账号页签发钥匙。11 月 23、26、27 日已经在正式站，不再写「尚未上线」。只有 12 月 1 日这一条写「本次尚未上线。」导航回到首页、工作台侧栏、精品模板侧栏和账号外壳，站点地图也收回这一页。`npm run check`（19 项）和 `npx tsc --noEmit` 通过。截图在 `docs/previews/changelog-grok/`。没登录，没真调模型，没扣积分。正式站没动。
+按日期时间线重做更新日志（2026-12-01，PR #115，未合并、未部署）：`/changelog` 恢复。左边是超大问句，右边写更新日期；下面是全部、工作台、首页、主题；再往下左侧月份、右侧日期和短句。外壳仍是日间暖米、夜间暖黑。补了 11 月 28 日「更具有人味」挪到预览上方，11 月 29 日登录后在账号页签发钥匙。11 月 23、26、27 日已经在正式站，不再写「尚未上线」。只有 12 月 1 日这一条写「本次尚未上线。」导航回到首页、工作台侧栏、精品模板侧栏和账号外壳，站点地图也收回这一页。`npm run check`（19 项）和 `npx tsc --noEmit` 通过。截图在 `docs/previews/changelog-grok/`。没登录，没真调模型，没扣积分。正式站没动。
 
 去掉更新日志（2026-11-29，PR #114，未合并、未部署）：首页、工作台侧栏、精品模板侧栏，以及登录、常见问题、说明页、账号共用的顶栏，都不再有「更新日志」。`/changelog` 页面删掉，旧地址走现成的 404「这一页不在。」站点地图不再收这一页。`lib/changelog.ts` 还留着，只给检查锁住以前那几句，页面不读它。动森、对焦浮现、MCP、收费页隐藏和繁简用字没改。`npm run check`（19 项）和 `npx tsc --noEmit` 已通过。截图在 `docs/previews/remove-changelog/`。没登录，没真调模型，没扣积分。正式站没动。预览 PR：https://github.com/badboy0080/yocoTextDesign/pull/114
 
@@ -243,7 +243,7 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 - 做成了什么：`/changelog` 用现有日夜外壳。一条里的变化拆成短句。补上 11 月 28 日和 11 月 29 日两件已经能看见的变化。已上线条目去掉「尚未上线」，只留 12 月 1 日这一条。首页、工作台、精品模板、账号外壳和站点地图都能进这一页。
 - 改了哪些文件：`lib/changelog.ts`、`app/changelog/page.tsx`、`app/changelog/changelog-board.tsx`、`app/changelog/changelog.css`、`app/home-landing.tsx`、`components/account-layout.tsx`、`components/works-frame.tsx`、`public/studio.html`、`app/sitemap.ts`、`lib/site-seo.ts`、`scripts/check-island-changelog.js`、`scripts/check-normalize-motion.js`、`scripts/check-normalize-output.js`、`docs/previews/changelog-grok/`、`handoff-log.md`、`handoff-archive.md`。
 - 如何验证：`npm run check` 19 项通过。`npx tsc --noEmit` 通过。本地打开更新日志，白天外壳是 #F5EFE3，黑夜是 #0F0C0A。点「主题」后只剩 7 条，最近一条是 11 月 23 日。390 宽页头改成上下排，没有横溢出，标签能点。桌面向下滚时，11 月停在左侧，不盖住右边的条目。首页、精品模板、常见问题、工作台都能看到「更新日志」。说明页和账号页原来的说明样式还在。没登录，没真调模型，没扣积分。
-- 待办/风险：还没合并，没部署，没在正式站看。这台没有宋体，截图标题会落到文泉驿。
+- 待办/风险：预览 PR https://github.com/badboy0080/yocoTextDesign/pull/115 还开着，没有合并，没有部署。没在正式站看。这台没有宋体，截图标题会落到文泉驿。
 
 ### 2026-11-29 去掉更新日志
 

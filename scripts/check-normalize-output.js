@@ -368,8 +368,12 @@ const spendAt = route.indexOf("await spendCredits(");
 assert(normalizeAt > 0 && spendAt > normalizeAt, "先整次排版成功，再扣积分");
 
 const changelog = readFileSync(new URL("../lib/changelog.ts", import.meta.url), "utf8");
-assert(changelog.includes("新增「动森」文章主题与更新日志。本次尚未上线。"), "2026-11-23 那句尚未上线不要改");
-assert(changelog.includes("优化排版失败时，会提示「网络异常，请再试一次！」「您的文章可能过长了，缩短一点再试一次吧！」或「网站处理业务过多，请再试一次！」。本次尚未上线。"), "这次日志要写明这三句，并标明尚未上线");
+assert(changelog.includes("动森"), "日志要留下动森");
+assert(changelog.includes("网络异常，请再试一次！"), "日志要留下网络异常这句");
+assert(changelog.includes("您的文章可能过长了，缩短一点再试一次吧！"), "日志要留下文章过长这句");
+assert(changelog.includes("网站处理业务过多，请再试一次！"), "日志要留下处理过多这句");
+const shippedError = changelog.slice(changelog.indexOf('date: "2026-11-26"'), changelog.indexOf('date: "2026-11-23"'));
+assert(!shippedError.includes("尚未上线"), "已上线的失败提示不要再写尚未上线");
 
 const appJs = readFileSync(new URL("../public/app.js", import.meta.url), "utf8");
 const formatStart = appJs.indexOf("function formatNormalizeError");

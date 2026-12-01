@@ -1,5 +1,13 @@
 # 历史交接记录
 
+### 2026-11-23 动森文章纸面改成纯白
+
+- 想做什么：只把动森文章底下那张纸改成纯白 #FFFFFF。预览和复制到公众号都要白。外壳和装饰不动。不合并不部署。
+- 做成了什么：纸色从 #f8f8f0 改成 #ffffff。折角翻开露出的那一小块也改成同一张白纸。浅色纸块、飘带、双层纸、标签、分隔线和黄色重点留着。白天外壳仍是暖米，夜间外壳仍是暖黑。日志第一条仍是「本次尚未上线」。
+- 改了哪些文件：`public/themes.js`、`public/styles.css`、`public/app.js`、`public/studio.html`、`lib/deepseek-normalizer.js`、`scripts/check-island-changelog.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`CONTEXT.md`、`docs/previews/island-decor/06-island-white-day.png`、`docs/previews/island-decor/07-island-white-night.png`、`docs/previews/island-decor/08-island-white-copy.png`、`handoff-log.md`、`workUp.md`。
+- 如何验证：`npm run check` 15 项通过。本地工作台贴了一篇带动森装饰的稿，没登录，没点优化。量到白天外壳 #F5EFE3、夜间外壳 #0F0C0A，纸面都是 #FFFFFF。点了「复制排版」，复制稿外层底也是 #FFFFFF。
+- 待办/风险：PR #106 还没合并，没部署，没贴微信，没真调 DeepSeek。
+
 ### 2026-11-21 划选弹窗字看清、拖字号不再闪
 
 - 想做什么：划选弹窗里「标重点」黑底看不清字。拖字号滑块时弹窗一直闪。只开 PR，不合并不部署。

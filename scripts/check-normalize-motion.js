@@ -160,14 +160,16 @@ const errors = [
 for (const sentence of errors) {
   if (!app.includes(JSON.stringify(sentence))) fail(`失败提示被改了：${sentence}`);
 }
-if (!changelog.includes("优化排版时，纸面先显示等待提示；排好后，文字和图案留在原位，从模糊略微偏下对焦变清晰。本次尚未上线。")) {
-  fail("日志要写这次原位对焦，并标明尚未上线");
-}
+if (!changelog.includes("留在原位") || !changelog.includes("对焦")) fail("日志要写这次原位对焦");
+const focusEntry = changelog.slice(changelog.indexOf('date: "2026-11-27"'), changelog.indexOf('date: "2026-11-26"'));
+if (focusEntry.includes("尚未上线")) fail("已上线的对焦不要再写尚未上线");
 if (changelog.includes("从四周落入") || changelog.includes("从下方一点喷出")) fail("日志不要再写四周落入或下方喷出");
-if (!changelog.includes("新增「动森」文章主题与更新日志。本次尚未上线。")) fail("11 月 23 日那句不能改");
-if (!changelog.includes("优化排版失败时，会提示「网络异常，请再试一次！」「您的文章可能过长了，缩短一点再试一次吧！」或「网站处理业务过多，请再试一次！」。本次尚未上线。")) {
-  fail("11 月 26 日那句不能改");
+if (!changelog.includes("动森")) fail("日志要留下动森");
+for (const sentence of errors) {
+  if (!changelog.includes(sentence)) fail(`日志要留下失败提示：${sentence}`);
 }
+const errorEntry = changelog.slice(changelog.indexOf('date: "2026-11-26"'), changelog.indexOf('date: "2026-11-23"'));
+if (errorEntry.includes("尚未上线")) fail("已上线的失败提示不要再写尚未上线");
 
 const motionSlice = app.slice(start, app.indexOf("async function normalizeWithDeepSeek"));
 if (/from ["']react["']|motion\/react|tailwind/.test(motionSlice)) fail("不要把 React 组件引进工作台");

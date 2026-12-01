@@ -2,6 +2,8 @@
 
 ## 当前接手摘要
 
+按日期时间线重做更新日志（2026-12-01，PR #115，未合并、未部署）：`/changelog` 恢复。左边是超大问句，右边写更新日期；下面是全部、工作台、首页、主题；再往下左侧月份、右侧日期和短句。外壳仍是日间暖米、夜间暖黑。补了 11 月 28 日「更具有人味」挪到预览上方，11 月 29 日登录后在账号页签发钥匙。11 月 23、26、27 日已经在正式站，不再写「尚未上线」。只有 12 月 1 日这一条写「本次尚未上线。」导航回到首页、工作台侧栏、精品模板侧栏和账号外壳，站点地图也收回这一页。`npm run check`（19 项）和 `npx tsc --noEmit` 通过。截图在 `docs/previews/changelog-grok/`。没登录，没真调模型，没扣积分。正式站没动。
+
 去掉更新日志（2026-11-29，PR #114，未合并、未部署）：首页、工作台侧栏、精品模板侧栏，以及登录、常见问题、说明页、账号共用的顶栏，都不再有「更新日志」。`/changelog` 页面删掉，旧地址走现成的 404「这一页不在。」站点地图不再收这一页。`lib/changelog.ts` 还留着，只给检查锁住以前那几句，页面不读它。动森、对焦浮现、MCP、收费页隐藏和繁简用字没改。`npm run check`（19 项）和 `npx tsc --noEmit` 已通过。截图在 `docs/previews/remove-changelog/`。没登录，没真调模型，没扣积分。正式站没动。预览 PR：https://github.com/badboy0080/yocoTextDesign/pull/114
 
 远程 MCP 第一期（2026-11-29，未合并、未部署）：登录后在 `/account` 签发、列出、吊销 API Key。明文只出现一次，库里只存哈希。`/mcp` 用 Bearer，只开查积分、列主题、优化排版。成功扣这个账号 1 积分，返回结构化主题稿。没有有效钥匙不能走按 IP 的试用。额度存不上就拒绝。同一把钥匙默认每分钟 30 次。首页顶栏有 MCP 图标，说明页在 `/mcp-guide`，不占用 `/mcp`。说明页在「在 Cursor 里添加」后面有一段可复制提示词，只有占位符，没有真钥匙。分支已在 master `f41f26f` 上，没有新的主线提交，没有强推。缓存号仍是 `normalize-focus-v1`。`npm run check`（19 项）和 `npx tsc --noEmit` 已通过。截图在 `docs/previews/mcp-account/` 和 `docs/previews/mcp-guide/`。没真调 DeepSeek，没打正式站改数据。不要合 master。
@@ -235,6 +237,14 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 
 ## 最近 5 次工作记录
 
+### 2026-12-01 按日期时间线重做更新日志
+
+- 想做什么：按参考页的左右页头、分类和时间线，重做更新日志，并把导航接回去。只开 PR，不合、不部署。
+- 做成了什么：`/changelog` 用现有日夜外壳。一条里的变化拆成短句。补上 11 月 28 日和 11 月 29 日两件已经能看见的变化。已上线条目去掉「尚未上线」，只留 12 月 1 日这一条。首页、工作台、精品模板、账号外壳和站点地图都能进这一页。
+- 改了哪些文件：`lib/changelog.ts`、`app/changelog/page.tsx`、`app/changelog/changelog-board.tsx`、`app/changelog/changelog.css`、`app/home-landing.tsx`、`components/account-layout.tsx`、`components/works-frame.tsx`、`public/studio.html`、`app/sitemap.ts`、`lib/site-seo.ts`、`scripts/check-island-changelog.js`、`scripts/check-normalize-motion.js`、`scripts/check-normalize-output.js`、`docs/previews/changelog-grok/`、`handoff-log.md`、`handoff-archive.md`。
+- 如何验证：`npm run check` 19 项通过。`npx tsc --noEmit` 通过。本地打开更新日志，白天外壳是 #F5EFE3，黑夜是 #0F0C0A。点「主题」后只剩 7 条，最近一条是 11 月 23 日。390 宽页头改成上下排，没有横溢出，标签能点。桌面向下滚时，11 月停在左侧，不盖住右边的条目。首页、精品模板、常见问题、工作台都能看到「更新日志」。说明页和账号页原来的说明样式还在。没登录，没真调模型，没扣积分。
+- 待办/风险：预览 PR https://github.com/badboy0080/yocoTextDesign/pull/115 还开着，没有合并，没有部署。没在正式站看。这台没有宋体，截图标题会落到文泉驿。
+
 ### 2026-11-29 去掉更新日志
 
 - 想做什么：站点上不要再出现「更新日志」，`/changelog` 也不再提供。只开预览 PR，不合、不部署、不打正式站。
@@ -266,11 +276,3 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 - 改了哪些文件：`public/studio.html`、`public/studio-ui.css`、`public/app.js`、`lib/changelog.ts`、`scripts/check-normalize-motion.js`、`scripts/check-island-changelog.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`scripts/check-site-chrome.js`、`docs/previews/normalize-motion/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
 - 如何验证：`npm run check` 17 项通过。本地静态页用假接口看了等待、成功落入、失败三条。白天外壳 #F5EFE3，夜间外壳 #0F0C0A，等待时纸面 #FFFFFF。没登录，没真调 DeepSeek，没扣积分。
 - 待办/风险：PR https://github.com/badboy0080/yocoTextDesign/pull/109 后来已合进 master `f29d3f2`，正式站已是这一版。四周飞入由上面那条改掉，那条还没合。无头浏览器没有剪贴板权限，复制按钮能点，但剪贴板写不进去。
-
-### 2026-11-23 动森文章纸面改成纯白
-
-- 想做什么：只把动森文章底下那张纸改成纯白 #FFFFFF。预览和复制到公众号都要白。外壳和装饰不动。不合并不部署。
-- 做成了什么：纸色从 #f8f8f0 改成 #ffffff。折角翻开露出的那一小块也改成同一张白纸。浅色纸块、飘带、双层纸、标签、分隔线和黄色重点留着。白天外壳仍是暖米，夜间外壳仍是暖黑。日志第一条仍是「本次尚未上线」。
-- 改了哪些文件：`public/themes.js`、`public/styles.css`、`public/app.js`、`public/studio.html`、`lib/deepseek-normalizer.js`、`scripts/check-island-changelog.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`CONTEXT.md`、`docs/previews/island-decor/06-island-white-day.png`、`docs/previews/island-decor/07-island-white-night.png`、`docs/previews/island-decor/08-island-white-copy.png`、`handoff-log.md`、`workUp.md`。
-- 如何验证：`npm run check` 15 项通过。本地工作台贴了一篇带动森装饰的稿，没登录，没点优化。量到白天外壳 #F5EFE3、夜间外壳 #0F0C0A，纸面都是 #FFFFFF。点了「复制排版」，复制稿外层底也是 #FFFFFF。
-- 待办/风险：PR #106 还没合并，没部署，没贴微信，没真调 DeepSeek。

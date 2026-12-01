@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { normalizeWithDeepSeek } from "../lib/deepseek-normalizer.js";
@@ -46,41 +46,44 @@ if (!islandCss.slice(0, 220).includes("background-color: #ffffff")) fail("预览
 if (!app.includes("#ffffff ${palette.fill} ${palette.fill}")) fail("折角露出的纸要是纯白");
 
 const root = path.dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
-if (existsSync(path.join(root, "app", "changelog"))) fail("不要再提供 /changelog 页面");
-
-function collectFiles(dir, files) {
-  for (const name of readdirSync(dir)) {
-    const full = path.join(dir, name);
-    if (statSync(full).isDirectory()) collectFiles(full, files);
-    else files.push(full);
-  }
+const pagePath = path.join(root, "app", "changelog", "page.tsx");
+if (!existsSync(pagePath)) fail("要有 /changelog 页面");
+const page = readFileSync(pagePath, "utf8");
+const board = readFileSync(path.join(root, "app", "changelog", "changelog-board.tsx"), "utf8");
+const boardCss = readFileSync(path.join(root, "app", "changelog", "changelog.css"), "utf8");
+const home = readFileSync(path.join(root, "app", "home-landing.tsx"), "utf8");
+const account = readFileSync(path.join(root, "components", "account-layout.tsx"), "utf8");
+const studio = readFileSync(path.join(root, "public", "studio.html"), "utf8");
+const works = readFileSync(path.join(root, "components", "works-frame.tsx"), "utf8");
+if (!page.includes('skin="obsidian"') || !page.includes('current="changelog"')) fail("日志页要用现有日夜外壳");
+if (!board.includes("CHANGELOG") || !board.includes("<ul>") || !board.includes("points.map")) fail("日志页要把一条拆成要点");
+if (!board.includes("Yooco 最近更新了") || !board.includes("什么？")) fail("标题要是这句问话");
+if (!board.includes("全部") || !board.includes("entry.areas.includes")) fail("分类要按已有条目出现，默认全部");
+if (!/position:\s*sticky/.test(boardCss) || !boardCss.includes("position: static")) fail("桌面月份可停住，窄屏不要挡住内容");
+for (const [name, file] of [["首页", home], ["账号外壳", account], ["工作台", studio], ["精品模板", works]]) {
+  if (!file.includes('href="/changelog"') || !file.includes("更新日志")) fail(`${name}要能进更新日志`);
 }
-
-const surfaces = [];
-for (const rel of ["app", "components", "public"]) collectFiles(path.join(root, rel), surfaces);
-surfaces.push(path.join(root, "lib", "site-seo.ts"), path.join(root, "next.config.ts"));
-const textExt = new Set([".tsx", ".ts", ".jsx", ".js", ".html", ".mjs", ".css"]);
-for (const file of surfaces) {
-  if (!textExt.has(path.extname(file))) continue;
-  const text = readFileSync(file, "utf8");
-  const rel = path.relative(root, file);
-  if (/\/changelog\b/.test(text)) fail(`${rel} 还指着 /changelog`);
-  if (text.includes("更新日志")) fail(`${rel} 还出现更新日志`);
-}
-if (seo.includes('"/changelog"')) fail("站点地图不要再收更新日志");
+if (!seo.includes('"/changelog"')) fail("站点地图要收更新日志");
 if (!gallery.includes('"动森"')) fail("精品模板筛选要认到动森");
 if (!gallery.includes('label !== "杂志编辑部"')) fail("杂志编辑部不能回到筛选");
 
 const dates = [...changelog.matchAll(/date: "(\d{4}-\d{2}-\d{2})"/g)].map((match) => match[1]);
-if (dates[0] !== "2026-11-27") fail("最新一条要是本次更新");
-if (!changelog.includes("新增「动森」文章主题与更新日志。本次尚未上线。")) fail("2026-11-23 那句尚未上线不要改");
+if (dates[0] !== "2026-12-01") fail("最新一条要是这次重做更新日志");
 for (let index = 1; index < dates.length; index += 1) {
   if (dates[index] >= dates[index - 1]) fail("日志要新的在前");
 }
-for (const day of ["2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23"]) {
+for (const day of ["2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-12-01"]) {
   if (!dates.includes(day)) fail(`日志缺了 ${day}`);
 }
-if (!changelog.includes("尚未上线")) fail("本次更新要写明尚未上线");
+const pendingHits = changelog.split("尚未上线").length - 1;
+if (pendingHits !== 1) fail("只有这次重做可以写尚未上线");
+const firstDate = changelog.indexOf('date: "2026-12-01"');
+const secondDate = changelog.indexOf('date: "', firstDate + 12);
+if (!changelog.slice(firstDate, secondDate).includes("本次尚未上线")) fail("尚未上线要写在 2026-12-01 这一条");
+if (!changelog.includes("动森")) fail("11 月 23 日要留下动森");
+if (!changelog.includes("https://www.yoooco.com/mcp") || !changelog.includes("/mcp-guide")) fail("日志要补上远程连接地址和说明页");
+if (!changelog.includes("更具有人味")) fail("日志要补上更具有人味的位置变化");
+if (/1\.0\.\d+/.test(changelog)) fail("不要编造版本号");
 if (!app.includes("ac-title-ribbon") || !app.includes("ac-title-layer") || !app.includes("ac-title-tab")) fail("动森标题要有飘带、双层纸和折角便签");
 if (!app.includes("ac-divider-wave") || !app.includes("ac-divider-squiggle")) fail("动森分隔线要有波浪和曲线");
 if (!css.includes("ac-title-ribbon") || !css.includes("ac-tag-solid") || !css.includes("ac-divider-squiggle")) fail("预览要画出动森装饰");
@@ -191,4 +194,4 @@ if (freshSeen[0].messages[0].content.includes("ac-title-ribbon")) fail("其它�
 if (freshResult.document.decor) fail("其它主题不要留下动森标题标签");
 if (freshResult.document.blocks.some((block) => block.className || block.tags)) fail("其它主题不要留下动森标签");
 
-console.log("island theme checks passed; changelog entry stays gone");
+console.log("island theme and changelog checks passed");

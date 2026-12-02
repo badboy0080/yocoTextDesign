@@ -335,7 +335,7 @@ let budgetCalls = 0;
 const budgetLogged = await withWarn(async () => {
   try {
     await normalizeWithDeepSeek(source, apiKey, "deepseek-flash", { mode: "choose" }, {
-      timeoutMs: 26_000,
+      timeoutMs: 120_000,
       totalBudgetMs: 120,
       minRetryMs: 40,
       fetchImpl: (_url, init) => {
@@ -358,7 +358,7 @@ const budgetLogged = await withWarn(async () => {
 const budgetElapsed = Date.now() - budgetStarted;
 assert(budgetCalls === 2, "预算还够时，空内容要再请求一次");
 assert(budgetLogged.result?.code === "DEEPSEEK_TIMEOUT", "第二次没在剩余时间里回来，要报超时");
-assert(budgetElapsed < 2_000, "重试要吃掉剩余预算，不能再放宽到一整段 26 秒");
+assert(budgetElapsed < 2_000, "重试要吃掉剩余预算，不能再放宽到一整段 120 秒");
 assert(budgetLogged.warnings[0].includes("retry=yes"), "还来得及再试时，日志要写会重试");
 assertNoSecrets(budgetLogged.warnings);
 

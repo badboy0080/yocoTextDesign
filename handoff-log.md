@@ -2,6 +2,8 @@
 
 ## 当前接手摘要
 
+优化排版超时改成 120 秒（未合并、未部署）：服务端整次优化自己停在 120 秒。`edgeone.json` 里 Cloud Functions 的 `nodejs.maxDuration` 改成 120，旧的平铺 `maxDuration` 也改成 120，避免还按大约 30 秒的默认值被掐成 504。官方这项配置最多 120 秒。工作台这次请求没有自己的短超时，MCP 的 `yooco_normalize` 走同一套。三句失败提示和 16 万字符上限没改。界面没有变化。`npm run check`（19 项）已通过。没登录，没真调 DeepSeek，没扣积分。正式站没动。预览 PR：https://github.com/badboy0080/yocoTextDesign/pull/118
+
 去掉更新日志（2026-11-29，PR #114，未合并、未部署）：首页、工作台侧栏、精品模板侧栏，以及登录、常见问题、说明页、账号共用的顶栏，都不再有「更新日志」。`/changelog` 页面删掉，旧地址走现成的 404「这一页不在。」站点地图不再收这一页。`lib/changelog.ts` 还留着，只给检查锁住以前那几句，页面不读它。动森、对焦浮现、MCP、收费页隐藏和繁简用字没改。`npm run check`（19 项）和 `npx tsc --noEmit` 已通过。截图在 `docs/previews/remove-changelog/`。没登录，没真调模型，没扣积分。正式站没动。预览 PR：https://github.com/badboy0080/yocoTextDesign/pull/114
 
 远程 MCP 第一期（2026-11-29，未合并、未部署）：登录后在 `/account` 签发、列出、吊销 API Key。明文只出现一次，库里只存哈希。`/mcp` 用 Bearer，只开查积分、列主题、优化排版。成功扣这个账号 1 积分，返回结构化主题稿。没有有效钥匙不能走按 IP 的试用。额度存不上就拒绝。同一把钥匙默认每分钟 30 次。首页顶栏有 MCP 图标，说明页在 `/mcp-guide`，不占用 `/mcp`。说明页在「在 Cursor 里添加」后面有一段可复制提示词，只有占位符，没有真钥匙。分支已在 master `f41f26f` 上，没有新的主线提交，没有强推。缓存号仍是 `normalize-focus-v1`。`npm run check`（19 项）和 `npx tsc --noEmit` 已通过。截图在 `docs/previews/mcp-account/` 和 `docs/previews/mcp-guide/`。没真调 DeepSeek，没打正式站改数据。不要合 master。

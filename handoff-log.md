@@ -2,7 +2,7 @@
 
 ## 当前接手摘要
 
-优化排版超时改成 120 秒（未合并、未部署）：服务端整次优化自己停在 120 秒。`edgeone.json` 里 Cloud Functions 的 `nodejs.maxDuration` 改成 120，旧的平铺 `maxDuration` 也改成 120，避免还按大约 30 秒的默认值被掐成 504。官方这项配置最多 120 秒。工作台这次请求没有自己的短超时，MCP 的 `yooco_normalize` 走同一套。三句失败提示和 16 万字符上限没改。界面没有变化。`npm run check`（19 项）已通过。没登录，没真调 DeepSeek，没扣积分。正式站没动。
+优化排版超时改成 120 秒（未合并、未部署）：服务端整次优化自己停在 120 秒。`edgeone.json` 里 Cloud Functions 的 `nodejs.maxDuration` 改成 120，旧的平铺 `maxDuration` 也改成 120，避免还按大约 30 秒的默认值被掐成 504。官方这项配置最多 120 秒。工作台这次请求没有自己的短超时，MCP 的 `yooco_normalize` 走同一套。三句失败提示和 16 万字符上限没改。界面没有变化。`npm run check`（19 项）已通过。没登录，没真调 DeepSeek，没扣积分。正式站没动。预览 PR：https://github.com/badboy0080/yocoTextDesign/pull/118
 
 去掉更新日志（2026-11-29，PR #114，未合并、未部署）：首页、工作台侧栏、精品模板侧栏，以及登录、常见问题、说明页、账号共用的顶栏，都不再有「更新日志」。`/changelog` 页面删掉，旧地址走现成的 404「这一页不在。」站点地图不再收这一页。`lib/changelog.ts` 还留着，只给检查锁住以前那几句，页面不读它。动森、对焦浮现、MCP、收费页隐藏和繁简用字没改。`npm run check`（19 项）和 `npx tsc --noEmit` 已通过。截图在 `docs/previews/remove-changelog/`。没登录，没真调模型，没扣积分。正式站没动。预览 PR：https://github.com/badboy0080/yocoTextDesign/pull/114
 

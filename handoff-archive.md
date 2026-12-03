@@ -1,5 +1,13 @@
 # 历史交接记录
 
+### 2026-11-27 入场改成从下方一点喷出，滚动跟着走
+
+- 想做什么：loading 不动。成功后不要再从四周飞入。文字从结果区下方同一个点喷出，透明度从无到有，落到自己的位置。图案跟所在批次一起入场。滚动条跟着最新在堆的内容走，堆完交给用户；用户自己拖了滚动条就不要抢。失败不播。减少动效直接显示。只开 PR，不合、不部署。
+- 做成了什么：批次还是大约 100 字、一批 1 到 2 秒、下一批隔 1 秒。喷发点是结果区底边中间。复制、切原文、自己滚动都还在。缓存号改成 `normalize-spray-v1`。日志 11 月 27 日那句改成从下方喷出，仍写「本次尚未上线」。11 月 23 日和 11 月 26 日没改。
+- 改了哪些文件：`public/app.js`、`public/studio-ui.css`、`public/studio.html`、`lib/changelog.ts`、`scripts/check-normalize-motion.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`scripts/check-site-chrome.js`、`docs/previews/normalize-spray/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
+- 如何验证：`npm run check` 17 项通过。本地静态页用假接口走了等待、成功堆砌、失败。等待纸面 #FFFFFF，白天外壳 #F5EFE3，夜间外壳 #0F0C0A。堆砌中滚动条从 0 跟到大约 988，再把滚动条拖回 0 后停在 0。失败左侧是「网络异常，请再试一次！」，没有入场。减少动效没有逐字。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：已合进 master 后又被原位对焦替换。没有部署。
+
 ### 2026-11-27 优化排版的等待和落入
 
 - 想做什么：点「优化排版」时，纸面先白底等待；成功后文字和图案从四周落到位置；失败不播入场，三句提示不改。

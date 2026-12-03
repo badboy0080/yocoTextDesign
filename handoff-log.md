@@ -2,6 +2,10 @@
 
 ## 当前接手摘要
 
+动森 P0 接到 120 秒超时（2026-12-03，PR #107，未合并、未部署）：#118 合进 master 后，这条只在交接摘要上撞了一下。超时留 120 秒，动森纸面、原位对焦、人味按钮位置都没改。缓存键没动。`npm run check`（19 项）已通过。截图仍是 `docs/previews/island-p0/`。没登录，没真调 DeepSeek，没贴微信，正式站没动。
+
+优化排版超时改成 120 秒（2026-12-02，PR #118，已合进 master `471d9cc`，未部署）：服务端整次优化自己停在 120 秒。`edgeone.json` 里 Cloud Functions 的 `nodejs.maxDuration` 改成 120，旧的平铺 `maxDuration` 也改成 120，避免还按大约 30 秒的默认值被掐成 504。官方这项配置最多 120 秒。工作台这次请求没有自己的短超时，MCP 的 `yooco_normalize` 走同一套。三句失败提示和 16 万字符上限没改。界面没有变化。`npm run check`（19 项）已通过。没登录，没真调 DeepSeek，没扣积分。正式站没动。
+
 动森 P0 接到当前 master（2026-11-30，PR #107，未合并、未部署）：入场已是原位对焦，不再是四周落入，也不把已被替换的喷出捡回来。人味按钮在文章上方。更新日志入口和页面按 master 拿掉。动森纸面样式没改。`npm run check`（19 项）已通过。截图仍是 `docs/previews/island-p0/`。没登录，没真调 DeepSeek，没贴微信，正式站没动。
 
 去掉更新日志（2026-11-29，已合进 master `e8444b2`，未部署）：首页、工作台侧栏、精品模板侧栏，以及登录、常见问题、说明页、账号共用的顶栏，都不再有「更新日志」。`/changelog` 页面删掉，旧地址走现成的 404「这一页不在。」站点地图不再收这一页。`lib/changelog.ts` 还留着，只给检查锁住以前那几句，页面不读它。截图在 `docs/previews/remove-changelog/`。
@@ -239,6 +243,14 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 
 ## 最近 5 次工作记录
 
+### 2026-12-03 动森 P0 接到 120 秒超时
+
+- 想做什么：PR #107 和已合进 master 的 #118 冲突了。只解冲突。超时留 120 秒。动森纸面、原位对焦、人味按钮位置不动。不合并不部署。
+- 做成了什么：真正打架的只有交接摘要。超时代码自动合上，仍是 120 秒。动森配方还在。缓存键没改：`island-v4`、`normalize-focus-v1`、`island-focus-v1`。2026-11-23 那句没改。
+- 改了哪些文件：`handoff-log.md`、`handoff-archive.md`、`workUp.md`。另外接上了 master 的 `edgeone.json`、`lib/deepseek-normalizer.js`、`scripts/check-normalize-output.js`、`scripts/check-normalize-timeout.js`。
+- 如何验证：`npm run check` 19 项通过。动森样式文件没有改，所以没有新截图。超时是 120 秒。
+- 待办/风险：PR #107 还没合并，没部署。没贴微信，没真调 DeepSeek。
+
 ### 2026-11-30 动森 P0 接到当前 master
 
 - 想做什么：PR #107 又和当前 master 冲突了。只解冲突。动森纸面留下。入场跟 master 现在的原位对焦，不退回四周落入。人味按钮留在文章上方。不合并不部署。
@@ -270,11 +282,3 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 - 改了哪些文件：`public/studio.html`、`scripts/check-island-changelog.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。动森纸面样式和落入动画的代码是自动合上的。
 - 如何验证：`npm run check` 17 项通过。动森样式文件相对上次解冲突没有改，落入动画是 master 原样合进来的，所以没有新截图。
 - 待办/风险：PR #107 还没合并，没部署。没贴微信，没真调 DeepSeek。
-
-### 2026-11-27 入场改成从下方一点喷出，滚动跟着走
-
-- 想做什么：loading 不动。成功后不要再从四周飞入。文字从结果区下方同一个点喷出，透明度从无到有，落到自己的位置。图案跟所在批次一起入场。滚动条跟着最新在堆的内容走，堆完交给用户；用户自己拖了滚动条就不要抢。失败不播。减少动效直接显示。只开 PR，不合、不部署。
-- 做成了什么：批次还是大约 100 字、一批 1 到 2 秒、下一批隔 1 秒。喷发点是结果区底边中间。复制、切原文、自己滚动都还在。缓存号改成 `normalize-spray-v1`。日志 11 月 27 日那句改成从下方喷出，仍写「本次尚未上线」。11 月 23 日和 11 月 26 日没改。
-- 改了哪些文件：`public/app.js`、`public/studio-ui.css`、`public/studio.html`、`lib/changelog.ts`、`scripts/check-normalize-motion.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`scripts/check-site-chrome.js`、`docs/previews/normalize-spray/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
-- 如何验证：`npm run check` 17 项通过。本地静态页用假接口走了等待、成功堆砌、失败。等待纸面 #FFFFFF，白天外壳 #F5EFE3，夜间外壳 #0F0C0A。堆砌中滚动条从 0 跟到大约 988，再把滚动条拖回 0 后停在 0。失败左侧是「网络异常，请再试一次！」，没有入场。减少动效没有逐字。没登录，没真调 DeepSeek，没扣积分。
-- 待办/风险：已合进 master 后又被原位对焦替换。没有部署。

@@ -2,21 +2,27 @@
 
 ## 当前接手摘要
 
-优化排版超时改成 120 秒（未合并、未部署）：服务端整次优化自己停在 120 秒。`edgeone.json` 里 Cloud Functions 的 `nodejs.maxDuration` 改成 120，旧的平铺 `maxDuration` 也改成 120，避免还按大约 30 秒的默认值被掐成 504。官方这项配置最多 120 秒。工作台这次请求没有自己的短超时，MCP 的 `yooco_normalize` 走同一套。三句失败提示和 16 万字符上限没改。界面没有变化。`npm run check`（19 项）已通过。没登录，没真调 DeepSeek，没扣积分。正式站没动。预览 PR：https://github.com/badboy0080/yocoTextDesign/pull/118
+动森 P0 接到 120 秒超时（2026-12-03，PR #107，未合并、未部署）：#118 合进 master 后，这条只在交接摘要上撞了一下。超时留 120 秒，动森纸面、原位对焦、人味按钮位置都没改。缓存键没动。`npm run check`（19 项）已通过。截图仍是 `docs/previews/island-p0/`。没登录，没真调 DeepSeek，没贴微信，正式站没动。
 
-去掉更新日志（2026-11-29，PR #114，未合并、未部署）：首页、工作台侧栏、精品模板侧栏，以及登录、常见问题、说明页、账号共用的顶栏，都不再有「更新日志」。`/changelog` 页面删掉，旧地址走现成的 404「这一页不在。」站点地图不再收这一页。`lib/changelog.ts` 还留着，只给检查锁住以前那几句，页面不读它。动森、对焦浮现、MCP、收费页隐藏和繁简用字没改。`npm run check`（19 项）和 `npx tsc --noEmit` 已通过。截图在 `docs/previews/remove-changelog/`。没登录，没真调模型，没扣积分。正式站没动。预览 PR：https://github.com/badboy0080/yocoTextDesign/pull/114
+优化排版超时改成 120 秒（2026-12-02，PR #118，已合进 master `471d9cc`，未部署）：服务端整次优化自己停在 120 秒。`edgeone.json` 里 Cloud Functions 的 `nodejs.maxDuration` 改成 120，旧的平铺 `maxDuration` 也改成 120，避免还按大约 30 秒的默认值被掐成 504。官方这项配置最多 120 秒。工作台这次请求没有自己的短超时，MCP 的 `yooco_normalize` 走同一套。三句失败提示和 16 万字符上限没改。界面没有变化。`npm run check`（19 项）已通过。没登录，没真调 DeepSeek，没扣积分。正式站没动。
 
-远程 MCP 第一期（2026-11-29，未合并、未部署）：登录后在 `/account` 签发、列出、吊销 API Key。明文只出现一次，库里只存哈希。`/mcp` 用 Bearer，只开查积分、列主题、优化排版。成功扣这个账号 1 积分，返回结构化主题稿。没有有效钥匙不能走按 IP 的试用。额度存不上就拒绝。同一把钥匙默认每分钟 30 次。首页顶栏有 MCP 图标，说明页在 `/mcp-guide`，不占用 `/mcp`。说明页在「在 Cursor 里添加」后面有一段可复制提示词，只有占位符，没有真钥匙。分支已在 master `f41f26f` 上，没有新的主线提交，没有强推。缓存号仍是 `normalize-focus-v1`。`npm run check`（19 项）和 `npx tsc --noEmit` 已通过。截图在 `docs/previews/mcp-account/` 和 `docs/previews/mcp-guide/`。没真调 DeepSeek，没打正式站改数据。不要合 master。
+动森 P0 接到当前 master（2026-11-30，PR #107，未合并、未部署）：入场已是原位对焦，不再是四周落入，也不把已被替换的喷出捡回来。人味按钮在文章上方。更新日志入口和页面按 master 拿掉。动森纸面样式没改。`npm run check`（19 项）已通过。截图仍是 `docs/previews/island-p0/`。没登录，没真调 DeepSeek，没贴微信，正式站没动。
 
-优化排版入场（2026-11-29，未合并、未部署）：loading 没动。成功后文字和图案留在原位，从模糊、略微偏下、半透明对焦到清晰。大约每 100 字一批，一批 1 到 2 秒，下一批隔 1 秒。中文按词或短短语，不把「排版」「公众号」拆开。滚动仍跟着走，用户自己滚就停。失败不播。减少动效直接出全文。`npm run check`（18 项）已通过。截图在 `docs/previews/normalize-focus/`。没登录，没真调 DeepSeek，没扣积分。11 月 23 日和 11 月 26 日那两句「本次尚未上线」没改。正式站没动。
+去掉更新日志（2026-11-29，已合进 master `e8444b2`，未部署）：首页、工作台侧栏、精品模板侧栏，以及登录、常见问题、说明页、账号共用的顶栏，都不再有「更新日志」。`/changelog` 页面删掉，旧地址走现成的 404「这一页不在。」站点地图不再收这一页。`lib/changelog.ts` 还留着，只给检查锁住以前那几句，页面不读它。截图在 `docs/previews/remove-changelog/`。
 
-去 AI 味入口挪位（2026-11-28，未合并、未部署）：工具菜单里原来的「更具有人味」挪到排版结果顶上，「手机预览」和「复制排版」之间。菜单里不再列这一条。菜单里本来也没有别的工具，所以打开后是空的。「工具」按钮还在。点新按钮仍走原来的对比，文案、说明、1 积分和 `/api/tools` 没改。原文划词的「去AI味」没动。样式和脚本缓存号是 `deai-toolbar-v1`。`npm run check`（18 项）已通过。截图在 `docs/previews/deai-toolbar/`。没登录，没真调 DeepSeek，没扣积分。更新日志没改。正式站没动。
+远程 MCP 第一期（2026-11-29，已合进 master `814cb72`，未部署）：登录后在 `/account` 签发、列出、吊销 API Key。`/mcp` 用 Bearer，只开查积分、列主题、优化排版。说明页在 `/mcp-guide`。截图在 `docs/previews/mcp-account/` 和 `docs/previews/mcp-guide/`。
 
-优化排版入场（2026-11-27，未合并、未部署）：loading 没动。成功后文字和图案从结果区下方同一个点喷出，透明度从无到有，落到文中的位置。堆到哪里，结果区滚动条就跟到哪里；用户自己拖滚动条后不再抢。失败不播入场，三句提示没改。减少动效时直接显示。`npm run check`（17 项）已通过。截图在 `docs/previews/normalize-spray/`。没登录，没真调 DeepSeek，没扣积分。11 月 23 日和 11 月 26 日那两句「本次尚未上线」没改。正式站没动。
+优化排版入场（2026-11-29，已合进 master `f41f26f`，未部署）：成功后文字和图案留在原位，从模糊、略微偏下、半透明对焦到清晰。这版替换了从下方喷出。截图在 `docs/previews/normalize-focus/`。11 月 23 日和 11 月 26 日那两句「本次尚未上线」没改。
 
-优化排版动效（2026-11-27，PR #109，已合进 master `f29d3f2`，正式站已是这一版）：点「优化排版」后，纸面改成白底，中间是条状加载和三句原文轮换。成功后文字和图案从四周落入。这一版的四周飞入已由上面这条改掉，还没合。失败立刻停掉加载，仍是原来的三句提示，不播入场。截图在 `docs/previews/normalize-motion/`。
+去 AI 味入口挪位（2026-11-28，已合进 master `6062413`，未部署）：「更具有人味」在排版结果顶上，「手机预览」和「复制排版」之间。工具菜单里不再列这一条。截图在 `docs/previews/deai-toolbar/`。
 
-优化排版失败提示（2026-11-26，PR #108，未合并、未部署）：「复制排版」左边只出现三句原文：「网络异常，请再试一次！」「您的文章可能过长了，缩短一点再试一次吧！」「网站处理业务过多，请再试一次！」。错误码留在接口和日志里。解析、重试、扣积分没改。`npm run check`（16 项）已通过。截图在 `docs/previews/normalize-errors/`。没登录，没真调 DeepSeek，正式站没动。2026-11-23 那句「本次尚未上线」没改。
+优化排版动效（2026-11-27，PR #109，已合进 master `f29d3f2`，未部署）：点「优化排版」后，纸面改成白底，中间是条状加载和三句原文轮换。成功后文字和图案从四周落入。失败立刻停掉加载，仍是原来的三句提示，不播入场。`npm run check`（17 项）已通过。截图在 `docs/previews/normalize-motion/`。没登录，没真调 DeepSeek，没扣积分，正式站没动。11 月 23 日和 11 月 26 日那两句「本次尚未上线」没改。
+
+动森 P0 接到 master（2026-11-27，PR #107，未合并、未部署）：#108 合进 master 后，这条和失败提示撞在更新日志、检查脚本和交接记录上。两条日志都留下，动森纸面样式没改。`npm run check`（16 项）已通过。截图仍是 `docs/previews/island-p0/`。没登录，没真调 DeepSeek，没贴微信，正式站没动。
+
+动森 P0 样式（2026-11-24，PR #107，未合并、未部署）：标签补了浅底和虚线，卡片可以虚线描边，一篇最多一张浅色纸。提醒是静止色条，最多两条。分隔线多了更淡的虚线，黄浪和薄荷浪仍最多两条。外壳仍是暖米 / 暖黑，纸面仍是纯白。已接上含 #108 的 master，样式没改。截图在 `docs/previews/island-p0/`。没登录，没真调 DeepSeek，没贴微信，正式站没动。
+
+优化排版失败提示（2026-11-26，PR #108，已合进 master `b43d8f7`，未部署）：「复制排版」左边只出现三句原文：「网络异常，请再试一次！」「您的文章可能过长了，缩短一点再试一次吧！」「网站处理业务过多，请再试一次！」。错误码留在接口和日志里。解析、重试、扣积分没改。`npm run check`（16 项）已通过。截图在 `docs/previews/normalize-errors/`。没登录，没真调 DeepSeek，正式站没动。2026-11-23 那句「本次尚未上线」没改。
 
 动森纸面改纯白（2026-11-23，PR #106，未合并、未部署）：只把动森文章纸改成 #FFFFFF。预览和复制稿都是纯白。飘带、双层纸、折角、标签、分隔线、浅色纸块和黄色重点还在。外壳仍是暖米 / 暖黑。日志仍写「本次尚未上线」。`npm run check`（15 项）已通过。截图是 `docs/previews/island-decor/06-island-white-day.png`、`07-island-white-night.png`、`08-island-white-copy.png`。没登录，没真调 DeepSeek，没贴微信，正式站没动。
 
@@ -237,13 +243,29 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 
 ## 最近 5 次工作记录
 
+### 2026-12-03 动森 P0 接到 120 秒超时
+
+- 想做什么：PR #107 和已合进 master 的 #118 冲突了。只解冲突。超时留 120 秒。动森纸面、原位对焦、人味按钮位置不动。不合并不部署。
+- 做成了什么：真正打架的只有交接摘要。超时代码自动合上，仍是 120 秒。动森配方还在。缓存键没改：`island-v4`、`normalize-focus-v1`、`island-focus-v1`。2026-11-23 那句没改。
+- 改了哪些文件：`handoff-log.md`、`handoff-archive.md`、`workUp.md`。另外接上了 master 的 `edgeone.json`、`lib/deepseek-normalizer.js`、`scripts/check-normalize-output.js`、`scripts/check-normalize-timeout.js`。
+- 如何验证：`npm run check` 19 项通过。动森样式文件没有改，所以没有新截图。超时是 120 秒。
+- 待办/风险：PR #107 还没合并，没部署。没贴微信，没真调 DeepSeek。
+
+### 2026-11-30 动森 P0 接到当前 master
+
+- 想做什么：PR #107 又和当前 master 冲突了。只解冲突。动森纸面留下。入场跟 master 现在的原位对焦，不退回四周落入。人味按钮留在文章上方。不合并不部署。
+- 做成了什么：文章样式缓存留动森，工作台样式缓存留原位对焦，脚本缓存合成一档。更新日志页面按 master 拿掉。2026-11-23 那句「本次尚未上线」没改。动森纸面样式文件没改。
+- 改了哪些文件：`public/studio.html`、`scripts/check-island-changelog.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`scripts/check-deai-toolbar.js`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。入场和人味按钮是 master 原样合进来的。
+- 如何验证：`npm run check` 19 项通过。动森样式文件没有改，所以没有新截图。入场代码和 master 的原位对焦一致。
+- 待办/风险：PR #107 还没合并，没部署。没贴微信，没真调 DeepSeek。
+
 ### 2026-11-29 去掉更新日志
 
 - 想做什么：站点上不要再出现「更新日志」，`/changelog` 也不再提供。只开预览 PR，不合、不部署、不打正式站。
 - 做成了什么：首页顶栏、工作台侧栏、精品模板侧栏、账号外壳顶栏都拿掉这个入口。页面文件删了，旧地址是现成 404。站点地图不再收 `/changelog`。检查改成：这些地方再出现入口或页面就失败。动森样式、对焦浮现、MCP、收费页隐藏、繁简用字没改。
 - 改了哪些文件：`app/home-landing.tsx`、`components/account-layout.tsx`、`components/works-frame.tsx`、`public/studio.html`、`app/sitemap.ts`、`lib/site-seo.ts`、`app/account.css`、`app/changelog/page.tsx`（删除）、`scripts/check-island-changelog.js`、`docs/previews/remove-changelog/`、`handoff-log.md`、`handoff-archive.md`。
 - 如何验证：`npm run check` 19 项通过。`npx tsc --noEmit` 通过。本地看了首页白天、黑夜、390 宽，以及工作台和常见问题顶栏。导航里是精品模板、工作室、MCP，没有更新日志。`/changelog` 返回 404，页面写「这一页不在。」站点地图没有这一页。没登录，没真调模型，没扣积分。
-- 待办/风险：预览 PR https://github.com/badboy0080/yocoTextDesign/pull/114 还开着，没有合并，没有部署。没在正式站验证。
+- 待办/风险：已合进 master `e8444b2`，没有部署。没在正式站验证。
 
 ### 2026-11-29 入场改成原位对焦
 
@@ -251,28 +273,12 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 - 做成了什么：按词或短短语分段，「排版」「公众号」「放进去」和英文词、网址都不拆开。一批仍是 100 字、1 到 2 秒，下一批隔 1 秒。缓存号改成 `normalize-focus-v1`。日志 11 月 27 日那句改成原位对焦，仍写「本次尚未上线」。11 月 23 日和 11 月 26 日没改。「更具有人味」的位置、文案、积分和接口没动。
 - 改了哪些文件：`public/app.js`、`public/studio-ui.css`、`public/studio.html`、`lib/changelog.ts`、`scripts/check-normalize-motion.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`scripts/check-site-chrome.js`、`docs/previews/normalize-focus/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
 - 如何验证：`npm run check` 18 项通过。本地静态页用示例文章，没有调用优化。白天中途前半清晰、后半仍模糊；结束后全文清晰。夜间外壳是暖黑，纸面全文清晰。减少动效没有对焦层，直接出全文。滚动条在入场中从 0 跟到 137，滚轮之后停在 137。没登录，没真调 DeepSeek，没扣积分。
-- 待办/风险：只开了预览 PR，没有合并，没有部署。合进 master 会自动上正式站。没在正式站点浏览器里看。
+- 待办/风险：已合进 master `f41f26f`，没有部署。这版替换了从下方喷出。
 
-### 2026-11-27 入场改成从下方一点喷出，滚动跟着走
+### 2026-11-28 动森 P0 接到已含排版动效的 master
 
-- 想做什么：loading 不动。成功后不要再从四周飞入。文字从结果区下方同一个点喷出，透明度从无到有，落到自己的位置。图案跟所在批次一起入场。滚动条跟着最新在堆的内容走，堆完交给用户；用户自己拖了滚动条就不要抢。失败不播。减少动效直接显示。只开 PR，不合、不部署。
-- 做成了什么：批次还是大约 100 字、一批 1 到 2 秒、下一批隔 1 秒。喷发点是结果区底边中间。复制、切原文、自己滚动都还在。缓存号改成 `normalize-spray-v1`。日志 11 月 27 日那句改成从下方喷出，仍写「本次尚未上线」。11 月 23 日和 11 月 26 日没改。
-- 改了哪些文件：`public/app.js`、`public/studio-ui.css`、`public/studio.html`、`lib/changelog.ts`、`scripts/check-normalize-motion.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`scripts/check-site-chrome.js`、`docs/previews/normalize-spray/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
-- 如何验证：`npm run check` 17 项通过。本地静态页用假接口走了等待、成功堆砌、失败。等待纸面 #FFFFFF，白天外壳 #F5EFE3，夜间外壳 #0F0C0A。堆砌中滚动条从 0 跟到大约 988，再把滚动条拖回 0 后停在 0。失败左侧是「网络异常，请再试一次！」，没有入场。减少动效没有逐字。没登录，没真调 DeepSeek，没扣积分。
-- 待办/风险：只开了预览 PR，没有合并，没有部署。合进 master 会自动上正式站。无头浏览器没有剪贴板权限，复制按钮在堆砌中仍可点。
-
-### 2026-11-27 优化排版的等待和落入
-
-- 想做什么：点「优化排版」时，纸面先白底等待；成功后文字和图案从四周落到位置；失败不播入场，三句提示不改。
-- 做成了什么：等待时外壳仍是暖米或暖黑，纸面是白的，左侧条状加载，右侧三句原文逐字切换并扫过高亮。成功后大约每 100 字一批落入，下一批隔 1 秒。切到原文或失败会停掉动画。减少动效时不弹字、不飞入。
-- 改了哪些文件：`public/studio.html`、`public/studio-ui.css`、`public/app.js`、`lib/changelog.ts`、`scripts/check-normalize-motion.js`、`scripts/check-island-changelog.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`scripts/check-site-chrome.js`、`docs/previews/normalize-motion/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
-- 如何验证：`npm run check` 17 项通过。本地静态页用假接口看了等待、成功落入、失败三条。白天外壳 #F5EFE3，夜间外壳 #0F0C0A，等待时纸面 #FFFFFF。没登录，没真调 DeepSeek，没扣积分。
-- 待办/风险：PR https://github.com/badboy0080/yocoTextDesign/pull/109 后来已合进 master `f29d3f2`，正式站已是这一版。四周飞入由上面那条改掉，那条还没合。无头浏览器没有剪贴板权限，复制按钮能点，但剪贴板写不进去。
-
-### 2026-11-23 动森文章纸面改成纯白
-
-- 想做什么：只把动森文章底下那张纸改成纯白 #FFFFFF。预览和复制到公众号都要白。外壳和装饰不动。不合并不部署。
-- 做成了什么：纸色从 #f8f8f0 改成 #ffffff。折角翻开露出的那一小块也改成同一张白纸。浅色纸块、飘带、双层纸、标签、分隔线和黄色重点留着。白天外壳仍是暖米，夜间外壳仍是暖黑。日志第一条仍是「本次尚未上线」。
-- 改了哪些文件：`public/themes.js`、`public/styles.css`、`public/app.js`、`public/studio.html`、`lib/deepseek-normalizer.js`、`scripts/check-island-changelog.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`CONTEXT.md`、`docs/previews/island-decor/06-island-white-day.png`、`docs/previews/island-decor/07-island-white-night.png`、`docs/previews/island-decor/08-island-white-copy.png`、`handoff-log.md`、`workUp.md`。
-- 如何验证：`npm run check` 15 项通过。本地工作台贴了一篇带动森装饰的稿，没登录，没点优化。量到白天外壳 #F5EFE3、夜间外壳 #0F0C0A，纸面都是 #FFFFFF。点了「复制排版」，复制稿外层底也是 #FFFFFF。
-- 待办/风险：PR #106 还没合并，没部署，没贴微信，没真调 DeepSeek。
+- 想做什么：PR #107 和已合进 master 的 #109 冲突了。只解冲突，动森样式和等待落入都留。不合并不部署。
+- 做成了什么：样式缓存留动森那档，工作台样式缓存留等待落入那档，脚本缓存合成一档。更新日志三条都在：等待落入、失败提示、动森样式。
+- 改了哪些文件：`public/studio.html`、`scripts/check-island-changelog.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。动森纸面样式和落入动画的代码是自动合上的。
+- 如何验证：`npm run check` 17 项通过。动森样式文件相对上次解冲突没有改，落入动画是 master 原样合进来的，所以没有新截图。
+- 待办/风险：PR #107 还没合并，没部署。没贴微信，没真调 DeepSeek。

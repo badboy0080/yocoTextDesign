@@ -1,5 +1,45 @@
 # 历史交接记录
 
+### 2026-11-27 入场改成从下方一点喷出，滚动跟着走
+
+- 想做什么：loading 不动。成功后不要再从四周飞入。文字从结果区下方同一个点喷出，透明度从无到有，落到自己的位置。图案跟所在批次一起入场。滚动条跟着最新在堆的内容走，堆完交给用户；用户自己拖了滚动条就不要抢。失败不播。减少动效直接显示。只开 PR，不合、不部署。
+- 做成了什么：批次还是大约 100 字、一批 1 到 2 秒、下一批隔 1 秒。喷发点是结果区底边中间。复制、切原文、自己滚动都还在。缓存号改成 `normalize-spray-v1`。日志 11 月 27 日那句改成从下方喷出，仍写「本次尚未上线」。11 月 23 日和 11 月 26 日没改。
+- 改了哪些文件：`public/app.js`、`public/studio-ui.css`、`public/studio.html`、`lib/changelog.ts`、`scripts/check-normalize-motion.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`scripts/check-site-chrome.js`、`docs/previews/normalize-spray/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
+- 如何验证：`npm run check` 17 项通过。本地静态页用假接口走了等待、成功堆砌、失败。等待纸面 #FFFFFF，白天外壳 #F5EFE3，夜间外壳 #0F0C0A。堆砌中滚动条从 0 跟到大约 988，再把滚动条拖回 0 后停在 0。失败左侧是「网络异常，请再试一次！」，没有入场。减少动效没有逐字。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：已合进 master 后又被原位对焦替换。没有部署。
+
+### 2026-11-27 优化排版的等待和落入
+
+- 想做什么：点「优化排版」时，纸面先白底等待；成功后文字和图案从四周落到位置；失败不播入场，三句提示不改。
+- 做成了什么：等待时外壳仍是暖米或暖黑，纸面是白的，左侧条状加载，右侧三句原文逐字切换并扫过高亮。成功后大约每 100 字一批落入，下一批隔 1 秒。切到原文或失败会停掉动画。减少动效时不弹字、不飞入。
+- 改了哪些文件：`public/studio.html`、`public/studio-ui.css`、`public/app.js`、`lib/changelog.ts`、`scripts/check-normalize-motion.js`、`scripts/check-island-changelog.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`scripts/check-site-chrome.js`、`docs/previews/normalize-motion/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
+- 如何验证：`npm run check` 17 项通过。本地静态页用假接口看了等待、成功落入、失败三条。白天外壳 #F5EFE3，夜间外壳 #0F0C0A，等待时纸面 #FFFFFF。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：PR #109 已合进 master `f29d3f2`。四周飞入后来被喷出、再被原位对焦替换。没有部署。
+
+### 2026-11-27 动森 P0 接到已含失败提示的 master
+
+- 想做什么：PR #107 和已合进 master 的 #108 冲突了。只解冲突，让 #107 能合。不合并不部署。
+- 做成了什么：更新日志两条都留，失败提示在前，动森样式在后。检查脚本认这个顺序。动森纸面的样式文件没再改。
+- 改了哪些文件：`lib/changelog.ts`、`scripts/check-island-changelog.js`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。另外接上了 master 里的失败提示代码和截图。
+- 如何验证：`npm run check` 16 项通过。动森样式代码相对这条分支原来的提交没有改动，所以没有新截图。
+- 待办/风险：PR #107 还没合并，没部署。没贴微信，没真调 DeepSeek。
+
+### 2026-11-24 动森补浅底标签、浅色纸、提醒条和更淡分隔线
+
+- 想做什么：只补动森纸面上的 4 样：浅底和虚线标签、卡片分层、静止提醒条、更淡的虚线。不合并不部署。
+- 做成了什么：关键词默认浅底，重要的词才用实心。引用仍是 #f8f8f0，要点仍是 #f0e8d8，可以虚线，一篇最多一张浅色纸。提醒是左色条加短标题，没有关闭，也不会自己消失。黄浪和薄荷浪仍最多两条。其它主题没动。
+- 改了哪些文件：`public/styles.css`、`public/app.js`、`public/themes.js`、`public/studio.html`、`lib/deepseek-normalizer.js`、`lib/changelog.ts`、`scripts/check-island-changelog.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`CONTEXT.md`、`docs/previews/island-p0/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
+- 如何验证：`npm run check` 15 项通过。本地工作台贴了一篇假稿，没登录，没点优化。白天外壳 #F5EFE3，夜间外壳 #0F0C0A，纸面都是 #FFFFFF。浅底、虚线标签、虚线纸、浅桃纸、黄边和薄荷提醒、hairline 都在。复制稿用内联样式，没有 start/end，没有 clip-path。
+- 待办/风险：还没合并，没部署，没贴微信，没真调 DeepSeek。
+
+### 2026-11-23 动森文章纸面改成纯白
+
+- 想做什么：只把动森文章底下那张纸改成纯白 #FFFFFF。预览和复制到公众号都要白。外壳和装饰不动。不合并不部署。
+- 做成了什么：纸色从 #f8f8f0 改成 #ffffff。折角翻开露出的那一小块也改成同一张白纸。浅色纸块、飘带、双层纸、标签、分隔线和黄色重点留着。白天外壳仍是暖米，夜间外壳仍是暖黑。日志第一条仍是「本次尚未上线」。
+- 改了哪些文件：`public/themes.js`、`public/styles.css`、`public/app.js`、`public/studio.html`、`lib/deepseek-normalizer.js`、`scripts/check-island-changelog.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`CONTEXT.md`、`docs/previews/island-decor/06-island-white-day.png`、`docs/previews/island-decor/07-island-white-night.png`、`docs/previews/island-decor/08-island-white-copy.png`、`handoff-log.md`、`workUp.md`。
+- 如何验证：`npm run check` 15 项通过。本地工作台贴了一篇带动森装饰的稿，没登录，没点优化。量到白天外壳 #F5EFE3、夜间外壳 #0F0C0A，纸面都是 #FFFFFF。点了「复制排版」，复制稿外层底也是 #FFFFFF。
+- 待办/风险：PR #106 还没合并，没部署，没贴微信，没真调 DeepSeek。
+
 ### 2026-11-21 划选弹窗字看清、拖字号不再闪
 
 - 想做什么：划选弹窗里「标重点」黑底看不清字。拖字号滑块时弹窗一直闪。只开 PR，不合并不部署。

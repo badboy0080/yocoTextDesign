@@ -1,3 +1,4 @@
+import { beijingDateKey, setTokenUsageBackend } from "./model-usage.js";
 import { getAnalyticsToken } from "./runtime-env";
 
 export const FUNNEL_EVENTS = [
@@ -58,6 +59,7 @@ type StoreDoc = {
 
 const STORE_NAME = "yooco-analytics";
 const STORE_KEY = "funnel/v1";
+const TOKEN_STORE_KEY = "tokens/v1";
 const CACHE_ORIGIN = "https://yooco-analytics.invalid";
 const KEEP_DAYS = 60;
 const MAX_UV_PER_EVENT = 8000;
@@ -89,10 +91,6 @@ function emptyDay(): DayRecord {
 
 function emptyDoc(): StoreDoc {
   return { version: 1, days: {} };
-}
-
-function beijingDateKey(now = Date.now()): string {
-  return new Date(now + 8 * 3600 * 1000).toISOString().slice(0, 10);
 }
 
 function isFunnelEvent(value: unknown): value is FunnelEvent {
@@ -342,6 +340,85 @@ async function openStore(): Promise<AnalyticsStore | null> {
     return openMemoryStore();
   }
 }
+
+type TokenKv = {
+  read(): Promise<unknown>;
+  write(doc: unknown): Promise<void>;
+};
+
+function tokenMemorySlot(): { doc: unknown } {
+  const g = globalThis as typeof globalThis & { __yoocoTokenUsage?: { doc: unknown } };
+  if (!g.__yoocoTokenUsage) g.__yoocoTokenUsage = { doc: null };
+  return g.__yoocoTokenUsage;
+}
+
+function openTokenMemory(): TokenKv {
+  return {
+    async read() {
+      return tokenMemorySlot().doc;
+    },
+    async write(doc) {
+      tokenMemorySlot().doc = doc;
+    },
+  };
+}
+
+function openTokenCache(): TokenKv {
+  const cache = (globalThis as unknown as { caches: { default: Cache } }).caches.default;
+  const request = new Request(`${CACHE_ORIGIN}/${TOKEN_STORE_KEY}`, { method: "GET" });
+  return {
+    async read() {
+      const hit = await cache.match(request);
+      if (!hit) return null;
+      try {
+        return await hit.json();
+      } catch {
+        return null;
+      }
+    },
+    async write(doc) {
+      await cache.put(
+        request,
+        new Response(JSON.stringify(doc), {
+          headers: {
+            "content-type": "application/json",
+            "cache-control": `max-age=${CACHE_TTL_SECONDS}`,
+          },
+        }),
+      );
+    },
+  };
+}
+
+async function openTokenBlob(): Promise<TokenKv> {
+  const { getStore } = await import("@edgeone/pages-blob");
+  const store = await getStore(STORE_NAME);
+  return {
+    async read() {
+      return await store.get(TOKEN_STORE_KEY, { type: "json", consistency: "strong" });
+    },
+    async write(doc) {
+      await store.setJSON(TOKEN_STORE_KEY, doc);
+    },
+  };
+}
+
+async function openTokenKv(): Promise<TokenKv> {
+  if (isCloudflareWorker()) return openTokenCache();
+  try {
+    return await openTokenBlob();
+  } catch (error) {
+    console.warn("[usage] Blob store unavailable, using memory", error);
+    return openTokenMemory();
+  }
+}
+
+/** 让排版和人味改写把 token 写进同一份统计存储，不另开一本账。 */
+export function ensureTokenUsageStore(): void {
+  setTokenUsageBackend(openTokenKv);
+}
+
+ensureTokenUsageStore();
 
 export async function recordFunnelEvent(event: FunnelEvent, deviceId: string): Promise<void> {
   let store: AnalyticsStore | null;

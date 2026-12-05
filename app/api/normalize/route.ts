@@ -1,3 +1,4 @@
+import { ensureTokenUsageStore } from "../../../lib/analytics-store";
 import { creditCost } from "../../../lib/credits";
 import { AppError, normalizeWithDeepSeek, validateRequest } from "../../../lib/deepseek-normalizer";
 import {
@@ -12,6 +13,8 @@ import {
 import { getDeepseekApiKey, getDeepseekModel } from "../../../lib/runtime-env";
 
 const MAX_BODY_BYTES = 512 * 1024;
+
+ensureTokenUsageStore();
 
 export const dynamic = "force-dynamic";
 
@@ -57,7 +60,9 @@ export async function POST(request: Request) {
     const cost = creditCost("layout");
     if (!cost) throw new AppError("INTERNAL_ERROR", "排版积分价格没配好。", 500);
     const creditUser = await prepareCreditSpend(request, cost);
-    const data = await normalizeWithDeepSeek(source, getDeepseekApiKey(), getDeepseekModel(), assignment);
+    const data = await normalizeWithDeepSeek(source, getDeepseekApiKey(), getDeepseekModel(), assignment, {
+      usageChannel: "studio",
+    });
     const trial = await spendCredits(creditUser, "layout", cost);
     return Response.json({ ok: true, data, trial, credits: trial.credits }, { headers: trialHeaders() });
   } catch (error) {

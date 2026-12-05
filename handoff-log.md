@@ -2,6 +2,8 @@
 
 ## 当前接手摘要
 
+记下模型 token（2026-12-05，未合并、未部署）：优化排版（工作台和 MCP 走同一套）和「更具有人味」，回包里有 usage 就按北京时间自然日记 prompt、completion、total。`/api/metrics` 口令通过后带上昨天和按日的数，按来源分开。不换算成钱。记账失败不影响排版，也不改积分、超时和失败提示。`npm run check`（20 项）已通过。截图在 `docs/previews/token-usage/`，图上的数字是假账。没登录，没真调 DeepSeek，没扣积分。正式站没动。合进正式站并部署之后，从那天起才有数。
+
 动森 P0 接到 120 秒超时（2026-12-03，PR #107，未合并、未部署）：#118 合进 master 后，这条只在交接摘要上撞了一下。超时留 120 秒，动森纸面、原位对焦、人味按钮位置都没改。缓存键没动。`npm run check`（19 项）已通过。截图仍是 `docs/previews/island-p0/`。没登录，没真调 DeepSeek，没贴微信，正式站没动。
 
 优化排版超时改成 120 秒（2026-12-02，PR #118，已合进 master `471d9cc`，未部署）：服务端整次优化自己停在 120 秒。`edgeone.json` 里 Cloud Functions 的 `nodejs.maxDuration` 改成 120，旧的平铺 `maxDuration` 也改成 120，避免还按大约 30 秒的默认值被掐成 504。官方这项配置最多 120 秒。工作台这次请求没有自己的短超时，MCP 的 `yooco_normalize` 走同一套。三句失败提示和 16 万字符上限没改。界面没有变化。`npm run check`（19 项）已通过。没登录，没真调 DeepSeek，没扣积分。正式站没动。
@@ -243,6 +245,14 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 
 ## 最近 5 次工作记录
 
+### 2026-12-05 记下模型 token
+
+- 想做什么：每次真正打到模型、回包里带了 usage，就把 prompt、completion、total 按北京时间的自然日记下。早上能报昨天用了多少 token。不编历史，不换算成钱。不合并不部署。
+- 做成了什么：优化排版仍是 `normalizeWithDeepSeek` 一处记账，工作台和 MCP 只是来源不同。人味改写在 `humanizeText` 记另一栏。写进原来的统计存储。`/api/metrics` 口令通过后多一段 `tokens`。内部漏斗页能看到昨天和按天。记账失败只打日志。
+- 改了哪些文件：`lib/model-usage.js`、`lib/analytics-store.ts`、`lib/deepseek-normalizer.js`、`lib/deepseek-tools.js`、`app/api/normalize/route.ts`、`app/api/tools/route.ts`、`app/mcp/route.ts`、`app/api/metrics/route.ts`、`app/metrics/page.tsx`、`scripts/check-model-usage.js`、`docs/previews/token-usage/`、`CONTEXT.md`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
+- 如何验证：`npm run check` 20 项通过。假回包走了工作台、MCP、人味、重试、没带 usage、请求失败、记账抛错。超时仍是 120 秒，三句失败提示没改。本地统计口返回了 `tokens`，昨天是 0。截图用的是示例 JSON 里的假数。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：还没合并，还没部署，正式站没有这段记录。更早的用量补不回来。部署成功之后的新调用才会进账。
+
 ### 2026-12-03 动森 P0 接到 120 秒超时
 
 - 想做什么：PR #107 和已合进 master 的 #118 冲突了。只解冲突。超时留 120 秒。动森纸面、原位对焦、人味按钮位置不动。不合并不部署。
@@ -274,11 +284,3 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 - 改了哪些文件：`public/app.js`、`public/studio-ui.css`、`public/studio.html`、`lib/changelog.ts`、`scripts/check-normalize-motion.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`scripts/check-site-chrome.js`、`docs/previews/normalize-focus/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
 - 如何验证：`npm run check` 18 项通过。本地静态页用示例文章，没有调用优化。白天中途前半清晰、后半仍模糊；结束后全文清晰。夜间外壳是暖黑，纸面全文清晰。减少动效没有对焦层，直接出全文。滚动条在入场中从 0 跟到 137，滚轮之后停在 137。没登录，没真调 DeepSeek，没扣积分。
 - 待办/风险：已合进 master `f41f26f`，没有部署。这版替换了从下方喷出。
-
-### 2026-11-28 动森 P0 接到已含排版动效的 master
-
-- 想做什么：PR #107 和已合进 master 的 #109 冲突了。只解冲突，动森样式和等待落入都留。不合并不部署。
-- 做成了什么：样式缓存留动森那档，工作台样式缓存留等待落入那档，脚本缓存合成一档。更新日志三条都在：等待落入、失败提示、动森样式。
-- 改了哪些文件：`public/studio.html`、`scripts/check-island-changelog.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。动森纸面样式和落入动画的代码是自动合上的。
-- 如何验证：`npm run check` 17 项通过。动森样式文件相对上次解冲突没有改，落入动画是 master 原样合进来的，所以没有新截图。
-- 待办/风险：PR #107 还没合并，没部署。没贴微信，没真调 DeepSeek。

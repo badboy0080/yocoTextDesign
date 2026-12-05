@@ -1,4 +1,5 @@
-import { normalizeWithDeepSeek } from "../../lib/deepseek-normalizer";
+import { ensureTokenUsageStore } from "../../lib/analytics-store";
+import { normalizeWithDeepSeek as normalizeArticle } from "../../lib/deepseek-normalizer";
 import {
   consumeMcpKeyRate,
   peekAccountCredits,
@@ -12,6 +13,21 @@ import { quotaAccountById } from "../../lib/local-accounts";
 import { getDeepseekApiKey, getDeepseekModel } from "../../lib/runtime-env";
 
 export const dynamic = "force-dynamic";
+
+ensureTokenUsageStore();
+
+function normalizeWithDeepSeek(
+  source: string,
+  apiKey: string,
+  model: string,
+  assignment: { mode: string; theme?: string },
+  options?: { usageChannel?: string },
+) {
+  return normalizeArticle(source, apiKey, model, assignment, {
+    ...options,
+    usageChannel: "mcp",
+  });
+}
 
 function deps() {
   return {

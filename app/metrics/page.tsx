@@ -13,13 +13,165 @@ type FunnelDay = {
   invite_share: EventCounts;
   invite_redeem: EventCounts;
 };
+type TokenCounts = {
+  calls: number;
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+  missingUsage: number;
+  failed: number;
+};
+type TokenSourceName = "normalize_studio" | "normalize_mcp" | "humanize";
+type TokenDay = TokenCounts & {
+  date: string;
+  byKind: { normalize: TokenCounts; humanize: TokenCounts };
+  bySource: Record<TokenSourceName, TokenCounts>;
+};
+type TokenMetrics = {
+  timezone: string;
+  yesterday: TokenDay;
+  days: TokenDay[];
+  totals: Omit<TokenDay, "date">;
+};
 type MetricsPayload = {
   ok: true;
   timezone: string;
   days: FunnelDay[];
   totals: Omit<FunnelDay, "date">;
+  tokens?: TokenMetrics;
 };
 type MetricsError = { ok: false; error?: { message?: string } };
+
+const TOKEN_SOURCES: { id: TokenSourceName; label: string }[] = [
+  { id: "normalize_studio", label: "优化排版 · 工作台" },
+  { id: "normalize_mcp", label: "优化排版 · MCP" },
+  { id: "humanize", label: "更具有人味" },
+];
+
+function tokenText(value: number): string {
+  return new Intl.NumberFormat("zh-CN").format(Number.isFinite(value) ? value : 0);
+}
+
+function TokenNumbers({ counts }: { counts: TokenCounts }) {
+  return (
+    <>
+      <td className="px-3 py-2 tabular-nums">{tokenText(counts.calls)}</td>
+      <td className="px-3 py-2 tabular-nums">{tokenText(counts.promptTokens)}</td>
+      <td className="px-3 py-2 tabular-nums">{tokenText(counts.completionTokens)}</td>
+      <td className="px-3 py-2 tabular-nums">{tokenText(counts.totalTokens)}</td>
+      <td className="px-3 py-2 tabular-nums">{tokenText(counts.missingUsage)}</td>
+      <td className="px-3 py-2 tabular-nums">{tokenText(counts.failed)}</td>
+    </>
+  );
+}
+
+function TokenSection({ tokens }: { tokens: TokenMetrics }) {
+  const yesterday = tokens.yesterday;
+  return (
+    <section>
+      <h2 className="text-base font-medium">昨天的模型 token（{yesterday.date}）</h2>
+      <p className="mt-2 max-w-2xl text-zinc-600">
+        按北京时间的自然日加总。只统计合进正式站并开始记录之后的新调用。更早的补不回来。这里只报 token，不换算成钱。
+      </p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-xl border border-zinc-200 bg-white p-4">
+          <p className="text-zinc-500">昨天 total</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">{tokenText(yesterday.totalTokens)}</p>
+          <p className="text-zinc-500">调用 {tokenText(yesterday.calls)} 次</p>
+        </div>
+        <div className="rounded-xl border border-zinc-200 bg-white p-4">
+          <p className="text-zinc-500">prompt</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">{tokenText(yesterday.promptTokens)}</p>
+        </div>
+        <div className="rounded-xl border border-zinc-200 bg-white p-4">
+          <p className="text-zinc-500">completion</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">{tokenText(yesterday.completionTokens)}</p>
+        </div>
+        <div className="rounded-xl border border-zinc-200 bg-white p-4">
+          <p className="text-zinc-500">对不上时看这两项</p>
+          <p className="mt-1 text-sm text-zinc-700">
+            回包没带用量 {tokenText(yesterday.missingUsage)}
+          </p>
+          <p className="text-sm text-zinc-700">请求失败 {tokenText(yesterday.failed)}</p>
+        </div>
+      </div>
+      <div className="mt-3 overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+        <table className="min-w-full text-left">
+          <thead className="border-b border-zinc-200 text-xs uppercase tracking-wide text-zinc-500">
+            <tr>
+              <th className="px-3 py-2 font-medium">来源</th>
+              <th className="px-3 py-2 font-medium">调用</th>
+              <th className="px-3 py-2 font-medium">prompt</th>
+              <th className="px-3 py-2 font-medium">completion</th>
+              <th className="px-3 py-2 font-medium">total</th>
+              <th className="px-3 py-2 font-medium">没带用量</th>
+              <th className="px-3 py-2 font-medium">失败</th>
+            </tr>
+          </thead>
+          <tbody>
+            {TOKEN_SOURCES.map((source) => (
+              <tr key={source.id} className="border-t border-zinc-100">
+                <td className="px-3 py-2 font-medium">{source.label}</td>
+                <TokenNumbers
+                  counts={
+                    yesterday.bySource?.[source.id] ?? {
+                      calls: 0,
+                      promptTokens: 0,
+                      completionTokens: 0,
+                      totalTokens: 0,
+                      missingUsage: 0,
+                      failed: 0,
+                    }
+                  }
+                />
+              </tr>
+            ))}
+            <tr className="border-t border-zinc-200 bg-zinc-50 font-medium">
+              <td className="px-3 py-2">昨天合计</td>
+              <TokenNumbers counts={yesterday} />
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 className="mt-6 text-sm font-medium text-zinc-700">按天</h3>
+      <div className="mt-3 overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+        <table className="min-w-full text-left">
+          <thead className="border-b border-zinc-200 text-xs uppercase tracking-wide text-zinc-500">
+            <tr>
+              <th className="px-3 py-2 font-medium">日期</th>
+              <th className="px-3 py-2 font-medium">调用</th>
+              <th className="px-3 py-2 font-medium">prompt</th>
+              <th className="px-3 py-2 font-medium">completion</th>
+              <th className="px-3 py-2 font-medium">total</th>
+              <th className="px-3 py-2 font-medium">没带用量</th>
+              <th className="px-3 py-2 font-medium">失败</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(tokens.days ?? []).length === 0 ? (
+              <tr>
+                <td className="px-3 py-6 text-zinc-500" colSpan={7}>
+                  还没有 token 记录。
+                </td>
+              </tr>
+            ) : (
+              (tokens.days ?? []).map((day) => (
+                <tr key={day.date} className="border-t border-zinc-100">
+                  <td className="px-3 py-2 font-medium">{day.date}</td>
+                  <TokenNumbers counts={day} />
+                </tr>
+              ))
+            )}
+            <tr className="border-t border-zinc-200 bg-zinc-50 font-medium">
+              <td className="px-3 py-2">合计</td>
+              <TokenNumbers counts={tokens.totals} />
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
 
 function rate(part: number, whole: number): string {
   if (!whole) return "—";
@@ -140,6 +292,7 @@ function MetricsView() {
 
       {data && funnel ? (
         <div className="mt-8 space-y-8">
+          {data.tokens ? <TokenSection tokens={data.tokens} /> : null}
           <section>
             <h2 className="text-base font-medium">累计</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

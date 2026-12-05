@@ -1,4 +1,7 @@
-import { metricsAuthState, readFunnelMetrics } from "../../../lib/analytics-store";
+import { ensureTokenUsageStore, metricsAuthState, readFunnelMetrics } from "../../../lib/analytics-store";
+import { readTokenMetrics, withTokenMetrics } from "../../../lib/model-usage.js";
+
+ensureTokenUsageStore();
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +26,8 @@ export async function GET(request: Request) {
 
   try {
     const metrics = await readFunnelMetrics();
-    return json({ ok: true, ...metrics });
+    const tokens = await readTokenMetrics();
+    return json(withTokenMetrics(metrics, tokens));
   } catch (error) {
     console.warn("[analytics] metrics failed", error);
     return json(

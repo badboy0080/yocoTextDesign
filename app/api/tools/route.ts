@@ -1,3 +1,4 @@
+import { ensureTokenUsageStore } from "../../../lib/analytics-store";
 import { AppError } from "../../../lib/deepseek-normalizer";
 import { humanizeText } from "../../../lib/deepseek-tools";
 import { creditCost } from "../../../lib/credits";
@@ -13,6 +14,8 @@ import {
 import { getDeepseekModel, getDeepseekToolsApiKey } from "../../../lib/runtime-env";
 
 const MAX_BODY_BYTES = 64 * 1024;
+
+ensureTokenUsageStore();
 
 export const dynamic = "force-dynamic";
 

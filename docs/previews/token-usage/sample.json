@@ -1,0 +1,219 @@
+{
+  "ok": true,
+  "tokens": {
+    "timezone": "Asia/Shanghai",
+    "yesterday": {
+      "date": "2026-12-05",
+      "calls": 4,
+      "promptTokens": 1230,
+      "completionTokens": 493,
+      "totalTokens": 1723,
+      "missingUsage": 1,
+      "failed": 1,
+      "byKind": {
+        "normalize": {
+          "calls": 2,
+          "promptTokens": 1200,
+          "completionTokens": 480,
+          "totalTokens": 1680,
+          "missingUsage": 1,
+          "failed": 0
+        },
+        "humanize": {
+          "calls": 2,
+          "promptTokens": 30,
+          "completionTokens": 13,
+          "totalTokens": 43,
+          "missingUsage": 0,
+          "failed": 1
+        }
+      },
+      "bySource": {
+        "normalize_studio": {
+          "calls": 1,
+          "promptTokens": 1000,
+          "completionTokens": 400,
+          "totalTokens": 1400,
+          "missingUsage": 1,
+          "failed": 0
+        },
+        "normalize_mcp": {
+          "calls": 1,
+          "promptTokens": 200,
+          "completionTokens": 80,
+          "totalTokens": 280,
+          "missingUsage": 0,
+          "failed": 0
+        },
+        "humanize": {
+          "calls": 2,
+          "promptTokens": 30,
+          "completionTokens": 13,
+          "totalTokens": 43,
+          "missingUsage": 0,
+          "failed": 1
+        }
+      }
+    },
+    "days": [
+      {
+        "date": "2026-12-05",
+        "calls": 4,
+        "promptTokens": 1230,
+        "completionTokens": 493,
+        "totalTokens": 1723,
+        "missingUsage": 1,
+        "failed": 1,
+        "byKind": {
+          "normalize": {
+            "calls": 2,
+            "promptTokens": 1200,
+            "completionTokens": 480,
+            "totalTokens": 1680,
+            "missingUsage": 1,
+            "failed": 0
+          },
+          "humanize": {
+            "calls": 2,
+            "promptTokens": 30,
+            "completionTokens": 13,
+            "totalTokens": 43,
+            "missingUsage": 0,
+            "failed": 1
+          }
+        },
+        "bySource": {
+          "normalize_studio": {
+            "calls": 1,
+            "promptTokens": 1000,
+            "completionTokens": 400,
+            "totalTokens": 1400,
+            "missingUsage": 1,
+            "failed": 0
+          },
+          "normalize_mcp": {
+            "calls": 1,
+            "promptTokens": 200,
+            "completionTokens": 80,
+            "totalTokens": 280,
+            "missingUsage": 0,
+            "failed": 0
+          },
+          "humanize": {
+            "calls": 2,
+            "promptTokens": 30,
+            "completionTokens": 13,
+            "totalTokens": 43,
+            "missingUsage": 0,
+            "failed": 1
+          }
+        }
+      },
+      {
+        "date": "2026-12-04",
+        "calls": 1,
+        "promptTokens": 3,
+        "completionTokens": 3,
+        "totalTokens": 6,
+        "missingUsage": 0,
+        "failed": 0,
+        "byKind": {
+          "normalize": {
+            "calls": 1,
+            "promptTokens": 3,
+            "completionTokens": 3,
+            "totalTokens": 6,
+            "missingUsage": 0,
+            "failed": 0
+          },
+          "humanize": {
+            "calls": 0,
+            "promptTokens": 0,
+            "completionTokens": 0,
+            "totalTokens": 0,
+            "missingUsage": 0,
+            "failed": 0
+          }
+        },
+        "bySource": {
+          "normalize_studio": {
+            "calls": 1,
+            "promptTokens": 3,
+            "completionTokens": 3,
+            "totalTokens": 6,
+            "missingUsage": 0,
+            "failed": 0
+          },
+          "normalize_mcp": {
+            "calls": 0,
+            "promptTokens": 0,
+            "completionTokens": 0,
+            "totalTokens": 0,
+            "missingUsage": 0,
+            "failed": 0
+          },
+          "humanize": {
+            "calls": 0,
+            "promptTokens": 0,
+            "completionTokens": 0,
+            "totalTokens": 0,
+            "missingUsage": 0,
+            "failed": 0
+          }
+        }
+      }
+    ],
+    "totals": {
+      "calls": 5,
+      "promptTokens": 1233,
+      "completionTokens": 496,
+      "totalTokens": 1729,
+      "missingUsage": 1,
+      "failed": 1,
+      "byKind": {
+        "normalize": {
+          "calls": 3,
+          "promptTokens": 1203,
+          "completionTokens": 483,
+          "totalTokens": 1686,
+          "missingUsage": 1,
+          "failed": 0
+        },
+        "humanize": {
+          "calls": 2,
+          "promptTokens": 30,
+          "completionTokens": 13,
+          "totalTokens": 43,
+          "missingUsage": 0,
+          "failed": 1
+        }
+      },
+      "bySource": {
+        "normalize_studio": {
+          "calls": 2,
+          "promptTokens": 1003,
+          "completionTokens": 403,
+          "totalTokens": 1406,
+          "missingUsage": 1,
+          "failed": 0
+        },
+        "normalize_mcp": {
+          "calls": 1,
+          "promptTokens": 200,
+          "completionTokens": 80,
+          "totalTokens": 280,
+          "missingUsage": 0,
+          "failed": 0
+        },
+        "humanize": {
+          "calls": 2,
+          "promptTokens": 30,
+          "completionTokens": 13,
+          "totalTokens": 43,
+          "missingUsage": 0,
+          "failed": 1
+        }
+      }
+    }
+  }
+}

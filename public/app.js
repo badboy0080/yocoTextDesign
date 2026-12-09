@@ -4074,9 +4074,21 @@ async function copyRichText() {
     return;
   }
   flushPendingPreviewEdits();
+  const stored = await replaceDataImages(articleSource);
+  if (!stored.ok) {
+    setFeedback("图片没存上");
+    setStatus("有图片没存上，这次没有复制。没有调用优化，也不计积分。");
+    return;
+  }
+  if (stored.markdown !== articleSource) commitArticleMarkdown(stored.markdown);
   updateCompliancePanel();
   const report = getComplianceReport();
   const html = buildCopyHtml();
+  if (lastCopyLocalImages) {
+    setFeedback("图片没存上");
+    setStatus("有图片还是本机地址，这次没有复制。没有调用优化，也不计积分。");
+    return;
+  }
   const plain = buildCopyPlain(html);
   const tips = report.items
     .filter((item) => item.severity === "risk" || item.severity === "warn")
@@ -4096,16 +4108,12 @@ async function copyRichText() {
         ? `已复制。${darkHint}发布前请检查提醒。`
         : `已复制。${darkHint}`;
     }
-    const localNote = lastCopyLocalImages
-      ? "本机图片没有放进复制稿。剪贴板不能把图片文件填进公众号正文，data 地址贴过去会变成失效图片。请按图注在公众号上传原图，或改用能公开打开的 https 图片。"
-      : "";
-    if (localNote) copiedMessage = `${copiedMessage}。本机图片请到公众号上传`;
     setFeedback(copiedMessage);
-    setStatus(localNote ? `文章已复制。${localNote}` : "文章已复制，可粘贴到公众号发布页。");
+    setStatus("文章已复制，可粘贴到公众号发布页。");
   } catch {
     setFeedback("复制失败，请检查剪贴板权限");
   }
-  window.setTimeout(() => { setFeedback(""); }, (tips.length || isDarkCopyPage() || lastCopyLocalImages) ? 8000 : 5000);
+  window.setTimeout(() => { setFeedback(""); }, (tips.length || isDarkCopyPage()) ? 8000 : 5000);
 }
 
 function exportConfig() {
@@ -4308,13 +4316,66 @@ function clipboardImageFiles(data) {
   return Array.from(data?.files || []).filter((file) => allowed.has(file.type));
 }
 
-function readImageFile(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ""));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
+function imageUploadStatus(status) {
+  if (status === 413) return "这张图片太大，没有贴进文章";
+  if (status === 429) return "图片传得太勤，过一会儿再贴。没有调用优化，也不计积分。";
+  return "这张图没存上，没有放进文章。没有调用优化，也不计积分。";
+}
+
+async function uploadArticleImageBlob(blob, type) {
+  if (!blob || blob.size > EMBEDDED_IMAGE_MAX_BYTES) return { ok: false, status: 413 };
+  let response;
+  try {
+    response = await fetch("/api/article-images", {
+      method: "POST",
+      headers: { "content-type": type || blob.type || "application/octet-stream" },
+      body: blob,
+    });
+  } catch {
+    return { ok: false, status: 503 };
+  }
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+  const imagePath = payload && payload.path;
+  if (!response.ok || !payload?.ok || !/^\/api\/article-images\/[a-f0-9]{32}$/.test(imagePath || "")) {
+    return { ok: false, status: response.status || 503 };
+  }
+  return { ok: true, path: imagePath };
+}
+
+async function uploadDataUrl(dataUrl) {
+  const match = String(dataUrl || "").match(/^data:(image\/(?:png|jpeg|gif|webp));base64,([a-z0-9+/=]+)$/i);
+  if (!match) return { ok: false, status: 400 };
+  const binary = atob(match[2]);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return uploadArticleImageBlob(new Blob([bytes], { type: match[1].toLowerCase() }), match[1].toLowerCase());
+}
+
+async function replaceDataImages(markdown) {
+  const source = String(markdown || "");
+  if (/!\[[^\]]*\]\(blob:/i.test(source)) return { ok: false, status: 400, markdown: source };
+  const found = [...new Set(source.match(/data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/=]+/gi) || [])];
+  if (!found.length) return { ok: true, markdown: source };
+  let next = source;
+  let failed = false;
+  let status = 0;
+  for (const dataUrl of found) {
+    const uploaded = await uploadDataUrl(dataUrl);
+    if (!uploaded.ok) {
+      failed = true;
+      status = uploaded.status;
+      next = next.split(dataUrl).join("");
+      continue;
+    }
+    next = next.split(dataUrl).join(uploaded.path);
+  }
+  next = next.replace(/!\[[^\]]*\]\(\s*\)/g, "").replace(/\n{3,}/g, "\n\n").trim();
+  return { ok: !failed, status, markdown: next };
 }
 
 async function handleRichTextPaste(event) {
@@ -4338,24 +4399,37 @@ async function handleRichTextPaste(event) {
     const plain = (data?.getData("text/plain") || "").trim();
     if (plain) pieces.push(plain);
   }
-  const htmlAlreadyHasImage = /!\[[^\]]*\]\((https?:\/\/|data:image\/)/.test(markdown);
+  const htmlAlreadyHasImage = /!\[[^\]]*\]\((https?:\/\/|data:image\/|\/api\/article-images\/)/.test(markdown);
   let pastedImage = false;
+  let uploadStatus = 0;
   if (!htmlAlreadyHasImage) {
     for (const file of files) {
       if (file.size > EMBEDDED_IMAGE_MAX_BYTES) {
         copyFeedback.textContent = "这张图片太大，没有贴进文章";
+        uploadStatus = 413;
         continue;
       }
-      const url = embeddedImageUrl(await readImageFile(file));
-      if (!url) continue;
-      pieces.push(`![文章配图](${url})`);
+      const uploaded = await uploadArticleImageBlob(file, file.type);
+      if (!uploaded.ok) {
+        uploadStatus = uploaded.status;
+        continue;
+      }
+      pieces.push(`![文章配图](${uploaded.path})`);
       pastedImage = true;
     }
   }
-  if (!pieces.length) return;
-  const placed = pieces.join("\n\n");
-  if (inPreview) insertMarkdownAtPreviewSelection(placed);
-  else insertMarkdownAtCursor(placed);
+  if (!pieces.length) {
+    if (uploadStatus) setStatus(imageUploadStatus(uploadStatus));
+    return;
+  }
+  const stored = await replaceDataImages(pieces.join("\n\n"));
+  if (!stored.markdown.trim()) {
+    setStatus(imageUploadStatus(stored.status || uploadStatus || 503));
+    return;
+  }
+  if (inPreview) insertMarkdownAtPreviewSelection(stored.markdown);
+  else insertMarkdownAtCursor(stored.markdown);
+  if (!stored.ok || uploadStatus) setStatus(imageUploadStatus(stored.status || uploadStatus));
   copyFeedback.textContent = pastedImage ? "已贴入图片" : "已转换";
 }
 
@@ -4877,15 +4951,14 @@ function ensureSlashImageInput() {
       copyFeedback.textContent = "这张图片太大，没有贴进文章";
       return;
     }
-    readImageFile(file).then((raw) => {
-      const url = embeddedImageUrl(raw);
-      if (!url) {
-        setStatus("这张图读不出来。没有调用优化，也不计积分。");
+    uploadArticleImageBlob(file, file.type).then((uploaded) => {
+      if (!uploaded.ok) {
+        setStatus(imageUploadStatus(uploaded.status));
         return;
       }
       const alt = file.name.replace(/\.[^.]+$/, "").replace(/[\[\]]/g, "").replace(/\s+/g, " ").trim().slice(0, 40) || "文章配图";
       const api = globalThis.YoocoSlashCards;
-      const markdown = api ? api.imageMarkdown(alt, url) : `![${alt}](${url})`;
+      const markdown = api ? api.imageMarkdown(alt, uploaded.path) : `![${alt}](${uploaded.path})`;
       applySlashMarkdown(pending, markdown, "已插入图片。没有调用优化，也不计积分。");
       const nodes = articleBody?.querySelectorAll("[data-type='image']");
       nodes?.[nodes.length - 1]?.scrollIntoView({ block: "nearest" });
@@ -5030,22 +5103,19 @@ function ensureMediaFileInput() {
       setStatus("这张图超过 2MB，先换小一点的。没有调用优化，也不计积分。");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
+    uploadArticleImageBlob(file, file.type).then((uploaded) => {
       if (!block.isConnected) return;
-      const url = safeImageUrl(String(reader.result || ""));
-      if (!url) {
-        setStatus("这张图读不出来。");
+      if (!uploaded.ok) {
+        setStatus(imageUploadStatus(uploaded.status));
         return;
       }
       const fields = currentMediaFields(block);
       const alt = fields.alt || file.name.replace(/\.[^.]+$/, "").slice(0, 18) || "配图";
       const api = globalThis.YoocoSlashCards;
       if (!api) return;
-      commitBlockMarkdown(block, api.mediaMarkdown({ ...fields, alt, url }));
+      commitBlockMarkdown(block, api.mediaMarkdown({ ...fields, alt, url: uploaded.path }));
       setStatus("已换上这张图。没有调用优化，也不计积分。");
-    };
-    reader.readAsDataURL(file);
+    });
   });
   document.body.appendChild(input);
   mediaFileInput = input;

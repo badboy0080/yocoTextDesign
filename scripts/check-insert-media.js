@@ -28,17 +28,26 @@ if (copy.classifyCopyImage(remote) !== "remote") fail("公众号图床应算可�
 if (copy.classifyCopyImage(httpsImage) !== "remote") fail("https 图片应留下");
 if (copy.classifyCopyImage("") !== "empty") fail("空地址要分开");
 
+const publishedId = "ab".repeat(16);
+const publishedPath = `/api/article-images/${publishedId}`;
+const publishedSrc = `https://www.yoooco.com${publishedPath}`;
 const rewritten = copy.rewriteCopyHtmlImages(
-  `<section><img src="${png}" alt="摊位" style="width:100%;" /><img src="${httpsImage}" alt="外链" /><img src="${remote}" alt="公众号图" /></section>`,
+  `<section><img src="${png}" alt="摊位" style="width:100%;" /><img src="${publishedPath}" alt="本机已存" /><img src="http://localhost:5173${publishedPath}" alt="本地预览" /><img src="${httpsImage}" alt="外链" /><img src="${remote}" alt="公众号图" /></section>`,
 );
-if (rewritten.localCount !== 1) fail("只应数到一张本机图");
+if (rewritten.localCount !== 1) fail("只应数到一张还没存上的本机图");
 if (rewritten.html.includes("data:image") || rewritten.html.includes("blob:")) fail("复制稿还留着 data 或 blob");
 if (/<img\b[^>]*src="data:/i.test(rewritten.html)) fail("data 图还在 img 上");
-if ((rewritten.html.match(/<img\b/gi) || []).length !== 2) fail("https 图应留在 img 里");
+if (rewritten.html.includes("请在公众号里上传这张原图")) fail("复制稿还在用上传说明代替图片");
+if ((rewritten.html.match(/<img\b/gi) || []).length !== 4) fail("存好的图和 https 图应留在 img 里");
+if ((rewritten.html.match(new RegExp(publishedSrc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) || []).length !== 2) {
+  fail("本机图没有换成 yoooco.com 的图片地址");
+}
+if (rewritten.html.includes("localhost")) fail("复制稿还留着 localhost");
 if (!rewritten.html.includes(`src="${httpsImage}"`)) fail("外链图地址丢了");
 if (!rewritten.html.includes(`src="${remote}"`)) fail("公众号图床地址丢了");
-if (!rewritten.html.includes("请在公众号里上传这张原图")) fail("本机图没有换成上传说明");
 if (/<a\b[^>]*href="data:/i.test(rewritten.html)) fail("本机图变成了 data 链接");
+if (copy.publicArticleImageUrl(publishedPath) !== publishedSrc) fail("图片公开地址不对");
+if (copy.plainImageLine(publishedPath, "本机已存") !== `本机已存 ${publishedSrc}`) fail("纯文本没有带上公开图片地址");
 
 const plain = copy.scrubCopyPlain(`周末\n\n![摊位](${png})\n\n也可以看 ${httpsImage}`);
 if (plain.includes("data:image") || plain.includes("blob:")) fail("纯文本还带着 data 图");
@@ -84,11 +93,13 @@ const html = fs.readFileSync(new URL("../public/studio.html", import.meta.url), 
   "function insertMarkdownAtPreviewSelection",
   "function previewCaretHost",
   "rewriteCopyHtmlImages",
+  "replaceDataImages",
+  "uploadArticleImageBlob",
   "scrubCopyPlain",
   'id === "image"',
   'id === "link"',
   'tag === "IMG"',
-  "insertMarkdownAtPreviewSelection(placed)",
+  "insertMarkdownAtPreviewSelection(stored.markdown)",
 ].forEach((needle) => {
   if (!app.includes(needle)) fail(`app 缺少 ${needle}`);
 });
@@ -96,6 +107,9 @@ if (app.includes('insertMarkdownAtCursor(pieces.join("\\n\\n"), { append })')) {
   fail("预览里贴图仍被追加到文末");
 }
 if (!html.includes("copy-image.js")) fail("工作台没有加载复制图片脚本");
-if (!html.includes('app.js?v=insert-media-v1')) fail("工作台脚本缓存没换");
+if (!html.includes('app.js?v=article-image-v1')) fail("工作台脚本缓存没换");
+if (app.includes("请在公众号里上传这张原图") || fs.readFileSync(new URL("../public/copy-image.js", import.meta.url), "utf8").includes("请在公众号里上传这张原图")) {
+  fail("复制稿还在用上传说明代替图片");
+}
 
 console.log("insert media checks ok");

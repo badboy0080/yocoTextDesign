@@ -2,7 +2,7 @@
 
 ## 当前接手摘要
 
-工作台插入图片和链接（2026-12-09，未合并、未部署）：预览里贴图落到光标处。空行输入 `/` 可插图片和链接。复制稿里公网 https 图仍是 img，本机 data 图改成「请在公众号里上传这张原图」，不再把 data 地址放进 img src。`npm run check` 21 项通过。截图在 `docs/previews/insert-media/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴，正式站没动。
+工作台插入图片和链接（2026-12-09，未合并、未部署）：预览里贴图落到光标处。空行输入 `/` 可插图片和链接。本机图存进单独的图片库 `yooco-article-images`，复制稿的 img src 是 `https://www.yoooco.com/api/article-images/` 加 32 位随机编号，不再换成上传说明。`npm run check` 22 项通过。截图在 `docs/previews/insert-media/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴，正式站没动。
 
 记下模型 token（2026-12-05，未合并、未部署）：优化排版（工作台和 MCP 走同一套）和「更具有人味」，回包里有 usage 就按北京时间自然日记 prompt、completion、total。`/api/metrics` 口令通过后带上昨天和按日的数，按来源分开。不换算成钱。记账失败不影响排版，也不改积分、超时和失败提示。`npm run check`（20 项）已通过。截图在 `docs/previews/token-usage/`，图上的数字是假账。没登录，没真调 DeepSeek，没扣积分。正式站没动。合进正式站并部署之后，从那天起才有数。
 
@@ -249,11 +249,11 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 
 ### 2026-12-09 工作台插入图片和链接
 
-- 想做什么：在文章光标处贴图片，输入 `/` 插入图片和链接，复制到公众号时图片不要变成失效链接。只开预览 PR，不合并不部署。
-- 做成了什么：贴图按光标拆开这一段再放进去。斜杠菜单最前面加了「图片」和「链接」。复制稿只保留公网 https 的 img；data、blob、本机地址改成上传说明。
-- 改了哪些文件：`public/app.js`、`public/slash-cards.js`、`public/copy-image.js`、`public/styles.css`、`public/studio.html`、`scripts/check-insert-media.js`、`scripts/check-slash-cards.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`docs/previews/insert-media/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
-- 如何验证：`npm run check` 21 项通过。本地工作台走了光标贴图、斜杠菜单、链接表单、选图、复制稿。黑夜外壳下文章纸色没跟着变。没登录，没真调 DeepSeek，没扣积分。
-- 待办/风险：没有在微信公众号后台真贴。热链图片公众号服务器仍可能下载失败。剪贴板做不到把本机图片文件嵌进正文对应位置。
+- 想做什么：在文章光标处贴图片，输入 `/` 插入图片和链接。本机图存到自己的图片库，复制稿用 yoooco.com 的 https 地址，不要再换成上传说明。只开预览 PR，不合并不部署。
+- 做成了什么：贴图按光标拆开这一段。斜杠菜单有「图片」和「链接」。本机图经 `/api/article-images` 存进 `yooco-article-images`，单张 2MB，同一地址每分钟 30 张、每天 200 张，编号是 32 位随机数。复制稿 img src 是 `https://www.yoooco.com/api/article-images/<编号>`。
+- 改了哪些文件：`public/app.js`、`public/slash-cards.js`、`public/copy-image.js`、`public/styles.css`、`public/studio.html`、`lib/article-images.js`、`app/api/article-images/`、`scripts/check-insert-media.js`、`scripts/check-article-images.js`、`scripts/check-slash-cards.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`docs/previews/insert-media/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
+- 如何验证：`npm run check` 22 项通过。本地贴图后预览能从自己的接口读出同一张图，复制稿 src 是正式站地址，没有 data、blob，也没有「请在公众号里上传这张原图」。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：没有在微信公众号后台真贴，也没有部署，所以正式站还读不到这些图。热链图公众号仍可能下载失败。本地开发用缓存代替图片库，正式环境才写 EdgeOne Blob。
 
 ### 2026-12-05 记下模型 token
 

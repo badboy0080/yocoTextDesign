@@ -1,5 +1,6 @@
 // 复制到公众号时，图片地址怎么处理。
-// 预览仍可显示 data 图。复制稿不把 data、blob、本机地址写进 img src。
+// 我们自己存下的图，复制稿写成 https://www.yoooco.com/api/article-images/<编号>。
+// data、blob、其它本机地址不能交给公众号下载，复制稿里不留这些地址。
 (function (root) {
   function httpHost(url) {
     const match = String(url || "").match(/^https?:\/\/([^/?#]+)/i);
@@ -36,18 +37,26 @@
       .replace(/&#39;/g, "'");
   }
 
-  function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, (character) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-    }[character]));
+  function articleImageId(url) {
+    const raw = String(url || "").trim();
+    let path = raw;
+    if (/^https?:\/\//i.test(raw)) {
+      const match = raw.match(/^https?:\/\/[^/?#]+(\/[^?#]*)/i);
+      path = match ? match[1] : "";
+    }
+    const id = path.match(/^\/api\/article-images\/([a-f0-9]{32})$/);
+    return id ? id[1] : "";
   }
 
-  function localImagePlaceholder(alt) {
-    const label = String(alt || "").replace(/\s+/g, " ").trim();
-    const text = label && label !== "文章配图"
-      ? `（${label}）请在公众号里上传这张原图`
-      : "请在公众号里上传这张原图";
-    return `<p style="margin:12px 0;padding:0;color:inherit;font-size:13px;line-height:1.6;text-align:center;">${escapeHtml(text)}</p>`;
+  function publicArticleImageUrl(url) {
+    const id = articleImageId(url);
+    return id ? `https://www.yoooco.com/api/article-images/${id}` : "";
+  }
+
+  function replaceImgSrc(full, src) {
+    if (/\ssrc\s*=\s*"/i.test(full)) return full.replace(/\ssrc\s*=\s*"[^"]*"/i, ` src="${src}"`);
+    if (/\ssrc\s*=\s*'/i.test(full)) return full.replace(/\ssrc\s*=\s*'[^']*'/i, ` src="${src}"`);
+    return full;
   }
 
   function rewriteCopyHtmlImages(html) {
@@ -56,10 +65,11 @@
       const srcMatch = attrs.match(/\ssrc\s*=\s*"([^"]*)"/i) || attrs.match(/\ssrc\s*=\s*'([^']*)'/i);
       if (!srcMatch) return full;
       const src = decodeAttr(srcMatch[1]);
+      const published = publicArticleImageUrl(src);
+      if (published) return replaceImgSrc(full, published);
       if (classifyCopyImage(src) === "remote") return full;
       localCount += 1;
-      const altMatch = attrs.match(/\salt\s*=\s*"([^"]*)"/i) || attrs.match(/\salt\s*=\s*'([^']*)'/i);
-      return localImagePlaceholder(altMatch ? decodeAttr(altMatch[1]) : "");
+      return "";
     });
     if (/data:image\/|blob:/i.test(next)) {
       next = next.replace(/data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=\s]+/gi, "").replace(/blob:[^\s"'<>]+/gi, "");
@@ -78,6 +88,8 @@
   }
 
   function plainImageLine(url, alt) {
+    const published = publicArticleImageUrl(url);
+    if (published) return [alt || "文章配图", published].filter(Boolean).join(" ");
     if (classifyCopyImage(url) === "remote") return [alt || "文章配图", url].filter(Boolean).join(" ");
     const label = String(alt || "").replace(/\s+/g, " ").trim();
     return label ? `（图片：${label}）` : "（本机图片）";
@@ -106,10 +118,10 @@
 
   root.YoocoCopyImage = {
     classifyCopyImage,
+    publicArticleImageUrl,
     rewriteCopyHtmlImages,
     scrubCopyPlain,
     plainImageLine,
     insertMarkdownBeside,
-    localImagePlaceholder,
   };
 })(globalThis);

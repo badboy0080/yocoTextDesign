@@ -12,7 +12,7 @@ if (!api) {
 }
 
 const ids = api.SLASH_CARDS.map((card) => card.id).join(",");
-if (ids !== "quote,highlight,divider,header,media,points") {
+if (ids !== "image,link,quote,highlight,divider,header,media,points") {
   console.error("card ids changed", ids);
   process.exit(1);
 }
@@ -56,8 +56,8 @@ if (api.lineSlashQuery("正文 / 不是空行") !== null || api.lineSlashQuery("
 }
 
 const all = api.filterSlashCards("");
-if (all.length !== 6) {
-  console.error("empty query should list six cards");
+if (all.length !== 8) {
+  console.error("empty query should list eight cards");
   process.exit(1);
 }
 const grids = api.filterSlashCards("栅格");

@@ -1187,6 +1187,97 @@ function insertMarkdownAtCursor(markdown, { append = false } = {}) {
   articleInput.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
+function fragmentMarkdown(fragment) {
+  const host = document.createElement("div");
+  host.append(fragment);
+  return inlineNodeToMarkdown(host).replace(/\u00a0/g, " ").trim();
+}
+
+function splitEditableMarkdown(host, range) {
+  if (!host || !range) return { before: "", after: "" };
+  const beforeRange = range.cloneRange();
+  const afterRange = range.cloneRange();
+  try {
+    beforeRange.selectNodeContents(host);
+    beforeRange.setEnd(range.startContainer, range.startOffset);
+    afterRange.selectNodeContents(host);
+    afterRange.setStart(range.endContainer, range.endOffset);
+  } catch {
+    return { before: "", after: "" };
+  }
+  return {
+    before: fragmentMarkdown(beforeRange.cloneContents()),
+    after: fragmentMarkdown(afterRange.cloneContents()),
+  };
+}
+
+function previewCaretHost() {
+  const selection = window.getSelection();
+  if (!selection || !selection.rangeCount || !articleBody) return null;
+  const range = selection.getRangeAt(0);
+  if (!articleBody.contains(range.startContainer)) return null;
+  const node = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+  if (!node?.closest) return null;
+  if (node.closest("[data-slash-slot]")) return null;
+  const host = [...articleBody.children].find((el) => el === node || el.contains(node));
+  if (!host || host.dataset.slashSlot) return null;
+  const type = host.dataset.type || "";
+  if (!type || type === "toc" || type === "signature") return null;
+  return { host, range, type };
+}
+
+function commitArticleMarkdown(next, status) {
+  if (previewSyncTimer) {
+    window.clearTimeout(previewSyncTimer);
+    previewSyncTimer = 0;
+  }
+  sampleStaticActive = false;
+  articleSource = String(next || "").replace(/\n{3,}/g, "\n\n").trim();
+  if (articleInput) articleInput.value = articleSource;
+  persistArticleSource();
+  render();
+  if (status) setStatus(status);
+}
+
+function insertMarkdownAtPreviewSelection(markdown) {
+  const clean = String(markdown || "").trim();
+  if (!clean) return;
+  const located = previewCaretHost();
+  let next = "";
+  let where = "文章末尾";
+  if (!located) {
+    flushPendingPreviewEdits();
+    const base = articleSource.trim();
+    next = base ? `${base}\n\n${clean}` : clean;
+  } else if (located.type === "paragraph" || located.type === "lead") {
+    const split = splitEditableMarkdown(located.host, located.range);
+    const existing = inlineNodeToMarkdown(located.host).replace(/\u00a0/g, " ").trim();
+    if (!split.before && !split.after && existing) {
+      const token = "YOCOINSERTBLOCK";
+      const marked = serializePreviewToMarkdown(located.host, token);
+      const full = serializePreviewToMarkdown();
+      next = globalThis.YoocoCopyImage?.insertMarkdownBeside(full, marked, token, clean) || "";
+      where = "光标后面";
+    } else {
+      const replacement = [split.before, clean, split.after].filter(Boolean).join("\n\n");
+      next = serializePreviewToMarkdown(located.host, replacement);
+      where = "光标所在位置";
+    }
+  } else {
+    const token = "YOCOINSERTBLOCK";
+    const marked = serializePreviewToMarkdown(located.host, token);
+    const full = serializePreviewToMarkdown();
+    next = globalThis.YoocoCopyImage?.insertMarkdownBeside(full, marked, token, clean) || "";
+    where = "光标后面";
+  }
+  if (!next) {
+    const base = articleSource.trim();
+    next = base ? `${base}\n\n${clean}` : clean;
+    where = "文章末尾";
+  }
+  commitArticleMarkdown(next, `已放到${where}。没有调用优化，也不计积分。`);
+}
+
 function splitTableRow(line) {
   let raw = String(line || "").trim();
   if (raw.startsWith("|")) raw = raw.slice(1);
@@ -2276,6 +2367,12 @@ function inlineNodeToMarkdown(node) {
   if (tag === "U" || node.classList?.contains("inline-underline")) return `++${inner}++`;
   if (node.classList?.contains("inline-wavy")) return `~${inner}~`;
   if (tag === "CODE") return `\`${inner}\``;
+  if (tag === "IMG") {
+    const src = pastedImageUrl(node.getAttribute("src") || node.getAttribute("data-src") || "");
+    if (!src) return "";
+    const alt = String(node.getAttribute("alt") || "文章配图").replace(/[\[\]]/g, "").replace(/\s+/g, " ").trim() || "文章配图";
+    return `![${alt}](${src})`;
+  }
   if (tag === "A") return `[${inner}](${node.getAttribute("href") || ""})`;
   if (node.classList?.contains("ac-tag")) {
     const face = node.classList.contains("ac-tag-outline")
@@ -3896,7 +3993,15 @@ function buildCopyHtml() {
   const frameStyle = isDarkCopyPage() ? "padding:40px 4px;min-height:240px;" : "padding:40px 4px;";
   let html = `<section style="box-sizing:border-box;width:100%;max-width:100%;margin:0;${frameStyle}background-color:${state.pageColor};color:${state.textColor};font-size:${state.fontSize}px;line-height:${state.lineHeight};text-align:left;">${titleHtml}${bodyHtml}</section>`;
   if (lockBrandColor?.checked) html = applyDataNoDark(html);
-  return stripLogicalTextAlign(html);
+  html = stripLogicalTextAlign(html);
+  const copyImage = globalThis.YoocoCopyImage;
+  if (!copyImage) {
+    lastCopyLocalImages = 0;
+    return html;
+  }
+  const rewritten = copyImage.rewriteCopyHtmlImages(html);
+  lastCopyLocalImages = rewritten.localCount;
+  return rewritten.html;
 }
 
 function darkCopyHint() {
@@ -3917,14 +4022,18 @@ function buildCopyPlain(html) {
     if (item.type === "steps") return [item.title, ...(item.items || [])].filter(Boolean).join("\n");
     if (item.type === "stat") return [item.title, ...(item.items || []).map((entry) => `${entry.value || ""}${entry.label ? ` ${entry.label}` : ""}`)].filter(Boolean).join("\n");
     if (item.type === "divider") return item.text || "——";
-    if (item.type === "image") return [item.alt || "文章配图", item.url].filter(Boolean).join(" ");
+    if (item.type === "image") {
+      const copyImage = globalThis.YoocoCopyImage;
+      return copyImage ? copyImage.plainImageLine(item.url, item.alt) : (item.alt || "文章配图");
+    }
     if (["quote", "card", "highlightBox"].includes(item.type)) return [item.title, item.text].filter(Boolean).join("：");
     if (item.type === "header") return [item.title, item.sub, "头图"].filter(Boolean).join("\n");
     if (item.type === "mediaGrid") return [item.alt || "图片格", item.text].filter(Boolean).join("\n");
     if (item.type === "pointGrid") return (item.items || []).map((entry) => [entry.title, entry.text].filter(Boolean).join("：")).filter(Boolean).join("\n");
     return item.text || "";
   }).filter(Boolean);
-  return [model.title, ...blocks].filter(Boolean).join("\n\n") || html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const plain = [model.title, ...blocks].filter(Boolean).join("\n\n") || html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return globalThis.YoocoCopyImage?.scrubCopyPlain(plain) || plain;
 }
 
 function copyHtmlWithExecCommand(html, plain) {
@@ -3965,9 +4074,21 @@ async function copyRichText() {
     return;
   }
   flushPendingPreviewEdits();
+  const stored = await replaceDataImages(articleSource);
+  if (!stored.ok) {
+    setFeedback("图片没存上");
+    setStatus("有图片没存上，这次没有复制。没有调用优化，也不计积分。");
+    return;
+  }
+  if (stored.markdown !== articleSource) commitArticleMarkdown(stored.markdown);
   updateCompliancePanel();
   const report = getComplianceReport();
   const html = buildCopyHtml();
+  if (lastCopyLocalImages) {
+    setFeedback("图片没存上");
+    setStatus("有图片还是本机地址，这次没有复制。没有调用优化，也不计积分。");
+    return;
+  }
   const plain = buildCopyPlain(html);
   const tips = report.items
     .filter((item) => item.severity === "risk" || item.severity === "warn")
@@ -4195,13 +4316,66 @@ function clipboardImageFiles(data) {
   return Array.from(data?.files || []).filter((file) => allowed.has(file.type));
 }
 
-function readImageFile(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ""));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
+function imageUploadStatus(status) {
+  if (status === 413) return "这张图片太大，没有贴进文章";
+  if (status === 429) return "图片传得太勤，过一会儿再贴。没有调用优化，也不计积分。";
+  return "这张图没存上，没有放进文章。没有调用优化，也不计积分。";
+}
+
+async function uploadArticleImageBlob(blob, type) {
+  if (!blob || blob.size > EMBEDDED_IMAGE_MAX_BYTES) return { ok: false, status: 413 };
+  let response;
+  try {
+    response = await fetch("/api/article-images", {
+      method: "POST",
+      headers: { "content-type": type || blob.type || "application/octet-stream" },
+      body: blob,
+    });
+  } catch {
+    return { ok: false, status: 503 };
+  }
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+  const imagePath = payload && payload.path;
+  if (!response.ok || !payload?.ok || !/^\/api\/article-images\/[a-f0-9]{32}$/.test(imagePath || "")) {
+    return { ok: false, status: response.status || 503 };
+  }
+  return { ok: true, path: imagePath };
+}
+
+async function uploadDataUrl(dataUrl) {
+  const match = String(dataUrl || "").match(/^data:(image\/(?:png|jpeg|gif|webp));base64,([a-z0-9+/=]+)$/i);
+  if (!match) return { ok: false, status: 400 };
+  const binary = atob(match[2]);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return uploadArticleImageBlob(new Blob([bytes], { type: match[1].toLowerCase() }), match[1].toLowerCase());
+}
+
+async function replaceDataImages(markdown) {
+  const source = String(markdown || "");
+  if (/!\[[^\]]*\]\(blob:/i.test(source)) return { ok: false, status: 400, markdown: source };
+  const found = [...new Set(source.match(/data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/=]+/gi) || [])];
+  if (!found.length) return { ok: true, markdown: source };
+  let next = source;
+  let failed = false;
+  let status = 0;
+  for (const dataUrl of found) {
+    const uploaded = await uploadDataUrl(dataUrl);
+    if (!uploaded.ok) {
+      failed = true;
+      status = uploaded.status;
+      next = next.split(dataUrl).join("");
+      continue;
+    }
+    next = next.split(dataUrl).join(uploaded.path);
+  }
+  next = next.replace(/!\[[^\]]*\]\(\s*\)/g, "").replace(/\n{3,}/g, "\n\n").trim();
+  return { ok: !failed, status, markdown: next };
 }
 
 async function handleRichTextPaste(event) {
@@ -4210,7 +4384,8 @@ async function handleRichTextPaste(event) {
   const inPreview = Boolean(articleBody?.contains(event.target));
   const html = data?.getData("text/html") || "";
   const hasHtml = Boolean(html && /<[a-z][\s\S]*>/i.test(html));
-  if (inPreview && !files.length) return;
+  const htmlHasImage = /<img\b/i.test(html);
+  if (inPreview && !files.length && !htmlHasImage) return;
   if (!files.length && !hasHtml) return;
   event.preventDefault();
   const pieces = [];
@@ -4224,24 +4399,37 @@ async function handleRichTextPaste(event) {
     const plain = (data?.getData("text/plain") || "").trim();
     if (plain) pieces.push(plain);
   }
-  const htmlAlreadyHasImage = /!\[[^\]]*\]\((https?:\/\/|data:image\/)/.test(markdown);
+  const htmlAlreadyHasImage = /!\[[^\]]*\]\((https?:\/\/|data:image\/|\/api\/article-images\/)/.test(markdown);
   let pastedImage = false;
+  let uploadStatus = 0;
   if (!htmlAlreadyHasImage) {
     for (const file of files) {
       if (file.size > EMBEDDED_IMAGE_MAX_BYTES) {
         copyFeedback.textContent = "这张图片太大，没有贴进文章";
+        uploadStatus = 413;
         continue;
       }
-      const url = embeddedImageUrl(await readImageFile(file));
-      if (!url) continue;
-      pieces.push(`![文章配图](${url})`);
+      const uploaded = await uploadArticleImageBlob(file, file.type);
+      if (!uploaded.ok) {
+        uploadStatus = uploaded.status;
+        continue;
+      }
+      pieces.push(`![文章配图](${uploaded.path})`);
       pastedImage = true;
     }
   }
-  if (!pieces.length) return;
-  const append = Boolean(articleBody?.contains(event.target));
-  if (append) flushPendingPreviewEdits();
-  insertMarkdownAtCursor(pieces.join("\n\n"), { append });
+  if (!pieces.length) {
+    if (uploadStatus) setStatus(imageUploadStatus(uploadStatus));
+    return;
+  }
+  const stored = await replaceDataImages(pieces.join("\n\n"));
+  if (!stored.markdown.trim()) {
+    setStatus(imageUploadStatus(stored.status || uploadStatus || 503));
+    return;
+  }
+  if (inPreview) insertMarkdownAtPreviewSelection(stored.markdown);
+  else insertMarkdownAtCursor(stored.markdown);
+  if (!stored.ok || uploadStatus) setStatus(imageUploadStatus(stored.status || uploadStatus));
   copyFeedback.textContent = pastedImage ? "已贴入图片" : "已转换";
 }
 
@@ -4490,6 +4678,10 @@ window.addEventListener("resize", hideMediaMenu);
 
 let slashMenu = null;
 let slashMenuState = null;
+let pendingSlashInsert = null;
+let slashLinkEditing = false;
+let slashImageInput = null;
+let lastCopyLocalImages = 0;
 
 function slotPlainText(slot) {
   return (slot?.innerText || "").replace(/\u00a0/g, " ").replace(/\n/g, "").trim();
@@ -4503,6 +4695,7 @@ function refreshSlashSlot(slot) {
 function hideSlashMenu() {
   if (slashMenu) slashMenu.hidden = true;
   slashMenuState = null;
+  slashLinkEditing = false;
 }
 
 function ensureSlashMenu() {
@@ -4552,6 +4745,7 @@ function placeSlashMenu(anchor) {
 }
 
 function showSlashMenu(next) {
+  if (slashLinkEditing) return;
   const api = globalThis.YoocoSlashCards;
   if (!api) return;
   const cards = api.filterSlashCards(next.query);
@@ -4704,28 +4898,26 @@ function commitSlotParagraph(text) {
   setStatus("已在预览里加上一段。没有调用优化，也不计积分。");
 }
 
-function insertSlashCard(id) {
+function applySlashMarkdown(pending, markdown, status) {
   const api = globalThis.YoocoSlashCards;
-  const pending = slashMenuState;
-  if (!api || !pending) return;
-  const markdown = api.slashCardMarkdown(id);
-  if (!markdown) return;
+  if (!pending || !markdown) return;
   const mode = pending.mode;
   const block = pending.block;
   const caret = pending.caret;
   hideSlashMenu();
   let next = "";
   if (mode === "textarea" && articleInput) {
-    const replaced = api.replaceSlashLine(articleInput.value, caret ?? articleInput.selectionStart, id);
-    if (!replaced) return;
-    next = replaced.source;
+    const text = articleInput.value;
+    const pos = caret ?? articleInput.selectionStart ?? text.length;
+    const found = api?.slashQueryAt(text, pos);
+    if (!found) return;
+    next = text.slice(0, found.lineStart) + markdown + text.slice(found.lineEnd);
   } else if (mode === "replace" && block && articleBody?.contains(block)) {
     next = serializePreviewToMarkdown(block, markdown);
   } else {
     flushPendingPreviewEdits();
-    const appended = api.appendSlashCard(articleSource, id);
-    if (!appended) return;
-    next = appended.source;
+    const base = articleSource.trim();
+    next = base ? `${base}\n\n${markdown}` : markdown;
   }
   if (previewSyncTimer) {
     window.clearTimeout(previewSyncTimer);
@@ -4737,8 +4929,110 @@ function insertSlashCard(id) {
   persistArticleSource();
   selectEditorView(0);
   render();
-  const label = api.SLASH_CARDS.find((card) => card.id === id)?.label || "排版块";
-  setStatus(`已插入「${label}」。没有调用优化，也不计积分。`);
+  if (status) setStatus(status);
+}
+
+function ensureSlashImageInput() {
+  if (slashImageInput) return slashImageInput;
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/png,image/jpeg,image/gif,image/webp";
+  input.hidden = true;
+  input.addEventListener("change", () => {
+    const file = input.files?.[0];
+    const pending = pendingSlashInsert;
+    input.value = "";
+    if (!file || !pending) return;
+    if (!/^image\/(png|jpeg|gif|webp)$/.test(file.type)) {
+      setStatus("只能放 png、jpg、gif 或 webp。没有调用优化，也不计积分。");
+      return;
+    }
+    if (file.size > EMBEDDED_IMAGE_MAX_BYTES) {
+      copyFeedback.textContent = "这张图片太大，没有贴进文章";
+      return;
+    }
+    uploadArticleImageBlob(file, file.type).then((uploaded) => {
+      if (!uploaded.ok) {
+        setStatus(imageUploadStatus(uploaded.status));
+        return;
+      }
+      const alt = file.name.replace(/\.[^.]+$/, "").replace(/[\[\]]/g, "").replace(/\s+/g, " ").trim().slice(0, 40) || "文章配图";
+      const api = globalThis.YoocoSlashCards;
+      const markdown = api ? api.imageMarkdown(alt, uploaded.path) : `![${alt}](${uploaded.path})`;
+      applySlashMarkdown(pending, markdown, "已插入图片。没有调用优化，也不计积分。");
+      const nodes = articleBody?.querySelectorAll("[data-type='image']");
+      nodes?.[nodes.length - 1]?.scrollIntoView({ block: "nearest" });
+    }).catch(() => {
+      setStatus("这张图读不出来。没有调用优化，也不计积分。");
+    });
+  });
+  document.body.appendChild(input);
+  slashImageInput = input;
+  return input;
+}
+
+function showSlashLinkForm() {
+  if (!slashMenuState) return;
+  pendingSlashInsert = {
+    mode: slashMenuState.mode,
+    block: slashMenuState.block,
+    caret: slashMenuState.caret,
+  };
+  const anchor = slashMenuState.anchor;
+  slashLinkEditing = true;
+  const menu = ensureSlashMenu();
+  menu.innerHTML = [
+    `<p class="block-type-menu-label">插入链接</p>`,
+    `<form class="slash-link-form" id="slashLinkForm">`,
+    `<label class="slash-link-label">显示文字<input name="label" type="text" autocomplete="off" placeholder="例如：小市笔记" /></label>`,
+    `<label class="slash-link-label">网址<input name="href" type="text" inputmode="url" autocomplete="off" placeholder="https://" required /></label>`,
+    `<button type="submit" class="block-type-menu-item is-active">插入这个链接</button>`,
+    `</form>`,
+  ].join("");
+  menu.hidden = false;
+  placeSlashMenu(anchor);
+  menu.querySelector("input[name='label']")?.focus();
+  menu.querySelector("#slashLinkForm")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    commitSlashLink(form.elements.label.value, form.elements.href.value);
+  });
+}
+
+function commitSlashLink(label, href) {
+  const url = absoluteHttpUrl(href);
+  if (!url) {
+    setStatus("请填写以 http 或 https 开头的网址。没有调用优化，也不计积分。");
+    return;
+  }
+  const api = globalThis.YoocoSlashCards;
+  const markdown = api ? api.linkMarkdown(label, url) : `[${String(label || url).trim()}](${url})`;
+  const pending = pendingSlashInsert;
+  slashLinkEditing = false;
+  applySlashMarkdown(pending, markdown, "已插入链接。没有调用优化，也不计积分。");
+}
+
+function insertSlashCard(id) {
+  const api = globalThis.YoocoSlashCards;
+  const pending = slashMenuState;
+  if (!api || !pending) return;
+  if (id === "image") {
+    pendingSlashInsert = { mode: pending.mode, block: pending.block, caret: pending.caret };
+    hideSlashMenu();
+    ensureSlashImageInput().click();
+    return;
+  }
+  if (id === "link") {
+    showSlashLinkForm();
+    return;
+  }
+  const markdown = api.slashCardMarkdown(id);
+  if (!markdown) return;
+  applySlashMarkdown(
+    { mode: pending.mode, block: pending.block, caret: pending.caret },
+    markdown,
+    `已插入「${api.SLASH_CARDS.find((card) => card.id === id)?.label || "排版块"}」。没有调用优化，也不计积分。`,
+  );
   const nodes = articleBody?.querySelectorAll(`[data-type="${api.cardDomType(id)}"]`);
   nodes?.[nodes.length - 1]?.scrollIntoView({ block: "nearest" });
 }
@@ -4809,22 +5103,19 @@ function ensureMediaFileInput() {
       setStatus("这张图超过 2MB，先换小一点的。没有调用优化，也不计积分。");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
+    uploadArticleImageBlob(file, file.type).then((uploaded) => {
       if (!block.isConnected) return;
-      const url = safeImageUrl(String(reader.result || ""));
-      if (!url) {
-        setStatus("这张图读不出来。");
+      if (!uploaded.ok) {
+        setStatus(imageUploadStatus(uploaded.status));
         return;
       }
       const fields = currentMediaFields(block);
       const alt = fields.alt || file.name.replace(/\.[^.]+$/, "").slice(0, 18) || "配图";
       const api = globalThis.YoocoSlashCards;
       if (!api) return;
-      commitBlockMarkdown(block, api.mediaMarkdown({ ...fields, alt, url }));
+      commitBlockMarkdown(block, api.mediaMarkdown({ ...fields, alt, url: uploaded.path }));
       setStatus("已换上这张图。没有调用优化，也不计积分。");
-    };
-    reader.readAsDataURL(file);
+    });
   });
   document.body.appendChild(input);
   mediaFileInput = input;

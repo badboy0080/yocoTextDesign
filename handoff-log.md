@@ -2,6 +2,8 @@
 
 ## 当前接手摘要
 
+工作台插入图片和链接（2026-12-09，未合并、未部署）：预览里贴图落到光标处。空行输入 `/` 可插图片和链接。本机图存进单独的图片库 `yooco-article-images`，复制稿的 img src 是 `https://www.yoooco.com/api/article-images/` 加 32 位随机编号，不再换成上传说明。`npm run check` 22 项通过。截图在 `docs/previews/insert-media/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴，正式站没动。
+
 记下模型 token（2026-12-05，未合并、未部署）：优化排版（工作台和 MCP 走同一套）和「更具有人味」，回包里有 usage 就按北京时间自然日记 prompt、completion、total。`/api/metrics` 口令通过后带上昨天和按日的数，按来源分开。不换算成钱。记账失败不影响排版，也不改积分、超时和失败提示。`npm run check`（20 项）已通过。截图在 `docs/previews/token-usage/`，图上的数字是假账。没登录，没真调 DeepSeek，没扣积分。正式站没动。合进正式站并部署之后，从那天起才有数。
 
 动森 P0 接到 120 秒超时（2026-12-03，PR #107，未合并、未部署）：#118 合进 master 后，这条只在交接摘要上撞了一下。超时留 120 秒，动森纸面、原位对焦、人味按钮位置都没改。缓存键没动。`npm run check`（19 项）已通过。截图仍是 `docs/previews/island-p0/`。没登录，没真调 DeepSeek，没贴微信，正式站没动。
@@ -245,6 +247,14 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 
 ## 最近 5 次工作记录
 
+### 2026-12-09 工作台插入图片和链接
+
+- 想做什么：在文章光标处贴图片，输入 `/` 插入图片和链接。本机图存到自己的图片库，复制稿用 yoooco.com 的 https 地址，不要再换成上传说明。只开预览 PR，不合并不部署。
+- 做成了什么：贴图按光标拆开这一段。斜杠菜单有「图片」和「链接」。本机图经 `/api/article-images` 存进 `yooco-article-images`，单张 2MB，同一地址每分钟 30 张、每天 200 张，编号是 32 位随机数。复制稿 img src 是 `https://www.yoooco.com/api/article-images/<编号>`。
+- 改了哪些文件：`public/app.js`、`public/slash-cards.js`、`public/copy-image.js`、`public/styles.css`、`public/studio.html`、`lib/article-images.js`、`app/api/article-images/`、`scripts/check-insert-media.js`、`scripts/check-article-images.js`、`scripts/check-slash-cards.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`docs/previews/insert-media/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
+- 如何验证：`npm run check` 22 项通过。本地贴图后预览能从自己的接口读出同一张图，复制稿 src 是正式站地址，没有 data、blob，也没有「请在公众号里上传这张原图」。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：没有在微信公众号后台真贴，也没有部署，所以正式站还读不到这些图。热链图公众号仍可能下载失败。本地开发用缓存代替图片库，正式环境才写 EdgeOne Blob。
+
 ### 2026-12-05 记下模型 token
 
 - 想做什么：每次真正打到模型、回包里带了 usage，就把 prompt、completion、total 按北京时间的自然日记下。早上能报昨天用了多少 token。不编历史，不换算成钱。不合并不部署。
@@ -276,11 +286,3 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 - 改了哪些文件：`app/home-landing.tsx`、`components/account-layout.tsx`、`components/works-frame.tsx`、`public/studio.html`、`app/sitemap.ts`、`lib/site-seo.ts`、`app/account.css`、`app/changelog/page.tsx`（删除）、`scripts/check-island-changelog.js`、`docs/previews/remove-changelog/`、`handoff-log.md`、`handoff-archive.md`。
 - 如何验证：`npm run check` 19 项通过。`npx tsc --noEmit` 通过。本地看了首页白天、黑夜、390 宽，以及工作台和常见问题顶栏。导航里是精品模板、工作室、MCP，没有更新日志。`/changelog` 返回 404，页面写「这一页不在。」站点地图没有这一页。没登录，没真调模型，没扣积分。
 - 待办/风险：已合进 master `e8444b2`，没有部署。没在正式站验证。
-
-### 2026-11-29 入场改成原位对焦
-
-- 想做什么：排版成功后不要再从下面喷出来。字留在最终位置，从模糊、略微偏下、半透明对焦变清晰。长文仍按大约 100 字一批。失败不播。减少动效直接出全文。滚动跟随留着。只开 PR，不合、不部署。
-- 做成了什么：按词或短短语分段，「排版」「公众号」「放进去」和英文词、网址都不拆开。一批仍是 100 字、1 到 2 秒，下一批隔 1 秒。缓存号改成 `normalize-focus-v1`。日志 11 月 27 日那句改成原位对焦，仍写「本次尚未上线」。11 月 23 日和 11 月 26 日没改。「更具有人味」的位置、文案、积分和接口没动。
-- 改了哪些文件：`public/app.js`、`public/studio-ui.css`、`public/studio.html`、`lib/changelog.ts`、`scripts/check-normalize-motion.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`scripts/check-site-chrome.js`、`docs/previews/normalize-focus/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
-- 如何验证：`npm run check` 18 项通过。本地静态页用示例文章，没有调用优化。白天中途前半清晰、后半仍模糊；结束后全文清晰。夜间外壳是暖黑，纸面全文清晰。减少动效没有对焦层，直接出全文。滚动条在入场中从 0 跟到 137，滚轮之后停在 137。没登录，没真调 DeepSeek，没扣积分。
-- 待办/风险：已合进 master `f41f26f`，没有部署。这版替换了从下方喷出。

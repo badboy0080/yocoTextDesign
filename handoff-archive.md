@@ -1,5 +1,13 @@
 # 历史交接记录
 
+### 2026-11-29 入场改成原位对焦
+
+- 想做什么：排版成功后不要再从下面喷出来。字留在最终位置，从模糊、略微偏下、半透明对焦变清晰。长文仍按大约 100 字一批。失败不播。减少动效直接出全文。滚动跟随留着。只开 PR，不合、不部署。
+- 做成了什么：按词或短短语分段，「排版」「公众号」「放进去」和英文词、网址都不拆开。一批仍是 100 字、1 到 2 秒，下一批隔 1 秒。缓存号改成 `normalize-focus-v1`。日志 11 月 27 日那句改成原位对焦，仍写「本次尚未上线」。11 月 23 日和 11 月 26 日没改。「更具有人味」的位置、文案、积分和接口没动。
+- 改了哪些文件：`public/app.js`、`public/studio-ui.css`、`public/studio.html`、`lib/changelog.ts`、`scripts/check-normalize-motion.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`scripts/check-site-chrome.js`、`docs/previews/normalize-focus/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
+- 如何验证：`npm run check` 18 项通过。本地静态页用示例文章，没有调用优化。白天中途前半清晰、后半仍模糊；结束后全文清晰。夜间外壳是暖黑，纸面全文清晰。减少动效没有对焦层，直接出全文。滚动条在入场中从 0 跟到 137，滚轮之后停在 137。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：已合进 master `f41f26f`，没有部署。这版替换了从下方喷出。
+
 ### 2026-11-28 动森 P0 接到已含排版动效的 master
 
 - 想做什么：PR #107 和已合进 master 的 #109 冲突了。只解冲突，动森样式和等待落入都留。不合并不部署。

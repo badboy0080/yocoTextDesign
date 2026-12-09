@@ -1,11 +1,13 @@
 // 空行敲 / 插入排版块。只产生原文记号，颜色仍走当前主题。
 (function (root) {
   const SLASH_CARDS = [
+    { id: "image", label: "图片", hint: "插到这一行，从本机选图", keywords: ["图片", "图像", "image", "img"] },
+    { id: "link", label: "链接", hint: "插入可点的网址", keywords: ["链接", "网址", "link", "url"] },
     { id: "quote", label: "引用框", hint: "带标题的引用", keywords: ["引用", "quote"] },
     { id: "highlight", label: "重点框", hint: "用重点底色的提示框", keywords: ["重点", "highlight"] },
     { id: "divider", label: "分割线", hint: "一条分隔", keywords: ["分割", "分隔", "divider"] },
     { id: "header", label: "图文头", hint: "标题、副题和头图槽", keywords: ["图文", "标题", "header"] },
-    { id: "media", label: "双栏图文", hint: "一侧图、一侧文", group: "图文栅格", keywords: ["图文", "栅格", "双栏", "图片", "grid"] },
+    { id: "media", label: "双栏图文", hint: "一侧图、一侧文", group: "图文栅格", keywords: ["图文", "栅格", "双栏", "grid"] },
     { id: "points", label: "三列要点", hint: "三列对齐的短要点", group: "图文栅格", keywords: ["要点", "三列", "栅格", "grid"] },
   ];
 
@@ -20,6 +22,18 @@
 
   function slashCardMarkdown(id) {
     return SNIPPETS[id] || "";
+  }
+
+  function imageMarkdown(alt, url) {
+    const cleanAlt = String(alt || "文章配图").replace(/[\[\]]/g, "").replace(/\s+/g, " ").trim() || "文章配图";
+    const cleanUrl = String(url || "").trim().replace(/\s/g, "");
+    return `![${cleanAlt}](${cleanUrl})`;
+  }
+
+  function linkMarkdown(label, url) {
+    const href = String(url || "").trim();
+    const text = String(label || "").replace(/[\[\]]/g, "").replace(/\s+/g, " ").trim() || href || "链接";
+    return `[${text}](${href})`;
   }
 
   function cardDomType(id) {
@@ -188,6 +202,8 @@
   root.YoocoSlashCards = {
     SLASH_CARDS,
     slashCardMarkdown,
+    imageMarkdown,
+    linkMarkdown,
     cardDomType,
     lineSlashQuery,
     slashQueryAt,

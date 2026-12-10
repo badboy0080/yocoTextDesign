@@ -107,7 +107,7 @@ if (app.includes('insertMarkdownAtCursor(pieces.join("\\n\\n"), { append })')) {
   fail("预览里贴图仍被追加到文末");
 }
 if (!html.includes("copy-image.js")) fail("工作台没有加载复制图片脚本");
-if (!html.includes('app.js?v=article-table-v1')) fail("工作台脚本缓存没换");
+if (!html.includes('app.js?v=doodle-divider-v1')) fail("工作台脚本缓存没换");
 if (app.includes("请在公众号里上传这张原图") || fs.readFileSync(new URL("../public/copy-image.js", import.meta.url), "utf8").includes("请在公众号里上传这张原图")) {
   fail("复制稿还在用上传说明代替图片");
 }

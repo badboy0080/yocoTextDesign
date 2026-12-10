@@ -2,6 +2,8 @@
 
 ## 当前接手摘要
 
+涂鸦分隔（2026-12-10，未合并、未部署）：更多设置新增「分隔样式」。细线仍是原来的 `---`。线圈、平行细线、收尖叠线写成 `--- doodle-coil|parallel|taper`，预览用 `public/doodle/*.png`，复制稿用 `https://www.yoooco.com/doodle/*.png`。点一种会把文中普通分隔收成这一种；空行 `/` 的分割线也跟着当前样式。动森 `--- ac-divider-*`、代码和栅格里的 `---` 不改写。`npm run check`（24 项）已通过。截图在 `docs/previews/doodle-divider/`。夜间外壳变黑，纸色仍是 rgb(251, 250, 247)。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴。图还没上正式站，复制稿里的地址现在会 404。
+
 工作台表格（2026-12-10，未合并、未部署）：粘贴 HTML 表格时格子被拼成一段字，DeepSeek 又要求整张表塞进 paragraph。短行在两端对齐下被撑开，数据行挤成一行。现在粘贴先收成管道表，模型用 `type` 为 table 的块（headers、rows），预览和复制稿都画成表。看不出列界的旧稿不会编造成表。`npm run check`（23 项）已通过。截图在 `docs/previews/article-table/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴，正式站没动。
 
 工作台插入图片和链接（2026-12-09，未合并、未部署）：预览里贴图落到光标处。空行输入 `/` 可插图片和链接。本机图存进单独的图片库 `yooco-article-images`，复制稿的 img src 是 `https://www.yoooco.com/api/article-images/` 加 32 位随机编号，不再换成上传说明。`npm run check` 22 项通过。截图在 `docs/previews/insert-media/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴，正式站没动。

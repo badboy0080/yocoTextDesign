@@ -2,6 +2,8 @@
 
 ## 当前接手摘要
 
+工作台表格（2026-12-10，未合并、未部署）：粘贴 HTML 表格时格子被拼成一段字，DeepSeek 又要求整张表塞进 paragraph。短行在两端对齐下被撑开，数据行挤成一行。现在粘贴先收成管道表，模型用 `type` 为 table 的块（headers、rows），预览和复制稿都画成表。看不出列界的旧稿不会编造成表。`npm run check`（23 项）已通过。截图在 `docs/previews/article-table/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴，正式站没动。
+
 工作台插入图片和链接（2026-12-09，未合并、未部署）：预览里贴图落到光标处。空行输入 `/` 可插图片和链接。本机图存进单独的图片库 `yooco-article-images`，复制稿的 img src 是 `https://www.yoooco.com/api/article-images/` 加 32 位随机编号，不再换成上传说明。`npm run check` 22 项通过。截图在 `docs/previews/insert-media/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴，正式站没动。
 
 记下模型 token（2026-12-05，未合并、未部署）：优化排版（工作台和 MCP 走同一套）和「更具有人味」，回包里有 usage 就按北京时间自然日记 prompt、completion、total。`/api/metrics` 口令通过后带上昨天和按日的数，按来源分开。不换算成钱。记账失败不影响排版，也不改积分、超时和失败提示。`npm run check`（20 项）已通过。截图在 `docs/previews/token-usage/`，图上的数字是假账。没登录，没真调 DeepSeek，没扣积分。正式站没动。合进正式站并部署之后，从那天起才有数。

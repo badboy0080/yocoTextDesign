@@ -675,7 +675,7 @@ input[type="range"]::-moz-range-thumb { width: 13px; height: 13px; border: 2px s
 }
 .article-content .article-table th,
 .article-content .article-table td {
-  border: 1px solid var(--divider-color, #718c25); padding: 8px 10px; text-indent: 0; vertical-align: top;
+  border: 1px solid var(--divider-color, #718c25); padding: 8px 10px; text-indent: 0; letter-spacing: 0; vertical-align: top;
 }
 .article-content .article-table th {
   background: var(--card-color, #f3f5eb); color: var(--title-color, var(--text-color, #3f3f3f)); font-weight: 700;

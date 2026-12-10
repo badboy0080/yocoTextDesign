@@ -1090,7 +1090,8 @@ function cleanMarkdown(value) {
 }
 
 function htmlToMarkdown(html) {
-  const documentFromPaste = new DOMParser().parseFromString(String(html), "text/html");
+  const prepared = globalThis.YoocoArticleTable?.htmlTablesToMarkdown(String(html)) || String(html);
+  const documentFromPaste = new DOMParser().parseFromString(prepared, "text/html");
   // 行内 svg 没有能贴进公众号的位图，整段拿掉。img 和 a 单独留下。
   documentFromPaste.querySelectorAll("script,style,link,meta,iframe,object,embed,form,input,button,textarea,select,svg,canvas,video,audio").forEach((node) => node.remove());
 
@@ -2717,6 +2718,20 @@ function applyMarksToMarkdown(text, marks) {
   return output;
 }
 
+function fallbackTableMarkdown(block) {
+  const headers = Array.isArray(block?.headers) ? block.headers : [];
+  if (headers.length < 2) return "";
+  const line = (cells) => `| ${cells.map((cell) => String(cell ?? "").replace(/\|/g, "\\|")).join(" | ")} |`;
+  const aligns = Array.isArray(block?.aligns) ? block.aligns : [];
+  const separator = headers.map((_, index) => (aligns[index] === "center" ? ":---:" : aligns[index] === "right" ? "---:" : "---"));
+  const rows = (Array.isArray(block?.rows) ? block.rows : []).map((row) => {
+    const cells = (Array.isArray(row) ? row : []).slice(0, headers.length);
+    while (cells.length < headers.length) cells.push("");
+    return line(cells);
+  });
+  return [line(headers), line(separator), ...rows].join("\n");
+}
+
 function structuredDocumentToMarkdown(document) {
   if (!document || !Array.isArray(document.blocks)) return "";
   const lines = [];
@@ -2742,6 +2757,11 @@ function structuredDocumentToMarkdown(document) {
       const url = safeImageUrl(block.url);
       const alt = String(block.alt || block.placementHint || "文章配图").replace(/[\[\]]/g, "");
       lines.push(`![${alt}](${url})`);
+      return;
+    }
+    if (type === "table") {
+      const markdown = globalThis.YoocoArticleTable?.tableBlockToMarkdown(block) || fallbackTableMarkdown(block);
+      if (markdown) lines.push(markdown);
       return;
     }
     if (type === "list" && Array.isArray(block.items)) {
@@ -3956,9 +3976,23 @@ function buildCopyHtml() {
       return `<section style="margin:0 0 ${state.paragraphSpacing}px;text-align:left;">${itemsHtml}</section>`;
     }
     if (item.type === "table") {
+      const writer = globalThis.YoocoArticleTable?.tableCopyHtml;
+      if (writer) {
+        return writer(item, {
+          border: state.dividerColor || state.borderColor || "#dedfd8",
+          textColor: state.textColor,
+          titleColor,
+          pageColor: state.pageColor,
+          cardColor: state.cardColor,
+          fontSize: state.fontSize,
+          lineHeight: state.lineHeight,
+          paragraphSpacing: state.paragraphSpacing,
+          renderCell: (cell) => copyInlineMarkdown(cell),
+        });
+      }
       const border = state.dividerColor || state.borderColor || "#dedfd8";
       const tableStyle = `width:100%;border-collapse:collapse;margin:0 0 ${state.paragraphSpacing}px;color:${state.textColor};font-size:${state.fontSize}px;line-height:${state.lineHeight};text-align:left;`;
-      const cellBase = `border:1px solid ${border};padding:8px 10px;line-height:${state.lineHeight};font-size:${state.fontSize}px;`;
+      const cellBase = `border:1px solid ${border};padding:8px 10px;line-height:${state.lineHeight};font-size:${state.fontSize}px;letter-spacing:0;`;
       const headers = item.headers || [];
       const aligns = item.aligns || [];
       const alignOf = (index) => (aligns[index] === "center" || aligns[index] === "right" ? aligns[index] : "left");

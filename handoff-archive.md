@@ -1,5 +1,13 @@
 # 历史交接记录
 
+### 2026-11-29 去掉更新日志
+
+- 想做什么：站点上不要再出现「更新日志」，`/changelog` 也不再提供。只开预览 PR，不合、不部署、不打正式站。
+- 做成了什么：首页顶栏、工作台侧栏、精品模板侧栏、账号外壳顶栏都拿掉这个入口。页面文件删了，旧地址是现成 404。站点地图不再收 `/changelog`。检查改成：这些地方再出现入口或页面就失败。动森样式、对焦浮现、MCP、收费页隐藏、繁简用字没改。
+- 改了哪些文件：`app/home-landing.tsx`、`components/account-layout.tsx`、`components/works-frame.tsx`、`public/studio.html`、`app/sitemap.ts`、`lib/site-seo.ts`、`app/account.css`、`app/changelog/page.tsx`（删除）、`scripts/check-island-changelog.js`、`docs/previews/remove-changelog/`、`handoff-log.md`、`handoff-archive.md`。
+- 如何验证：`npm run check` 19 项通过。`npx tsc --noEmit` 通过。本地看了首页白天、黑夜、390 宽，以及工作台和常见问题顶栏。导航里是精品模板、工作室、MCP，没有更新日志。`/changelog` 返回 404，页面写「这一页不在。」站点地图没有这一页。没登录，没真调模型，没扣积分。
+- 待办/风险：已合进 master `e8444b2`，没有部署。没在正式站验证。
+
 ### 2026-11-29 入场改成原位对焦
 
 - 想做什么：排版成功后不要再从下面喷出来。字留在最终位置，从模糊、略微偏下、半透明对焦变清晰。长文仍按大约 100 字一批。失败不播。减少动效直接出全文。滚动跟随留着。只开 PR，不合、不部署。

@@ -99,7 +99,7 @@ const html = fs.readFileSync(new URL("../public/studio.html", import.meta.url), 
   'id === "image"',
   'id === "link"',
   'tag === "IMG"',
-  "insertMarkdownAtPreviewSelection(stored.markdown)",
+  "insertMarkdownAtPreviewSelection(stored.markdown, previewCaret)",
 ].forEach((needle) => {
   if (!app.includes(needle)) fail(`app 缺少 ${needle}`);
 });
@@ -107,7 +107,16 @@ if (app.includes('insertMarkdownAtCursor(pieces.join("\\n\\n"), { append })')) {
   fail("预览里贴图仍被追加到文末");
 }
 if (!html.includes("copy-image.js")) fail("工作台没有加载复制图片脚本");
-if (!html.includes('app.js?v=article-table-v1')) fail("工作台脚本缓存没换");
+if (!html.includes('app.js?v=paste-caret-v1')) fail("工作台脚本缓存没换");
+const pasteStart = app.indexOf("async function handleRichTextPaste");
+const pasteEnd = app.indexOf("\ncontrols.forEach", pasteStart);
+const pasteFn = pasteStart >= 0 && pasteEnd > pasteStart ? app.slice(pasteStart, pasteEnd) : "";
+const captured = pasteFn.indexOf("capturePreviewCaret");
+const awaited = pasteFn.search(/await\s+/);
+if (captured < 0 || awaited < 0 || captured > awaited) fail("贴图在上传之后才记光标");
+if (!pasteFn.includes("insertMarkdownAtPreviewSelection(stored.markdown, previewCaret)")) fail("上传之后没有用事先记下的光标");
+if (!app.includes('kind: "between"')) fail("两段之间的光标没有单独记下");
+if (!app.includes("function placeArticleGapCaret")) fail("点在两段之间没有把光标放回去");
 if (app.includes("请在公众号里上传这张原图") || fs.readFileSync(new URL("../public/copy-image.js", import.meta.url), "utf8").includes("请在公众号里上传这张原图")) {
   fail("复制稿还在用上传说明代替图片");
 }

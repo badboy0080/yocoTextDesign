@@ -2,6 +2,8 @@
 
 ## 当前接手摘要
 
+工作台贴图落在光标处（2026-12-10，未合并、未部署）：光标停在两段之间时，选区落在预览容器自己身上，插图找不到块，就把图接到全文末尾。现在上传前先记下光标；两段之间插到上一段后面。点在段间距也会把光标收到相邻段的边上。`npm run check`（23 项）已通过。截图在 `docs/previews/paste-caret/`。没登录，没真调 DeepSeek，没扣积分。没在真实系统剪贴板按 Ctrl+V，没贴公众号后台，正式站没动。
+
 工作台表格（2026-12-10，未合并、未部署）：粘贴 HTML 表格时格子被拼成一段字，DeepSeek 又要求整张表塞进 paragraph。短行在两端对齐下被撑开，数据行挤成一行。现在粘贴先收成管道表，模型用 `type` 为 table 的块（headers、rows），预览和复制稿都画成表。看不出列界的旧稿不会编造成表。`npm run check`（23 项）已通过。截图在 `docs/previews/article-table/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴，正式站没动。
 
 工作台插入图片和链接（2026-12-09，未合并、未部署）：预览里贴图落到光标处。空行输入 `/` 可插图片和链接。本机图存进单独的图片库 `yooco-article-images`，复制稿的 img src 是 `https://www.yoooco.com/api/article-images/` 加 32 位随机编号，不再换成上传说明。`npm run check` 22 项通过。截图在 `docs/previews/insert-media/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴，正式站没动。
@@ -249,6 +251,14 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 
 ## 最近 5 次工作记录
 
+### 2026-12-10 粘贴图片落到光标处
+
+- 想做什么：在已排版的文章里，光标放在一段文字中间或两段之间，Ctrl+V 一张图，图要出现在光标处，不要出现在文章底部。复制到公众号的稿也要留在这个位置。只开预览 PR，不合并不部署。
+- 做成了什么：上传前先记下光标。选区在预览容器自己身上时，记成「两段之间」，插到上一段后面；没有上一段就插到开头。点在段间距时，把光标收到上一段末尾或下一段开头。焦点不在文章上、但选区还在文章里时，粘贴仍按这个光标处理。段落中间仍按光标把这一段拆开。
+- 改了哪些文件：`public/app.js`、`public/studio.html`、`scripts/check-insert-media.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`docs/previews/paste-caret/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
+- 如何验证：`npm run check` 23 项通过。无头浏览器里，光标放在第二段「银杏」后面，上传过程中清掉选区，图仍出现在这一句中间，第四段留在底部。选区直接落在预览容器上，以及点在两段之间的空白上再贴，图都在两段之间，不是文末。复制稿 img src 是 `https://www.yoooco.com/api/article-images/` 加 32 位编号，图的顺序和预览一致。截图在 `docs/previews/paste-caret/`。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：没有在真实系统剪贴板上按 Ctrl+V（无头浏览器写图片剪贴板被拒绝）。没有贴进公众号后台。没有部署，正式站还读不到这些新图。
+
 ### 2026-12-09 工作台插入图片和链接
 
 - 想做什么：在文章光标处贴图片，输入 `/` 插入图片和链接。本机图存到自己的图片库，复制稿用 yoooco.com 的 https 地址，不要再换成上传说明。只开预览 PR，不合并不部署。
@@ -280,11 +290,3 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 - 改了哪些文件：`public/studio.html`、`scripts/check-island-changelog.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`scripts/check-deai-toolbar.js`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。入场和人味按钮是 master 原样合进来的。
 - 如何验证：`npm run check` 19 项通过。动森样式文件没有改，所以没有新截图。入场代码和 master 的原位对焦一致。
 - 待办/风险：PR #107 还没合并，没部署。没贴微信，没真调 DeepSeek。
-
-### 2026-11-29 去掉更新日志
-
-- 想做什么：站点上不要再出现「更新日志」，`/changelog` 也不再提供。只开预览 PR，不合、不部署、不打正式站。
-- 做成了什么：首页顶栏、工作台侧栏、精品模板侧栏、账号外壳顶栏都拿掉这个入口。页面文件删了，旧地址是现成 404。站点地图不再收 `/changelog`。检查改成：这些地方再出现入口或页面就失败。动森样式、对焦浮现、MCP、收费页隐藏、繁简用字没改。
-- 改了哪些文件：`app/home-landing.tsx`、`components/account-layout.tsx`、`components/works-frame.tsx`、`public/studio.html`、`app/sitemap.ts`、`lib/site-seo.ts`、`app/account.css`、`app/changelog/page.tsx`（删除）、`scripts/check-island-changelog.js`、`docs/previews/remove-changelog/`、`handoff-log.md`、`handoff-archive.md`。
-- 如何验证：`npm run check` 19 项通过。`npx tsc --noEmit` 通过。本地看了首页白天、黑夜、390 宽，以及工作台和常见问题顶栏。导航里是精品模板、工作室、MCP，没有更新日志。`/changelog` 返回 404，页面写「这一页不在。」站点地图没有这一页。没登录，没真调模型，没扣积分。
-- 待办/风险：已合进 master `e8444b2`，没有部署。没在正式站验证。

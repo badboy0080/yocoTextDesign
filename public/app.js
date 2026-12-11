@@ -1171,7 +1171,8 @@ function htmlToMarkdown(html) {
   return cleanMarkdown(childrenToMarkdown(documentFromPaste.body));
 }
 
-function insertMarkdownAtCursor(markdown, { append = false } = {}) {
+function insertMarkdownAtCursor(markdown, options = {}) {
+  const append = options.append === true;
   if (!articleInput || append) {
     const base = articleSource.trim();
     const next = base ? `${base}\n\n${markdown}` : markdown;
@@ -1185,8 +1186,8 @@ function insertMarkdownAtCursor(markdown, { append = false } = {}) {
     }
     return;
   }
-  const start = articleInput.selectionStart;
-  const end = articleInput.selectionEnd;
+  const start = Number.isInteger(options.start) ? options.start : articleInput.selectionStart;
+  const end = Number.isInteger(options.end) ? options.end : articleInput.selectionEnd;
   const before = articleInput.value.slice(0, start);
   const after = articleInput.value.slice(end);
   const lead = before.endsWith("\n\n") || !before ? "" : before.endsWith("\n") ? "\n" : "\n\n";
@@ -1219,19 +1220,89 @@ function splitEditableMarkdown(host, range) {
   };
 }
 
-function previewCaretHost() {
+function blockAcceptsCaret(el) {
+  if (!el || el.nodeType !== 1 || el.dataset?.slashSlot) return false;
+  const type = el.dataset?.type || "";
+  return Boolean(type) && type !== "toc" && type !== "signature";
+}
+
+function editableInside(host) {
+  if (!host) return null;
+  if (host.matches?.("[contenteditable='true']")) return host;
+  return host.querySelector?.("[contenteditable='true']") || host;
+}
+
+function focusBlockEdge(host, atEnd) {
+  const editable = editableInside(host);
+  if (!editable) return false;
+  const range = document.createRange();
+  range.selectNodeContents(editable);
+  range.collapse(!atEnd);
+  const selection = window.getSelection();
+  if (!selection) return false;
+  selection.removeAllRanges();
+  selection.addRange(range);
+  editable.focus();
+  return true;
+}
+
+// 点在两段之间的空白时，浏览器的选区不在任何一段里。把光标收到上一段末尾或下一段开头，图片才能插在这两段中间。
+function placeArticleGapCaret(clientY) {
+  if (!articleBody) return false;
+  const blocks = [...articleBody.children].filter(blockAcceptsCaret);
+  if (!blocks.length) return false;
+  let before = null;
+  let after = null;
+  for (const block of blocks) {
+    const rect = block.getBoundingClientRect();
+    if (rect.height <= 0) continue;
+    if (clientY < rect.top) {
+      after = block;
+      break;
+    }
+    if (clientY > rect.bottom) before = block;
+    else return false;
+  }
+  if (before) return focusBlockEdge(before, true);
+  if (after) return focusBlockEdge(after, false);
+  return false;
+}
+
+function capturePreviewCaret() {
   const selection = window.getSelection();
   if (!selection || !selection.rangeCount || !articleBody) return null;
-  const range = selection.getRangeAt(0);
-  if (!articleBody.contains(range.startContainer)) return null;
+  const live = selection.getRangeAt(0);
+  if (live.startContainer !== articleBody && !articleBody.contains(live.startContainer)) return null;
+  const range = live.cloneRange();
+  if (range.startContainer === articleBody) {
+    const nodes = [...articleBody.childNodes];
+    const index = Math.min(range.startOffset, nodes.length);
+    let before = null;
+    let after = null;
+    for (let i = 0; i < index; i += 1) {
+      if (blockAcceptsCaret(nodes[i])) before = nodes[i];
+    }
+    for (let i = index; i < nodes.length; i += 1) {
+      if (blockAcceptsCaret(nodes[i])) {
+        after = nodes[i];
+        break;
+      }
+    }
+    if (!before && !after) return null;
+    return { kind: "between", before, after, range };
+  }
   const node = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
   if (!node?.closest) return null;
   if (node.closest("[data-slash-slot]")) return null;
   const host = [...articleBody.children].find((el) => el === node || el.contains(node));
-  if (!host || host.dataset.slashSlot) return null;
-  const type = host.dataset.type || "";
-  if (!type || type === "toc" || type === "signature") return null;
-  return { host, range, type };
+  if (!blockAcceptsCaret(host)) return null;
+  return { kind: "block", host, type: host.dataset.type || "", range };
+}
+
+function previewCaretHost() {
+  const saved = capturePreviewCaret();
+  if (!saved || saved.kind !== "block") return null;
+  return { host: saved.host, range: saved.range, type: saved.type };
 }
 
 function commitArticleMarkdown(next, status) {
@@ -1247,35 +1318,50 @@ function commitArticleMarkdown(next, status) {
   if (status) setStatus(status);
 }
 
-function insertMarkdownAtPreviewSelection(markdown) {
+function markdownBeside(host, markdown) {
+  if (!host) return "";
+  const token = "YOCOINSERTBLOCK";
+  const marked = serializePreviewToMarkdown(host, token);
+  const full = serializePreviewToMarkdown();
+  return globalThis.YoocoCopyImage?.insertMarkdownBeside(full, marked, token, markdown) || "";
+}
+
+function insertMarkdownAtPreviewSelection(markdown, saved) {
   const clean = String(markdown || "").trim();
   if (!clean) return;
-  const located = previewCaretHost();
+  const located = saved || capturePreviewCaret();
   let next = "";
   let where = "文章末尾";
   if (!located) {
     flushPendingPreviewEdits();
     const base = articleSource.trim();
     next = base ? `${base}\n\n${clean}` : clean;
+  } else if (located.kind === "between") {
+    if (located.before) {
+      next = markdownBeside(located.before, clean);
+      where = "两段之间";
+    } else {
+      const full = serializePreviewToMarkdown();
+      next = full ? `${clean}\n\n${full}` : clean;
+      where = "两段之间";
+    }
   } else if (located.type === "paragraph" || located.type === "lead") {
     const split = splitEditableMarkdown(located.host, located.range);
     const existing = inlineNodeToMarkdown(located.host).replace(/\u00a0/g, " ").trim();
     if (!split.before && !split.after && existing) {
-      const token = "YOCOINSERTBLOCK";
-      const marked = serializePreviewToMarkdown(located.host, token);
-      const full = serializePreviewToMarkdown();
-      next = globalThis.YoocoCopyImage?.insertMarkdownBeside(full, marked, token, clean) || "";
+      next = markdownBeside(located.host, clean);
       where = "光标后面";
     } else {
       const replacement = [split.before, clean, split.after].filter(Boolean).join("\n\n");
       next = serializePreviewToMarkdown(located.host, replacement);
       where = "光标所在位置";
     }
-  } else {
-    const token = "YOCOINSERTBLOCK";
-    const marked = serializePreviewToMarkdown(located.host, token);
-    const full = serializePreviewToMarkdown();
-    next = globalThis.YoocoCopyImage?.insertMarkdownBeside(full, marked, token, clean) || "";
+  } else if (located.host) {
+    next = markdownBeside(located.host, clean);
+    where = "光标后面";
+  }
+  if (!next && located?.host) {
+    next = markdownBeside(located.host, clean);
     where = "光标后面";
   }
   if (!next) {
@@ -4467,12 +4553,19 @@ async function replaceDataImages(markdown) {
 async function handleRichTextPaste(event) {
   const data = event.clipboardData;
   const files = clipboardImageFiles(data);
-  const inPreview = Boolean(articleBody?.contains(event.target));
+  const target = event.target?.nodeType === 1 ? event.target : event.target?.parentElement;
+  const inSource = Boolean(articleInput && target && (target === articleInput || articleInput.contains(target)));
+  // 上传会等网络。选区必须在等待之前记下，否则回来时光标可能已经不在原来的段落里。
+  const previewCaret = inSource ? null : capturePreviewCaret();
+  const inPreview = !inSource && Boolean(articleBody && target && (target === articleBody || articleBody.contains(target) || previewCaret));
   const html = data?.getData("text/html") || "";
   const hasHtml = Boolean(html && /<[a-z][\s\S]*>/i.test(html));
   const htmlHasImage = /<img\b/i.test(html);
   if (inPreview && !files.length && !htmlHasImage) return;
   if (!files.length && !hasHtml) return;
+  const sourceCaret = inSource
+    ? { start: articleInput.selectionStart ?? 0, end: articleInput.selectionEnd ?? 0 }
+    : null;
   event.preventDefault();
   const pieces = [];
   let markdown = "";
@@ -4513,8 +4606,8 @@ async function handleRichTextPaste(event) {
     setStatus(imageUploadStatus(stored.status || uploadStatus || 503));
     return;
   }
-  if (inPreview) insertMarkdownAtPreviewSelection(stored.markdown);
-  else insertMarkdownAtCursor(stored.markdown);
+  if (inPreview) insertMarkdownAtPreviewSelection(stored.markdown, previewCaret);
+  else insertMarkdownAtCursor(stored.markdown, sourceCaret || {});
   if (!stored.ok || uploadStatus) setStatus(imageUploadStatus(stored.status || uploadStatus));
   copyFeedback.textContent = pastedImage ? "已贴入图片" : "已转换";
 }
@@ -4604,6 +4697,23 @@ aiNormalizeButton?.addEventListener("click", normalizeWithDeepSeek);
 document.querySelector("#sampleTryButton")?.addEventListener("click", loadSampleTry);
 articleInput?.addEventListener("paste", handleRichTextPaste);
 articleBody?.addEventListener("paste", handleRichTextPaste);
+articlePage?.addEventListener("mousedown", (event) => {
+  if (event.button !== 0 || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (!articlePage.contains(event.target)) return;
+  if (event.target.closest("a, button, input, textarea, label, summary")) return;
+  if (event.target.closest("[contenteditable='true']")) return;
+  if (!placeArticleGapCaret(event.clientY)) return;
+  event.preventDefault();
+});
+document.addEventListener("paste", (event) => {
+  const node = event.target?.nodeType === 1 ? event.target : event.target?.parentElement;
+  if (!node || !articleBody) return;
+  if (articleInput && (node === articleInput || articleInput.contains(node))) return;
+  if (node === articleBody || articleBody.contains(node)) return;
+  if (node.closest?.("input, textarea")) return;
+  if (!capturePreviewCaret()) return;
+  handleRichTextPaste(event);
+});
 articleBody?.addEventListener("click", (event) => {
   const link = event.target?.closest?.("a.inline-link");
   if (!link || !articleBody.contains(link)) return;

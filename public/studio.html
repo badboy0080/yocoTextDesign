@@ -10,7 +10,7 @@
     <link rel="icon" href="/favicon.svg?v=bubble-c-v1" type="image/svg+xml" />
     <script src="./site-theme-boot.js?v=site-paper-v2"></script>
     <link rel="stylesheet" href="./design-tokens.css?v=dimensional-v11" />
-    <link rel="stylesheet" href="./styles.css?v=article-table-v1" />
+    <link rel="stylesheet" href="./styles.css?v=doodle-divider-v1" />
     <link rel="stylesheet" href="./studio-ui.css?v=normalize-focus-v1" />
     <link rel="stylesheet" href="./site-chrome.css?v=selection-popup-v1" />
     <script>if (window.self !== window.top) document.documentElement.classList.add("studio-embedded");</script>
@@ -234,6 +234,28 @@
                   <span class="group-chevron" aria-hidden="true"></span>
                 </button>
                 <div class="group-body">
+              <div class="divider-style-control">
+                <span class="divider-style-label" id="dividerStyleLabel">分隔样式</span>
+                <div class="divider-style-options" role="group" aria-labelledby="dividerStyleLabel">
+                  <button type="button" class="divider-style-option" data-divider-style="line" aria-pressed="true">
+                    <span class="divider-style-swatch divider-style-swatch-line" aria-hidden="true"></span>
+                    <span>细线</span>
+                  </button>
+                  <button type="button" class="divider-style-option" data-divider-style="coil" aria-pressed="false">
+                    <img class="divider-style-swatch" src="./doodle/coil.png" alt="" />
+                    <span>线圈</span>
+                  </button>
+                  <button type="button" class="divider-style-option" data-divider-style="parallel" aria-pressed="false">
+                    <img class="divider-style-swatch" src="./doodle/parallel.png" alt="" />
+                    <span>平行细线</span>
+                  </button>
+                  <button type="button" class="divider-style-option" data-divider-style="taper" aria-pressed="false">
+                    <img class="divider-style-swatch" src="./doodle/taper.png" alt="" />
+                    <span>收尖叠线</span>
+                  </button>
+                </div>
+                <p class="divider-style-note">选一种，文中已有的分隔线会换成这种。空行敲 /，再选分割线，就加在光标那里。</p>
+              </div>
               <div class="control-group" data-accordion>
                 <button type="button" class="group-toggle" aria-expanded="false">
                   <span class="group-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5 8 3.5l5 9"/><path d="M5.2 9.5h5.6"/></svg></span>
@@ -467,8 +489,9 @@
     <script src="./block-style.js?v=selection-popup-v1"></script>
     <script src="./slash-cards.js?v=insert-media-v1"></script>
     <script src="./copy-image.js?v=article-image-v1"></script>
+    <script src="./doodle-divider.js?v=doodle-divider-v1"></script>
     <script type="module" src="./article-table.js?v=article-table-v1"></script>
-    <script src="./app.js?v=paste-caret-v1"></script>
+    <script src="./app.js?v=doodle-paste-v1"></script>
     <script src="./preview-outline.js?v=outline-search-v1"></script>
   </body>
 </html>

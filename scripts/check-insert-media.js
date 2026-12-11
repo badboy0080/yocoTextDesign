@@ -107,7 +107,7 @@ if (app.includes('insertMarkdownAtCursor(pieces.join("\\n\\n"), { append })')) {
   fail("预览里贴图仍被追加到文末");
 }
 if (!html.includes("copy-image.js")) fail("工作台没有加载复制图片脚本");
-if (!html.includes('app.js?v=paste-caret-v1')) fail("工作台脚本缓存没换");
+if (!html.includes('app.js?v=doodle-paste-v1')) fail("工作台脚本缓存没换");
 const pasteStart = app.indexOf("async function handleRichTextPaste");
 const pasteEnd = app.indexOf("\ncontrols.forEach", pasteStart);
 const pasteFn = pasteStart >= 0 && pasteEnd > pasteStart ? app.slice(pasteStart, pasteEnd) : "";

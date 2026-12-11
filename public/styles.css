@@ -2138,3 +2138,65 @@ input[type="range"]::-moz-range-thumb { width: 13px; height: 13px; border: 2px s
   background: none;
   opacity: 1;
 }
+
+/* 涂鸦分隔仍用原来的分隔线位置。主题给细线写的高度和虚线，不能把图画扁。 */
+.article-page .article-divider.doodle-divider,
+.article-page .emoji-rule.doodle-divider {
+  position: relative;
+  height: auto;
+  margin: var(--divider-margin, 28px) 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 1;
+  line-height: 0;
+  text-align: center;
+}
+.article-page .doodle-divider .doodle-divider-img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 0;
+}
+.doodle-source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.divider-style-control { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; }
+.divider-style-label { color: var(--ink, #211a12); font-size: 13px; font-weight: 650; }
+.divider-style-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.divider-style-option {
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+  margin: 0; padding: 8px; min-height: 62px;
+  border: 1px solid var(--line, rgba(33, 26, 18, 0.16));
+  border-radius: 10px;
+  background: var(--panel, #fff);
+  color: var(--ink, #211a12);
+  font: 600 12px/1.3 "PingFang SC", "Noto Sans SC", sans-serif;
+  cursor: pointer; text-align: left;
+}
+.divider-style-option[aria-pressed="true"] {
+  border-color: var(--site-accent, #a63a2b);
+  box-shadow: inset 3px 0 var(--site-accent, #a63a2b);
+}
+.divider-style-swatch {
+  display: block; width: 100%; height: 22px; object-fit: contain; object-position: center;
+  background: #f7f3ea; border-radius: 4px;
+}
+.divider-style-swatch-line { position: relative; }
+.divider-style-swatch-line::before {
+  content: "";
+  position: absolute; left: 8px; right: 8px; top: 50%;
+  border-top: 1px solid #3f4a3c;
+}
+.divider-style-note { margin: 0; color: var(--muted, #6e6353); font-size: 12px; line-height: 1.5; }

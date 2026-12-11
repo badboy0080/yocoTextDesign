@@ -9,6 +9,8 @@ const TEMPLATE_DEFAULTS = {
   readingDensity: "standard", titleSize: 26, headingSize: 27, subheadingSize: 23, minorHeadingSize: 20,
   headingWeight: 800, headingLineHeight: 1.35, headingSpacingBefore: 32, headingSpacingAfter: 12,
   headingStyle: "bar", cardStyle: "border", listStyle: "dot",
+  // 分隔样式。line 是原来的细线。涂鸦仍是同一条分隔线，只换画法。
+  dividerStyle: "line",
   highlightStyle: "background", highlightRadius: 3, highlightPadding: 2,
   listIndent: 1.5, listItemSpacing: 6, linkUnderline: true,
   quoteTitleSize: 11, cardTitleSize: 11, cardBorderWidth: 1,
@@ -411,10 +413,12 @@ initParameterAccordion();
 function applySkin(skinId, { fromUser = true } = {}) {
   if (!SKINS[skinId]) return;
   const vibe = state.vibe;
+  const dividerStyle = state.dividerStyle || "line";
   currentSkin = skinId;
   currentMood = skinMood(skinId);
   Object.assign(state, buildSkinState(skinId));
   state.theme = "classic";
+  state.dividerStyle = dividerStyle;
   restoreVibeAfterTheme(vibe);
   const sampleSource = fromUser && isSampleTrySource();
   if (fromUser) styleTouched = true;
@@ -434,6 +438,7 @@ function applyTheme(themeId, { fromUser = true, articleType } = {}) {
   if (themeId !== "classic" && !THEMES[themeId]) return;
   const previousArticleType = state.articleType;
   const vibe = state.vibe;
+  const dividerStyle = state.dividerStyle || "line";
   if (themeId === "classic") {
     Object.assign(state, buildSkinState(currentSkin));
   } else {
@@ -442,6 +447,7 @@ function applyTheme(themeId, { fromUser = true, articleType } = {}) {
   // 用户此前手动指定过文章类型时，换主题不重置它（类型是对文章的判断，与主题无关）。
   if (previousArticleType && previousArticleType !== "auto") state.articleType = previousArticleType;
   if (articleType) state.articleType = articleType;
+  state.dividerStyle = dividerStyle;
   restoreVibeAfterTheme(vibe);
   const sampleSource = fromUser && isSampleTrySource();
   if (fromUser) styleTouched = true;
@@ -952,6 +958,7 @@ function normalizeTemplateParams(input, fallback = getTemplateParams()) {
     headingStyle: ["bar", "line", "index", "block", "poster", "panel", "oval", "atlas-editorial", "atlas-index", "atlas-quote", "atlas-pill", "atlas-vertical", "atlas-ticket", "atlas-marker", "atlas-shadow", "atlas-weight"],
     cardStyle: ["border", "outline", "soft", "band"],
     listStyle: ["dot", "circle", "ghost", "check"],
+    dividerStyle: ["line", "coil", "parallel", "taper"],
     theme: THEME_IDS,
     articleType: ARTICLE_TYPE_IDS.concat(["auto"]),
   };
@@ -1620,11 +1627,16 @@ function parseArticle(source) {
       blocks.push({ type: "image", alt: "文章配图", url: bareImage });
       continue;
     }
-    const divider = trimmed.match(/^(---+|\*\*\*+)(?:\s+(ac-divider-(?:thin|hairline|dash|wave|squiggle)))?$/);
-    if (divider) {
+    const parsedDivider = globalThis.YoocoDoodleDivider?.parseDividerLine(trimmed);
+    const divider = parsedDivider ? null : trimmed.match(/^(---+|\*\*\*+)(?:\s+(ac-divider-(?:thin|hairline|dash|wave|squiggle)))?$/);
+    if (parsedDivider || divider) {
       flushParagraph();
       flushList();
-      blocks.push({ type: "divider", className: divider[2] ? `ac-divider ${divider[2]}` : "" });
+      const block = { type: "divider" };
+      if (parsedDivider?.className) block.className = parsedDivider.className;
+      else if (divider?.[2]) block.className = `ac-divider ${divider[2]}`;
+      if (parsedDivider?.doodle) block.doodle = parsedDivider.doodle;
+      blocks.push(block);
       continue;
     }
     if (typeof globalThis.isEmojiRuleLine === "function" && globalThis.isEmojiRuleLine(trimmed)) {
@@ -2322,6 +2334,28 @@ function emojiDividerText(text) {
   return "✦──────✦";
 }
 
+function dividerDoodleLook(item) {
+  const api = globalThis.YoocoDoodleDivider;
+  if (!api) return "";
+  return api.doodleStyle(item?.doodle) || api.doodleStyle(state.dividerStyle);
+}
+
+function renderDoodleDivider(item, look, idx) {
+  const api = globalThis.YoocoDoodleDivider;
+  const img = api.doodlePreviewInner(look, isDarkCopyPage());
+  const pinned = api.doodleStyle(item?.doodle);
+  const data = pinned ? ` data-doodle="${pinned}"` : "";
+  if (state.theme === "island" && !pinned) {
+    const kind = islandDividerKind(item.className);
+    return `<div class="article-divider doodle-divider ac-divider ac-divider-${kind}" data-type="divider" role="separator"${data} ${idx} contenteditable="false">${img}</div>`;
+  }
+  if (state.theme === "emoji" && !pinned) {
+    const rule = escapeHtml(emojiDividerText(item.text));
+    return `<p class="emoji-rule doodle-divider" data-type="divider" role="separator"${data} ${idx} contenteditable="false">${img}<span class="doodle-source">${rule}</span></p>`;
+  }
+  return `<div class="article-divider doodle-divider" data-type="divider" role="separator"${data} ${idx} contenteditable="false">${img}</div>`;
+}
+
 function renderBody() {
   settleNormalizeRain();
   if (sampleStaticActive && isSampleTrySource()) {
@@ -2387,6 +2421,8 @@ function renderBody() {
       return `<section class="stat-block" data-type="stat" ${idx}><strong contenteditable="${editable}">${title}</strong><div class="stat-grid">${cells}</div></section>`;
     }
     if (item.type === "divider" && state.showDivider) {
+      const doodle = dividerDoodleLook(item);
+      if (doodle) return renderDoodleDivider(item, doodle, idx);
       if (state.theme === "island") {
         const kind = islandDividerKind(item.className);
         return `<div class="article-divider ac-divider ac-divider-${kind}" data-type="divider" role="separator" ${idx}>${islandDividerHtml(kind, false)}</div>`;
@@ -2658,6 +2694,11 @@ function serializePreviewToMarkdown(replaceEl, replacement) {
       return;
     }
     if (type === "divider") {
+      const doodle = el.dataset.doodle;
+      if (doodle === "coil" || doodle === "parallel" || doodle === "taper") {
+        parts.push(`--- doodle-${doodle}`);
+        return;
+      }
       const text = el.textContent.replace(/\u00a0/g, " ").trim();
       if (state.theme === "emoji") {
         parts.push(emojiDividerText(text));
@@ -2765,6 +2806,8 @@ function applyStyleVars() {
   articlePage.dataset.headingStyle = state.headingStyle || "bar";
   articlePage.dataset.cardStyle = state.cardStyle || "border";
   articlePage.dataset.listStyle = state.listStyle || "dot";
+  articlePage.dataset.dividerStyle = state.dividerStyle || "line";
+  syncDividerStyleUI();
   if (isTheme()) articlePage.dataset.theme = state.theme;
   else delete articlePage.dataset.theme;
   if (isHardEdgeTheme(state.theme)) articlePage.dataset.hardEdge = "1";
@@ -2831,6 +2874,11 @@ function structuredDocumentToMarkdown(document) {
     const type = block?.type;
     if (type === "divider") {
       const text = String(block.text || "").trim();
+      const doodle = globalThis.YoocoDoodleDivider?.doodleStyle(block.doodle);
+      if (doodle) {
+        lines.push(`--- doodle-${doodle}`);
+        return;
+      }
       if (state.theme === "emoji") {
         lines.push(emojiDividerText(text));
         return;
@@ -3994,6 +4042,10 @@ function buildCopyHtml() {
       return `<section style="${cardBoxStyle("outline", state.cardColor)}"><p style="margin:0 0 12px;padding:0;text-align:${bodyAlign};${contentCardTitleStyle}">${title}</p><section style="margin:0;padding:0;text-align:left;">${cells}</section></section>`;
     }
     if (item.type === "divider" && state.showDivider) {
+      const doodle = dividerDoodleLook(item);
+      if (doodle && globalThis.YoocoDoodleDivider) {
+        return globalThis.YoocoDoodleDivider.doodleCopyHtml(doodle, state.dividerMargin, isDarkCopyPage());
+      }
       if (state.theme === "island") {
         const kind = islandDividerKind(item.className);
         return `<section style="margin:18px 0;text-align:center;line-height:1;">${islandDividerHtml(kind, true)}</section>`;
@@ -4576,6 +4628,44 @@ controls.forEach((control) => {
   };
   control.addEventListener("input", updateControl);
   if (control.tagName === "SELECT") control.addEventListener("change", updateControl);
+});
+
+function syncDividerStyleUI() {
+  const current = state.dividerStyle || "line";
+  document.querySelectorAll("[data-divider-style]").forEach((button) => {
+    const on = button.dataset.dividerStyle === current;
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+    button.classList.toggle("is-active", on);
+  });
+}
+
+function syncDividerStyleFromSource() {
+  const api = globalThis.YoocoDoodleDivider;
+  if (!api || !articleSource) return;
+  const found = api.doodleMarks(articleSource);
+  if (found.length === 1) state.dividerStyle = found[0];
+}
+
+function applyDividerStyle(style) {
+  const api = globalThis.YoocoDoodleDivider;
+  const next = style === "line" ? "line" : (api?.doodleStyle(style) || "");
+  if (!next) return;
+  state.dividerStyle = next;
+  if (api) {
+    const rewritten = api.rewriteDividerLines(articleSource, next);
+    if (rewritten !== articleSource) {
+      articleSource = rewritten;
+      if (articleInput) articleInput.value = articleSource;
+      persistArticleSource();
+    }
+  }
+  styleTouched = true;
+  syncDividerStyleUI();
+  render();
+}
+
+document.querySelectorAll("[data-divider-style]").forEach((button) => {
+  button.addEventListener("click", () => applyDividerStyle(button.dataset.dividerStyle));
 });
 document.querySelector("#resetButton").addEventListener("click", () => {
   Object.assign(state, buildSkinState(DEFAULT_SKIN));
@@ -5170,7 +5260,11 @@ function insertSlashCard(id) {
     showSlashLinkForm();
     return;
   }
-  const markdown = api.slashCardMarkdown(id);
+  let markdown = api.slashCardMarkdown(id);
+  if (id === "divider") {
+    const doodle = globalThis.YoocoDoodleDivider?.doodleStyle(state.dividerStyle);
+    if (doodle) markdown = `--- doodle-${doodle}`;
+  }
   if (!markdown) return;
   applySlashMarkdown(
     { mode: pending.mode, block: pending.block, caret: pending.caret },
@@ -5712,6 +5806,7 @@ import("/emoji-theme.js?v=emoji-ordered-v1").then((mod) => {
   globalThis.isEmojiRuleLine = mod.isEmojiRuleLine;
 }).catch(() => { /* 图标模块没加载到时，整理结果里已经写好的图标仍能显示 */ }).finally(() => {
   reconcileVibe();
+  syncDividerStyleFromSource();
   if (articleInput) articleInput.value = articleSource;
   if (articleSource) setStatus(`已载入上次文章：${parseArticle(articleSource).blocks.length} 个内容块`);
   renderMoodUI();

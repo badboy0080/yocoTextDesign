@@ -91,6 +91,36 @@ html[data-site] .tool-hint { background: var(--tool-fill); color: var(--site-acc
   #propertiesToggle[aria-expanded=false] svg { transform: rotate(180deg); }
 }
 html[data-site] :is(.preview-outline,.insight-panel) { background: var(--site-surface); padding: 0; border-color: var(--site-line); }
+html[data-site] .preview-panel > .doc-stats {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 8px 16px;
+  border-top: 1px solid var(--site-hairline);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font: 13px/1.5 var(--yooco-font-sans);
+}
+html[data-site] .doc-stats dl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+  margin: 0;
+}
+html[data-site] .doc-stats dl > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+html[data-site] .doc-stats dt { color: var(--site-ink-2); font-weight: 500; }
+html[data-site] .doc-stats dd {
+  margin: 0;
+  color: var(--site-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 html[data-site] :is(.preview-outline-head,.properties-title,.preview-header) {
   margin: 0;
   min-height: var(--bar-height);

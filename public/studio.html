@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="./styles.css?v=doodle-divider-v1" />
     <link rel="stylesheet" href="./studio-ui.css?v=normalize-focus-v1" />
     <link rel="stylesheet" href="./site-chrome.css?v=selection-popup-v1" />
-    <link rel="stylesheet" href="./studio-workspace.css?v=workspace-v1" />
+    <link rel="stylesheet" href="./studio-workspace.css?v=workspace-stats-v1" />
     <script>if (window.self !== window.top) document.documentElement.classList.add("studio-embedded");</script>
   </head>
   <body>
@@ -407,6 +407,14 @@
               </div>
             </section>
           </div>
+          <section class="doc-stats" id="docStats" aria-label="文档统计">
+            <h3>文档统计</h3>
+            <dl>
+              <div><dt>字数</dt><dd id="docStatWords">0</dd></div>
+              <div><dt>字符数</dt><dd id="docStatCharacters">0</dd></div>
+              <div><dt>阅读时长</dt><dd id="docStatReading">0秒</dd></div>
+            </dl>
+          </section>
         </aside>
       </section>
       </div>
@@ -501,6 +509,7 @@
     <script src="./doodle-divider.js?v=doodle-divider-v1"></script>
     <script type="module" src="./article-table.js?v=article-table-v1"></script>
     <script src="./app.js?v=doodle-paste-v1&amp;workspace=1"></script>
+    <script src="./doc-stats.js?v=doc-stats-v1"></script>
     <script src="./preview-outline.js?v=outline-workspace-v2"></script>
   </body>
 </html>

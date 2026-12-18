@@ -1,5 +1,13 @@
 # 历史交接记录
 
+### 2026-12-05 记下模型 token
+
+- 想做什么：每次真正打到模型、回包里带了 usage，就把 prompt、completion、total 按北京时间的自然日记下。早上能报昨天用了多少 token。不编历史，不换算成钱。不合并不部署。
+- 做成了什么：优化排版仍是 `normalizeWithDeepSeek` 一处记账，工作台和 MCP 只是来源不同。人味改写在 `humanizeText` 记另一栏。写进原来的统计存储。`/api/metrics` 口令通过后多一段 `tokens`。内部漏斗页能看到昨天和按天。记账失败只打日志。
+- 改了哪些文件：`lib/model-usage.js`、`lib/analytics-store.ts`、`lib/deepseek-normalizer.js`、`lib/deepseek-tools.js`、`app/api/normalize/route.ts`、`app/api/tools/route.ts`、`app/mcp/route.ts`、`app/api/metrics/route.ts`、`app/metrics/page.tsx`、`scripts/check-model-usage.js`、`docs/previews/token-usage/`、`CONTEXT.md`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
+- 如何验证：`npm run check` 20 项通过。假回包走了工作台、MCP、人味、重试、没带 usage、请求失败、记账抛错。超时仍是 120 秒，三句失败提示没改。本地统计口返回了 `tokens`，昨天是 0。截图用的是示例 JSON 里的假数。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：还没合并，还没部署，正式站没有这段记录。更早的用量补不回来。部署成功之后的新调用才会进账。
+
 ### 2026-12-03 动森 P0 接到 120 秒超时
 
 - 想做什么：PR #107 和已合进 master 的 #118 冲突了。只解冲突。超时留 120 秒。动森纸面、原位对焦、人味按钮位置不动。不合并不部署。

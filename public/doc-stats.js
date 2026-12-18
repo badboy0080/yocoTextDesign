@@ -67,36 +67,8 @@
     };
   }
 
-  function previewReadableText(doc) {
-    const titleEl = doc.querySelector("#articleTitle");
-    const body = doc.querySelector("#articleBody");
-    const title = titleEl && !titleEl.hidden ? String(titleEl.innerText || "") : "";
-    if (!body) return title.trim();
-    const clone = body.cloneNode(true);
-    clone.querySelectorAll([
-      "[aria-hidden='true']",
-      "img",
-      "svg",
-      ".doodle-source",
-      "[data-type='divider']",
-      ".article-divider",
-      ".emoji-rule",
-      ".fake-image",
-      ".heading-atlas-ticket-foot",
-      ".toc-card",
-      ".steps-index",
-      ".texture-num",
-      ".heading-oval-badge",
-    ].join(",")).forEach((node) => node.remove());
-    return `${title}\n${clone.innerText || ""}`.replace(/\u00a0/g, " ").trim();
-  }
-
   function currentReadableText(doc) {
-    const sourcePanel = doc.querySelector("#sourcePanel");
     const input = doc.querySelector("#articleInput");
-    if (sourcePanel && !sourcePanel.hidden) return readableArticleText(input ? input.value : "");
-    const live = previewReadableText(doc);
-    if (live) return live;
     return readableArticleText(input ? input.value : "");
   }
 
@@ -156,7 +128,7 @@
     countCharacters,
     formatReadingTime,
     countDocumentStats,
-    previewReadableText,
+    currentReadableText,
     refreshDocStats,
     mountDocStats,
     READ_WORDS_PER_MINUTE,

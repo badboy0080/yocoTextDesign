@@ -66,6 +66,13 @@ if (plainFn.includes("doc-stats") || plainFn.includes("阅读时长") || plainFn
   fail("复制纯文本带上了文档统计");
 }
 
+const statsJs = fs.readFileSync(new URL("../public/doc-stats.js", import.meta.url), "utf8");
+const readableFn = statsJs.slice(statsJs.indexOf("function currentReadableText"), statsJs.indexOf("function paintStats"));
+if (!readableFn.includes("articleInput")) fail("统计没有读原文框");
+if (readableFn.includes("innerText") || readableFn.includes("articleBody") || readableFn.includes("previewReadableText")) {
+  fail("切到排版结果时统计会改用预览装饰，数字会跳");
+}
+
 const css = fs.readFileSync(new URL("../public/studio-workspace.css", import.meta.url), "utf8");
 if (!css.includes(".doc-stats")) fail("工作台外壳没有文档统计样式");
 if (!css.includes("var(--site-surface)") || !css.includes("var(--site-ink)")) fail("文档统计没有跟网站外壳皮肤");

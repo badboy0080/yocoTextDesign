@@ -72,12 +72,20 @@ for (const piece of [
   "1 积分",
   "结构化主题稿",
   "未登录试用",
-  "人味改写",
-  "历史稿",
-  "OAuth",
   "本地安装包",
 ]) {
   assert(guide.includes(piece), `说明页要写明：${piece}`);
+}
+for (const piece of [
+  "第一期不做",
+  "不做人味改写",
+  "不读历史稿",
+  "不做 OAuth",
+  "不提供本地安装包",
+  "额度如果存不上或读不出来",
+  "这里不能付款",
+]) {
+  assert(!guide.includes(piece), `说明页不要再出现：${piece}`);
 }
 assert(!existsSync(new URL("../app/mcp/page.tsx", import.meta.url)), "说明页不能占用 /mcp");
 assert(guide.includes("AgentPrompt"), "说明页要放上可复制提示词");

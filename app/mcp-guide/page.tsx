@@ -61,12 +61,6 @@ export default function McpGuidePage() {
             </li>
           </ol>
         </section>
-
-        <section>
-          <h2>第一期不做</h2>
-          <p>不允许未登录试用。不做人味改写。不读历史稿。不做 OAuth。不提供本地安装包。</p>
-          <p>额度如果存不上或读不出来，会直接拒绝，不会跳过额度继续排版。这里不能付款，积分仍由后台人工开通。同一把钥匙默认每分钟最多 30 次。</p>
-        </section>
       </article>
     </AccountLayout>
   );

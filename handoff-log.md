@@ -2,6 +2,8 @@
 
 ## 当前接手摘要
 
+说明页去掉「第一期不做」（2026-12-18，未合并、未部署）：`/mcp-guide` 末尾那一节（标题和两段正文）已删。开头「不做本地安装包」、领取钥匙里「第一期不允许未登录试用」仍留着。检查改成确认这一段不再出现。`npm run check`（24 项）已通过。截图在 `docs/previews/mcp-guide/guide-day-no-phase1.png`、`guide-night-no-phase1.png`。没登录，没真调 DeepSeek，没扣积分。正式站还看得到这一段。
+
 首页和工作台改版（2026-12-14，本地未部署）：首屏可拖动书本，书架可拖动翻页。导航上移，左右侧栏可收起，桌面空稿可直接粘贴。预览用 127.0.0.1:5317，截图、录屏、数据和原型对比在 `output/playwright/yooco/index.html`。24 项检查、本地构建和 324 组复制对照已通过。未实贴公众号、未用真实手机。
 
 扣积分穷举（2026-12-13，未提交）：给 `spendCredits` 加了项目技能 `.cursor/skills/verify-credit-spend/SKILL.md`。命令 `node --import ./scripts/verify-credit-register.mjs ./scripts/verify-credit-spend.mjs`，1029 种组合通过。拿掉「余额不够就拒绝」后能抓到反例，产品代码已改回。没提交，没部署。两笔同时扣还没证。
@@ -261,6 +263,14 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 
 ## 最近 5 次工作记录
 
+### 2026-12-18 说明页去掉「第一期不做」
+
+- 想做什么：从 `/mcp-guide` 删掉末尾「第一期不做」整段。不改 MCP 接口、鉴权、积分和限流。只开预览 PR，不合并不部署。
+- 做成了什么：说明页末尾那一节（标题和两段正文）删掉，后面没有空标题或空卡片。开头「不做本地安装包」和领取钥匙里「第一期不允许未登录试用」留着。检查改成确认这一段不再出现在说明页上。
+- 改了哪些文件：`app/mcp-guide/page.tsx`、`scripts/check-mcp.js`、`docs/previews/mcp-guide/guide-day-no-phase1.png`、`docs/previews/mcp-guide/guide-night-no-phase1.png`、`handoff-log.md`、`handoff-archive.md`。
+- 如何验证：`npm run check` 24 项通过。本地打开 `/mcp-guide`，白天整页和黑夜底部都停在「可以调用的工具」和页脚，没有「第一期不做」。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：还没合并，还没部署。正式站 https://www.yoooco.com/mcp-guide 仍看得到这一段。
+
 ### 2026-12-14 首页纸书交互与工作台布局
 
 - 阿超希望减少说明、增强纸书真实感、优化工作台布局和编辑连续性，保留文章成品、接口和积分规则。
@@ -290,11 +300,3 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 - 改了哪些文件：`public/app.js`、`public/slash-cards.js`、`public/copy-image.js`、`public/styles.css`、`public/studio.html`、`lib/article-images.js`、`app/api/article-images/`、`scripts/check-insert-media.js`、`scripts/check-article-images.js`、`scripts/check-slash-cards.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`docs/previews/insert-media/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
 - 如何验证：`npm run check` 22 项通过。本地贴图后预览能从自己的接口读出同一张图，复制稿 src 是正式站地址，没有 data、blob，也没有「请在公众号里上传这张原图」。没登录，没真调 DeepSeek，没扣积分。
 - 待办/风险：没有在微信公众号后台真贴，也没有部署，所以正式站还读不到这些图。热链图公众号仍可能下载失败。本地开发用缓存代替图片库，正式环境才写 EdgeOne Blob。
-
-### 2026-12-05 记下模型 token
-
-- 想做什么：每次真正打到模型、回包里带了 usage，就把 prompt、completion、total 按北京时间的自然日记下。早上能报昨天用了多少 token。不编历史，不换算成钱。不合并不部署。
-- 做成了什么：优化排版仍是 `normalizeWithDeepSeek` 一处记账，工作台和 MCP 只是来源不同。人味改写在 `humanizeText` 记另一栏。写进原来的统计存储。`/api/metrics` 口令通过后多一段 `tokens`。内部漏斗页能看到昨天和按天。记账失败只打日志。
-- 改了哪些文件：`lib/model-usage.js`、`lib/analytics-store.ts`、`lib/deepseek-normalizer.js`、`lib/deepseek-tools.js`、`app/api/normalize/route.ts`、`app/api/tools/route.ts`、`app/mcp/route.ts`、`app/api/metrics/route.ts`、`app/metrics/page.tsx`、`scripts/check-model-usage.js`、`docs/previews/token-usage/`、`CONTEXT.md`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
-- 如何验证：`npm run check` 20 项通过。假回包走了工作台、MCP、人味、重试、没带 usage、请求失败、记账抛错。超时仍是 120 秒，三句失败提示没改。本地统计口返回了 `tokens`，昨天是 0。截图用的是示例 JSON 里的假数。没登录，没真调 DeepSeek，没扣积分。
-- 待办/风险：还没合并，还没部署，正式站没有这段记录。更早的用量补不回来。部署成功之后的新调用才会进账。

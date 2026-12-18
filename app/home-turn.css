@@ -1,0 +1,85 @@
+.bk-flip-wrap .bk-flip-scene {
+  z-index: 1;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y pinch-zoom;
+  transform-style: flat;
+  -webkit-tap-highlight-color: transparent;
+  outline-offset: 12px;
+}
+.bk-flip-wrap .bk-flip-scene:active { cursor: grabbing; }
+.bk-flip-scene img { -webkit-user-drag: none; }
+.bk-flip-scene .bk-spread > .bk-leaf { grid-area: 1 / 2; }
+/* 不同长度的节选使用同一张纸。翻页时书脊和页脚都不移动。 */
+@media (min-width: 961px) {
+  .bk-flip-scene .bk-leaf { display: grid; align-content: center; }
+}
+.bk-flip-scene .bk-leaf[aria-hidden="true"] { visibility: hidden; }
+.bk-flip-scene .bk-leaf > .bk-art { display: none; }
+.bk-flip-scene .bk-art img { position: absolute; inset: 0; }
+.bk-flip-scene .bk-spread > .bk-art { grid-area: 1 / 1; }
+.bk-flip-scene .bk-spread::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(ellipse 54% 140% at 47% 65%, #1c100b9c 0%, #27160955 58%, transparent);
+  opacity: var(--bend, 0);
+  transform: translateX(calc((0.5 - var(--turn, 0)) * 65%));
+}
+.bk-flip-scene[data-step="0"] .bk-spread::before { opacity: 0; }
+.bk-flip-scene[data-step="0"] .bk-turn { visibility: hidden; }
+.bk-turn, .bk-strip, .bk-strip-front, .bk-strip-back, .bk-print {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.bk-turn {
+  inset-inline: 47% 0;
+  z-index: 4;
+  transform-style: preserve-3d;
+}
+.bk-strip {
+  left: 0;
+  transform-origin: left;
+  transform-style: preserve-3d;
+}
+.bk-strip-front, .bk-strip-back {
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background: #fcf8ef;
+}
+/* 书脊在 47% 处。背面的画按左页宽度裁切，落页时不突然换构图。 */
+.bk-strip-back {
+  right: auto;
+  width: calc(100% * 47 / 53);
+  transform-origin: left;
+  transform: translateX(calc(100% * 53 / 47)) rotateY(180deg) scaleX(calc(53 / 47));
+}
+.bk-print .bk-art, .bk-print .bk-leaf { height: 100%; }
+.bk-flip-scene[data-step]:not([data-step="0"]) .bk-flip-open { opacity: 0; }
+.bk-strip-front .bk-art { display: none; }
+.bk-print::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #2414076b, #57392016 24%, #fffbf200 40%, #fff8d956 69%, #3821074d);
+  opacity: var(--bend);
+}
+.bk-strip-back .bk-print::after { transform: scaleX(-1); }
+@media (max-width: 960px) {
+  .bk-flip-scene .bk-spread > .bk-leaf { grid-area: 1 / 1; padding: 0; }
+  .bk-flip-scene .bk-spread > .bk-art, .bk-strip-back { display: none; }
+  .bk-flip-scene .bk-leaf > .bk-art, .bk-strip-front .bk-art {
+    display: block;
+    height: clamp(180px, 45vw, 270px);
+    min-height: 0;
+  }
+  .bk-turn { inset-inline: 0; }
+  .bk-print .bk-leaf { padding: 0; }
+  .bk-flip-wrap .bk-flip-scene { perspective-origin: 0 50%; }
+}

@@ -1,5 +1,21 @@
 # 历史交接记录
 
+### 2026-12-03 动森 P0 接到 120 秒超时
+
+- 想做什么：PR #107 和已合进 master 的 #118 冲突了。只解冲突。超时留 120 秒。动森纸面、原位对焦、人味按钮位置不动。不合并不部署。
+- 做成了什么：真正打架的只有交接摘要。超时代码自动合上，仍是 120 秒。动森配方还在。缓存键没改：`island-v4`、`normalize-focus-v1`、`island-focus-v1`。2026-11-23 那句没改。
+- 改了哪些文件：`handoff-log.md`、`handoff-archive.md`、`workUp.md`。另外接上了 master 的 `edgeone.json`、`lib/deepseek-normalizer.js`、`scripts/check-normalize-output.js`、`scripts/check-normalize-timeout.js`。
+- 如何验证：`npm run check` 19 项通过。动森样式文件没有改，所以没有新截图。超时是 120 秒。
+- 待办/风险：PR #107 还没合并，没部署。没贴微信，没真调 DeepSeek。
+
+### 2026-11-30 动森 P0 接到当前 master
+
+- 想做什么：PR #107 又和当前 master 冲突了。只解冲突。动森纸面留下。入场跟 master 现在的原位对焦，不退回四周落入。人味按钮留在文章上方。不合并不部署。
+- 做成了什么：文章样式缓存留动森，工作台样式缓存留原位对焦，脚本缓存合成一档。更新日志页面按 master 拿掉。2026-11-23 那句「本次尚未上线」没改。动森纸面样式文件没改。
+- 改了哪些文件：`public/studio.html`、`scripts/check-island-changelog.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`scripts/check-deai-toolbar.js`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。入场和人味按钮是 master 原样合进来的。
+- 如何验证：`npm run check` 19 项通过。动森样式文件没有改，所以没有新截图。入场代码和 master 的原位对焦一致。
+- 待办/风险：PR #107 还没合并，没部署。没贴微信，没真调 DeepSeek。
+
 ### 2026-11-29 去掉更新日志
 
 - 想做什么：站点上不要再出现「更新日志」，`/changelog` 也不再提供。只开预览 PR，不合、不部署、不打正式站。

@@ -98,7 +98,8 @@
     const narrowQuery = view.matchMedia("(max-width: 823px)");
     let saved = "";
     try { saved = view.localStorage.getItem("yooco-preview-outline") || ""; } catch { saved = ""; }
-    let open = saved === "open" || (saved !== "shut" && !narrowQuery.matches);
+    let desktopOpen = saved !== "shut";
+    let open = !narrowQuery.matches && desktopOpen;
     let items = [];
     let active = -1;
     let query = "";
@@ -116,7 +117,8 @@
       outline.classList.toggle("is-collapsed", !open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
       toggle.textContent = open ? "收起" : "大纲";
-      if (!persist) return;
+      if (!persist || narrowQuery.matches) return;
+      desktopOpen = open;
       try { view.localStorage.setItem("yooco-preview-outline", open ? "open" : "shut"); } catch { /* 隐私模式写不进去就只记在这一页 */ }
     }
 
@@ -268,6 +270,16 @@
     }
 
     toggle.addEventListener("click", () => setOpen(!open, true));
+    // 窄屏大纲是临时浮层，不能沿用桌面常开状态遮住编辑区。
+    narrowQuery.addEventListener("change", () => setOpen(!narrowQuery.matches && desktopOpen, false));
+    doc.addEventListener("pointerdown", (event) => {
+      if (open && narrowQuery.matches && !outline.contains(event.target)) setOpen(false, false);
+    });
+    outline.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !narrowQuery.matches || !open) return;
+      setOpen(false, false);
+      toggle.focus();
+    });
     search?.addEventListener("input", () => {
       query = search.value || "";
       applyFilter();

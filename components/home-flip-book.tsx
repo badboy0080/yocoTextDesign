@@ -1,166 +1,224 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import type { Plate, Specimen } from "@/lib/home-specimens";
+import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import type { Specimen } from "@/lib/home-specimens";
 import { PlatePage, SpecimenSheet } from "@/components/home-sheet";
+import "@/app/home-turn.css";
 
-function roleOf(bookIndex: number, index: number, direction: 0 | 1 | -1, count: number) {
-  if (direction === 1) {
-    if (bookIndex === index) return "leaf";
-    if (bookIndex === (index + 1) % count) return "under";
-    return "hidden";
-  }
-  if (bookIndex === index) return "front";
-  return "hidden";
-}
+type Step = 1 | -1;
+type Grab = {
+  id: number;
+  startX: number;
+  startY: number;
+  width: number;
+  lastX: number;
+  time: number;
+  speed: number;
+  step: 0 | Step;
+  reduced: boolean;
+};
 
-function PlateImg({ plate }: { plate: Plate }) {
+// 仅翻页时把一张纸拆成窄条，正面排版、背面画作。相邻窄条沿同一条弧线衔接。
+const STRIPS = 8;
+function TurningSheet({ front, back }: { front: Specimen; back: Specimen }) {
   return (
-    <img
-      src={plate.src}
-      alt=""
-      style={{
-        display: "block",
-        width: "100%",
-        height: "100%",
-        objectFit: "cover",
-        objectPosition: plate.position,
-        transform: plate.zoom ? `scale(${plate.zoom})` : undefined,
-        transformOrigin: "center bottom",
-      }}
-    />
-  );
-}
-
-function SheetLayer({
-  book,
-  role,
-  backPlate,
-}: {
-  book: Specimen;
-  role: string;
-  backPlate: Plate | null;
-}) {
-  const curling = role === "leaf";
-  return (
-    <div className={`bk-sheet-layer is-${role}`} aria-hidden={role === "hidden" || role === "under" ? true : undefined}>
-      <div className="bk-leaf-hinge">
-        <div className="bk-half-face is-front">
-          <div className="bk-leaf">
-            <SpecimenSheet specimen={book} />
+    <div className="bk-turn" aria-hidden="true">
+      {Array.from({ length: STRIPS }, (_, i) => (
+        <div className="bk-strip" key={i} style={{ width: 100 / STRIPS + "%" }}>
+          <div className="bk-strip-front">
+            <div className="bk-print" style={{ width: STRIPS * 100 + "%", left: -i * 100 + "%" }}>
+              {front.plate && <PlatePage plate={front.plate} />}
+              <div className="bk-leaf"><SpecimenSheet specimen={front} /></div>
+            </div>
           </div>
-          <div className="bk-leaf-shade" />
-          {curling ? <div className="bk-leaf-curl" aria-hidden="true" /> : null}
+          <div className="bk-strip-back">
+            <div className="bk-print" style={{ width: STRIPS * 100 + "%", right: -i * 100 + "%" }}>
+              {back.plate && <PlatePage plate={back.plate} />}
+            </div>
+          </div>
         </div>
-        {curling && backPlate ? (
-          <div className="bk-half-face is-back">
-            <PlatePage plate={backPlate} />
-          </div>
-        ) : null}
-      </div>
+      ))}
     </div>
   );
 }
 
+function animateSheet(scene: HTMLElement, step: Step, fraction: number) {
+  const page = scene.querySelector<HTMLElement>(".bk-turn");
+  if (!page) return;
+  const single = window.matchMedia("(max-width: 960px)").matches;
+  const turn = step === 1 ? fraction : 1 - fraction;
+  const bend = Math.sin(turn * Math.PI);
+  const width = page.offsetWidth / STRIPS;
+  if (!width) return;
+  // 桌面从 53% 宽的文字页转到 47% 宽的画页，窄屏整页竖起即露出下一张。
+  const scale = single ? 1 : 1 - turn * 6 / 53;
+  scene.style.setProperty("--turn", String(turn));
+  scene.style.setProperty("--bend", String(bend));
+  let x = 0;
+  let z = 0;
+  for (let i = 0; i < STRIPS; i++) {
+    const strip = page.children[i] as HTMLElement;
+    const u = (i + 0.5) / STRIPS;
+    const angle = Math.PI * (single ? 0.5 : 1) * turn + (u - 0.5) * bend * (single ? 0.7 : 1.38);
+    const dx = Math.cos(angle) * width * scale;
+    const dz = Math.sin(angle) * width * scale;
+    strip.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${-angle}rad) scaleX(${scale + 0.9 / width})`;
+    x += dx;
+    z += dz;
+  }
+}
+
 export function HomeFlipBook({
-  books,
-  index,
-  direction,
-  onOpen,
-  onDone,
+  books, index, direction, onOpen, onDone, onDragTurn,
 }: {
   books: Specimen[];
   index: number;
-  direction: 0 | 1 | -1;
+  direction: 0 | Step;
   onOpen: () => void;
   onDone: () => void;
+  onDragTurn: (step: Step) => void;
 }) {
   const sceneRef = useRef<HTMLDivElement>(null);
+  const grab = useRef<Grab | null>(null);
+  const progress = useRef(0);
   const doneRef = useRef(onDone);
-  const finishing = useRef(false);
-  doneRef.current = onDone;
-  const count = books.length;
+  const [preview, setPreview] = useState<0 | Step>(0);
+  const [printed, setPrinted] = useState<0 | Step>(0);
+  const [returning, setReturning] = useState(false);
+  const step = direction || preview;
+  const visibleStep = printed === step ? step : 0;
   const current = books[index];
-  const incoming = direction === 0 ? null : books[(index + direction + count) % count];
+  const neighbor = books[(index + step + books.length) % books.length];
+  const left = visibleStep === -1 ? neighbor : current;
+  const right = visibleStep === 1 ? neighbor : current;
 
-  useEffect(() => {
+  useLayoutEffect(() => { doneRef.current = onDone; });
+  useLayoutEffect(() => {
     const scene = sceneRef.current;
-    if (!scene) return;
-    if (direction === 0) {
-      finishing.current = false;
-      scene.style.setProperty("--turn", "0");
-      scene.style.setProperty("--bend", "0");
+    if (!scene || !step) return;
+    // 新排版的样式表可能晚一两帧加载，期间继续显示原页，防止闪出无样式文字。
+    const deadline = performance.now() + 150;
+    const waitForPrint = (now: number) => {
+      if (now < deadline && scene.querySelector('.bk-turn [data-live="0"]')) {
+        request = window.requestAnimationFrame(waitForPrint);
+      } else {
+        setPrinted(step);
+      }
+    };
+    let request = window.requestAnimationFrame(waitForPrint);
+    return () => window.cancelAnimationFrame(request);
+  }, [step]);
+
+  useLayoutEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene || !visibleStep) return;
+    const paint = (value: number) => {
+      progress.current = value;
+      animateSheet(scene, visibleStep, value);
+    };
+    if (!direction && !returning) {
+      paint(progress.current);
       return;
     }
-    let alive = true;
-    let frame = 0;
+    const from = direction && preview !== direction ? 0 : progress.current;
+    const to = direction ? 1 : 0;
+    const duration = 160 + Math.abs(to - from) * (direction ? 560 : 320);
     const start = performance.now();
-    const duration = 1400;
+    let request = 0;
     const tick = (now: number) => {
-      if (!alive) return;
-      const raw = Math.min(1, (now - start) / duration);
-      const turn = raw * raw * (3 - 2 * raw);
-      const bend = Math.sin(raw * Math.PI) * 38;
-      scene.style.setProperty("--turn", turn.toFixed(4));
-      scene.style.setProperty("--bend", bend.toFixed(2));
-      if (raw < 1) {
-        frame = window.requestAnimationFrame(tick);
+      const t = Math.min(1, Math.max(0, now - start) / duration);
+      const ease = from === 0 ? t * t * (3 - 2 * t) : 1 - (1 - t) ** 3;
+      paint(from + (to - from) * ease);
+      if (t < 1) {
+        request = window.requestAnimationFrame(tick);
         return;
       }
-      if (finishing.current) return;
-      finishing.current = true;
-      doneRef.current();
+      progress.current = 0;
+      setReturning(false);
+      setPreview(0);
+      setPrinted(0);
+      if (direction) doneRef.current();
     };
-    frame = window.requestAnimationFrame(tick);
-    return () => {
-      alive = false;
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, [direction, index]);
+    paint(from);
+    request = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(request);
+  }, [direction, preview, returning, visibleStep]);
 
-  if (!current?.plate) return null;
-  const leftPlate = direction === -1 && incoming?.plate ? incoming.plate : current.plate;
+  function begin(event: PointerEvent<HTMLDivElement>) {
+    if (step || !event.isPrimary || event.button !== 0 || (event.target as HTMLElement).closest("button")) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    grab.current = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      width: event.currentTarget.getBoundingClientRect().width,
+      lastX: event.clientX,
+      time: event.timeStamp,
+      speed: 0,
+      step: 0,
+      reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    };
+  }
+
+  function move(event: PointerEvent<HTMLDivElement>) {
+    const drag = grab.current;
+    if (!drag || drag.id !== event.pointerId || direction) return;
+    const dx = drag.startX - event.clientX;
+    if (!drag.step) {
+      if (Math.abs(dx) < 6 || Math.abs(dx) <= Math.abs(drag.startY - event.clientY)) return;
+      drag.step = dx > 0 ? 1 : -1;
+      if (!drag.reduced) setPreview(drag.step);
+    }
+    const elapsed = event.timeStamp - drag.time;
+    if (elapsed > 0) drag.speed = (drag.lastX - event.clientX) * drag.step / elapsed;
+    drag.time = event.timeStamp;
+    drag.lastX = event.clientX;
+    progress.current = Math.max(0, Math.min(1, dx * drag.step / (drag.width * 0.82)));
+    if (visibleStep) animateSheet(event.currentTarget, drag.step, progress.current);
+  }
+
+  function release(event: PointerEvent<HTMLDivElement>) {
+    const drag = grab.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    grab.current = null;
+    if (!drag.step || direction) return;
+    const flick = event.timeStamp - drag.time < 90 && drag.speed > 0.56;
+    const confirm = event.type === "pointerup" && progress.current > (flick ? 0.09 : 0.42);
+    if (drag.reduced || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      progress.current = 0;
+      setPreview(0);
+      setPrinted(0);
+      if (confirm) onDragTurn(drag.step);
+      return;
+    }
+    if (confirm) onDragTurn(drag.step);
+    else setReturning(true);
+  }
 
   return (
     <div className="bk-flip-wrap">
       <div className="bk-book">
         <div className="bk-volume">
-          <div className="bk-flip-scene" ref={sceneRef}>
+          <div className="bk-flip-scene" ref={sceneRef} data-step={visibleStep}
+            tabIndex={0} role="group" aria-label="主题书架，可拖动书页或用左右方向键翻页"
+            onPointerDown={begin} onPointerMove={move} onPointerUp={release}
+            onPointerCancel={release} onLostPointerCapture={release}
+            onKeyDown={(event) => {
+              if (step || event.repeat || event.altKey || event.metaKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+              event.preventDefault();
+              onDragTurn(event.key === "ArrowLeft" ? -1 : 1);
+            }}>
             <div className="bk-spread">
-              <PlatePage plate={leftPlate} />
-              <div className="bk-leaf bk-flip-under" />
-            </div>
-            <div className="bk-flip-pages">
-              {books.map((book, bookIndex) => (
-                <SheetLayer
-                  key={book.id}
-                  book={book}
-                  role={roleOf(bookIndex, index, direction, count)}
-                  backPlate={direction === 1 && bookIndex === index ? incoming?.plate ?? null : null}
-                />
+              {left.plate && <PlatePage plate={left.plate} />}
+              {books.map(book => (
+                <div key={book.id} className="bk-leaf" aria-hidden={book !== right}>
+                  {book.plate && <PlatePage plate={book.plate} />}
+                  <SpecimenSheet specimen={book} />
+                </div>
               ))}
             </div>
-            {direction === -1 && incoming?.plate ? (
-              <div className="bk-leaf-turn is-reverse" aria-hidden="true">
-                <div className="bk-leaf-hinge">
-                  <div className="bk-half-face is-front">
-                    <PlateImg plate={current.plate} />
-                    <div className="bk-leaf-curl" aria-hidden="true" />
-                  </div>
-                  <div className="bk-half-face is-back is-sheet">
-                    <div className="bk-leaf">
-                      <SpecimenSheet specimen={incoming} />
-                    </div>
-                  </div>
-                  <div className="bk-half-face is-back is-plate">
-                    <PlateImg plate={incoming.plate} />
-                  </div>
-                </div>
-              </div>
-            ) : null}
-            <button type="button" className="bk-flip-open" onClick={onOpen} disabled={direction !== 0}>
-              打开
-            </button>
+            {step !== 0 && <TurningSheet front={step === 1 ? current : neighbor} back={step === 1 ? neighbor : current} />}
+            <button type="button" className="bk-flip-open" onClick={onOpen} disabled={step !== 0}>打开</button>
           </div>
         </div>
       </div>

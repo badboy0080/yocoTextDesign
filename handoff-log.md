@@ -2,6 +2,12 @@
 
 ## 当前接手摘要
 
+首页和工作台改版（2026-12-14，本地未部署）：首屏可拖动书本，书架可拖动翻页。导航上移，左右侧栏可收起，桌面空稿可直接粘贴。预览用 127.0.0.1:5317，截图、录屏、数据和原型对比在 `output/playwright/yooco/index.html`。24 项检查、本地构建和 324 组复制对照已通过。未实贴公众号、未用真实手机。
+
+扣积分穷举（2026-12-13，未提交）：给 `spendCredits` 加了项目技能 `.cursor/skills/verify-credit-spend/SKILL.md`。命令 `node --import ./scripts/verify-credit-register.mjs ./scripts/verify-credit-spend.mjs`，1029 种组合通过。拿掉「余额不够就拒绝」后能抓到反例，产品代码已改回。没提交，没部署。两笔同时扣还没证。
+
+首页和工作台优化提示词（2026-12-13）：见 `docs/design/home-studio-prompt.md`。已核对现有代码和仓库截图，整理了视差、翻页、减字和工作台布局的原型对比方法。未改网站，未做原型或实测。
+
 涂鸦分隔接上贴图光标（2026-12-11，未合并、未部署）：把已合进 master 的贴图光标（#123，`cee18b2`）合进这条分支。`app.js` 自动合上，贴图仍在上传前记光标，两段之间仍插到上一段后面。分隔样式仍是细线、线圈、平行细线、收尖叠线。脚本缓存改成 `doodle-paste-v1`，两边的检查都留着。`npm run check`（24 项）已通过。
 
 涂鸦分隔（2026-12-10，未合并、未部署）：更多设置新增「分隔样式」。细线仍是原来的 `---`。线圈、平行细线、收尖叠线写成 `--- doodle-coil|parallel|taper`，预览用 `public/doodle/*.png`，复制稿用 `https://www.yoooco.com/doodle/*.png`。点一种会把文中普通分隔收成这一种；空行 `/` 的分割线也跟着当前样式。动森 `--- ac-divider-*`、代码和栅格里的 `---` 不改写。截图在 `docs/previews/doodle-divider/`。夜间外壳变黑，纸色仍是 rgb(251, 250, 247)。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴。图还没上正式站，复制稿里的地址现在会 404。
@@ -255,6 +261,20 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 
 ## 最近 5 次工作记录
 
+### 2026-12-14 首页纸书交互与工作台布局
+
+- 阿超希望减少说明、增强纸书真实感、优化工作台布局和编辑连续性，保留文章成品、接口和积分规则。
+- 落地限幅拖动、曲面翻页和精简样稿选集。工作台主操作并排，两侧可收起，改字后快速切样式不丢字，贴图上传期间换主题仍核对位置。
+- 首页改动在 `app/home-landing.tsx`、`app/home-{book,turn}.css` 和 `components/home-{showcase,parallax,flip-book}.tsx`，工作台在 `public/studio.html`、`public/studio-workspace.css`、`public/app.js`、`public/preview-outline.js`。另更新首页动效检查、交接和复盘。
+- Ego 和 Chrome 复测 1440、1280、390、日夜及减少动效。1280 宽中央区由 540 增至 804，1440 由 700 增至 940。24 项脚本、类型检查、改动的首页文件静态检查和本地构建通过。18 主题 × 3 屏宽 × 6 状态复制稿一致。
+- 模型、上传和剪贴板用本地模拟。录屏时帧间隔中位数仍为 16.7 毫秒，拖动和工作台部分慢帧耗时增加。未测真机、Safari 和公众号后台。未部署。
+
+### 2026-12-13 首页和工作台优化提示词
+
+- 目标是用 pstack:sharpen 把书的真实感、拖动手感、界面减字和工作台布局写成可验证的任务。
+- 对照代码及已有截图，确认首屏跟随鼠标倾斜、书架按键翻页和空稿指引位置冲突。提示词要求实测后推荐方案，审美偏好留给阿超。
+- 只写了 `docs/design/home-studio-prompt.md` 并更新两份交接日志。未改页面、未实测手感、未部署。
+
 ### 2026-12-10 粘贴图片落到光标处
 
 - 想做什么：在已排版的文章里，光标放在一段文字中间或两段之间，Ctrl+V 一张图，图要出现在光标处，不要出现在文章底部。复制到公众号的稿也要留在这个位置。只开预览 PR，不合并不部署。
@@ -278,19 +298,3 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 - 改了哪些文件：`lib/model-usage.js`、`lib/analytics-store.ts`、`lib/deepseek-normalizer.js`、`lib/deepseek-tools.js`、`app/api/normalize/route.ts`、`app/api/tools/route.ts`、`app/mcp/route.ts`、`app/api/metrics/route.ts`、`app/metrics/page.tsx`、`scripts/check-model-usage.js`、`docs/previews/token-usage/`、`CONTEXT.md`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
 - 如何验证：`npm run check` 20 项通过。假回包走了工作台、MCP、人味、重试、没带 usage、请求失败、记账抛错。超时仍是 120 秒，三句失败提示没改。本地统计口返回了 `tokens`，昨天是 0。截图用的是示例 JSON 里的假数。没登录，没真调 DeepSeek，没扣积分。
 - 待办/风险：还没合并，还没部署，正式站没有这段记录。更早的用量补不回来。部署成功之后的新调用才会进账。
-
-### 2026-12-03 动森 P0 接到 120 秒超时
-
-- 想做什么：PR #107 和已合进 master 的 #118 冲突了。只解冲突。超时留 120 秒。动森纸面、原位对焦、人味按钮位置不动。不合并不部署。
-- 做成了什么：真正打架的只有交接摘要。超时代码自动合上，仍是 120 秒。动森配方还在。缓存键没改：`island-v4`、`normalize-focus-v1`、`island-focus-v1`。2026-11-23 那句没改。
-- 改了哪些文件：`handoff-log.md`、`handoff-archive.md`、`workUp.md`。另外接上了 master 的 `edgeone.json`、`lib/deepseek-normalizer.js`、`scripts/check-normalize-output.js`、`scripts/check-normalize-timeout.js`。
-- 如何验证：`npm run check` 19 项通过。动森样式文件没有改，所以没有新截图。超时是 120 秒。
-- 待办/风险：PR #107 还没合并，没部署。没贴微信，没真调 DeepSeek。
-
-### 2026-11-30 动森 P0 接到当前 master
-
-- 想做什么：PR #107 又和当前 master 冲突了。只解冲突。动森纸面留下。入场跟 master 现在的原位对焦，不退回四周落入。人味按钮留在文章上方。不合并不部署。
-- 做成了什么：文章样式缓存留动森，工作台样式缓存留原位对焦，脚本缓存合成一档。更新日志页面按 master 拿掉。2026-11-23 那句「本次尚未上线」没改。动森纸面样式文件没改。
-- 改了哪些文件：`public/studio.html`、`scripts/check-island-changelog.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`scripts/check-deai-toolbar.js`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。入场和人味按钮是 master 原样合进来的。
-- 如何验证：`npm run check` 19 项通过。动森样式文件没有改，所以没有新截图。入场代码和 master 的原位对焦一致。
-- 待办/风险：PR #107 还没合并，没部署。没贴微信，没真调 DeepSeek。

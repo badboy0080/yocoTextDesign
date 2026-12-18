@@ -11,6 +11,7 @@ import Script from "next/script";
 import {
   AlertCircle,
   ArrowRight,
+  ArrowDown,
   FilePlus2,
 } from "lucide-react";
 
@@ -212,7 +213,7 @@ export function HomeLanding() {
     <div className="ol-home">
       <div className="ol-depth" aria-hidden="true">
         <div className="ol-depth-far" />
-        <div className="ol-depth-mid">册</div>
+        <div className="ol-depth-mid"></div>
       </div>
       <Script src="/analytics.js" strategy="afterInteractive" />
       <div className="ol-shell">
@@ -224,7 +225,7 @@ export function HomeLanding() {
         <nav className="ol-nav" aria-label="页面">
           <a href="#theme-shelf">精品模板</a>
           {SHOW_PRICING ? <a href="#yooco-pricing">价格</a> : null}
-          <a href={STUDIO_URL}>工作室</a>
+          <a href={STUDIO_URL}>工作台</a>
           <Link className="ol-mcp" href="/mcp-guide">
             <McpMark />
             <span>MCP</span>
@@ -238,63 +239,59 @@ export function HomeLanding() {
 
       <main>
         <section className="bk-hero" data-parallax aria-labelledby="home-hero-title">
-          <div className="bk-hero-copy bk-shift" style={shiftStyle(-150)}>
-            <p className="bk-brand">Yooco · 好文章值得好排版</p>
-            <p className="bk-kicker">给公众号作者的排版工具</p>
+          <div className="bk-hero-copy bk-shift" style={shiftStyle(-44)}>
+            <p className="bk-kicker">微信公众号排版</p>
             <h1 id="home-hero-title">
-              <span className="bk-line"><span>把文章</span></span>
-              <span className="bk-line"><span className="bk-accent">做成一份好看的稿。</span></span>
+              <span className="bk-line"><span>好文章，</span></span>
+              <span className="bk-line"><span>值得<em>好排版。</em></span></span>
             </h1>
-            <p className="bk-lead">贴上原文，选一个主题。预览里看到的，就是复制到公众号的样子。</p>
           </div>
+          <form id="home-trial-form" className="ol-composer" onSubmit={(event) => { event.preventDefault(); goTrial(); }}>
+            <label className="sr-only" htmlFor="home-article-input">文章原文</label>
+            <textarea
+              id="home-article-input"
+              rows={3}
+              spellCheck={false}
+              placeholder="在这里粘贴文章…"
+              value={source}
+              aria-invalid={Boolean(hint) || undefined}
+              onChange={(event) => {
+                setSource(event.target.value);
+                if (hint) setHint("");
+              }}
+              onKeyDown={(event) => {
+                if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+                  event.preventDefault();
+                  goTrial();
+                }
+              }}
+            />
+            <div className="ol-composer-bar">
+              <input
+                ref={fileInputRef}
+                className="sr-only"
+                type="file"
+                accept={ACCEPT_FILES}
+                tabIndex={-1}
+                onChange={onFilePicked}
+              />
+              <button type="button" className="ol-upload" disabled={importing || pending} onClick={openFilePicker}>
+                <FilePlus2 size={16} aria-hidden="true" />
+                {importing ? "读取中…" : "上传 TXT / DOCX"}
+              </button>
+              <button type="submit" className="ol-primary" disabled={pending || importing}>
+                {pending ? "正在打开…" : "免费试用"}
+                {!pending ? <ArrowRight size={18} aria-hidden="true" /> : null}
+              </button>
+            </div>
+            {hint && <p className="ol-hint is-error" role="alert"><AlertCircle size={14} aria-hidden="true" />{hint}</p>}
+          </form>
+          <a className="bk-browse" href="#theme-shelf"><ArrowDown size={16} aria-hidden="true" />翻阅样稿</a>
           <div className="bk-hero-book">
-            <div className="bk-shift" style={shiftStyle(230)}>
+            <div className="bk-shift" style={shiftStyle(135)}>
               <HeroBook />
             </div>
           </div>
-          <form id="home-trial-form" className="ol-composer bk-shift" style={shiftStyle(-70)} onSubmit={(event) => { event.preventDefault(); goTrial(); }}>
-              <label className="sr-only" htmlFor="home-article-input">文章原文</label>
-              <textarea
-                id="home-article-input"
-                rows={6}
-                spellCheck={false}
-                placeholder="粘贴公众号原文，点「免费试用」进入工作台"
-                value={source}
-                aria-invalid={Boolean(hint) || undefined}
-                onChange={(event) => {
-                  setSource(event.target.value);
-                  if (hint) setHint("");
-                }}
-                onKeyDown={(event) => {
-                  if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-                    event.preventDefault();
-                    goTrial();
-                  }
-                }}
-              />
-              <div className="ol-composer-bar">
-                <input
-                  ref={fileInputRef}
-                  className="sr-only"
-                  type="file"
-                  accept={ACCEPT_FILES}
-                  tabIndex={-1}
-                  onChange={onFilePicked}
-                />
-                <button type="button" className="ol-upload" disabled={importing || pending} onClick={openFilePicker}>
-                  <FilePlus2 size={16} aria-hidden="true" />
-                  {importing ? "读取中…" : "上传 txt / docx"}
-                </button>
-                <p className={hint ? "ol-hint is-error" : "ol-hint"} role={hint ? "alert" : undefined}>
-                  {hint ? <><AlertCircle size={14} aria-hidden="true" />{hint}</> : "贴了文章会带进工作台"}
-                </p>
-                <button type="submit" className="ol-primary" disabled={pending || importing}>
-                  {pending ? "正在打开…" : "免费试用"}
-                  {!pending ? <ArrowRight size={18} aria-hidden="true" /> : null}
-                </button>
-                <a className="ol-secondary" href="#piece-01">看样稿</a>
-              </div>
-            </form>
         </section>
         <button
           type="button"
@@ -326,10 +323,10 @@ export function HomeLanding() {
         ) : null}
       </main>
 
+      <HomeFaq />
       <footer className="ol-footer">
         <div className="ol-footer-row">
           <BrandLogo onDark compact />
-          <span>你的最佳排版助理</span>
           <a className="ol-footer-link" href={STUDIO_URL}>进入工作台</a>
           <span className="ol-copy">YOOCO © 2026</span>
         </div>
@@ -341,7 +338,6 @@ export function HomeLanding() {
       </footer>
       <p className="ol-watermark" aria-hidden="true">YOOCO</p>
       </div>
-      <HomeFaq />
       </div>
       <form className="ol-dock" onSubmit={(event) => { event.preventDefault(); goTrial(); }}>
         <label className="sr-only" htmlFor="home-article-dock">文章原文</label>

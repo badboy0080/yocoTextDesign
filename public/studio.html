@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="./styles.css?v=doodle-divider-v1" />
     <link rel="stylesheet" href="./studio-ui.css?v=normalize-focus-v1" />
     <link rel="stylesheet" href="./site-chrome.css?v=selection-popup-v1" />
-    <link rel="stylesheet" href="./studio-workspace.css?v=workspace-stats-v1" />
+    <link rel="stylesheet" href="./studio-workspace.css?v=workspace-stats-v2" />
     <script>if (window.self !== window.top) document.documentElement.classList.add("studio-embedded");</script>
   </head>
   <body>
@@ -177,6 +177,14 @@
               <button class="ghost-button preview-empty-try" id="sampleTryButton" type="button"><svg class="studio-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h5l3 2 3-2h5v15h-5l-3 2-3-2H4zM12 6v15"/></svg>试用示例</button>
             </div>
           </div>
+          <section class="doc-stats" id="docStats" aria-label="文档统计">
+            <h3 class="visually-hidden">文档统计</h3>
+            <dl>
+              <div><dt>字数</dt><dd id="docStatWords">0</dd></div>
+              <div><dt>字符数</dt><dd id="docStatCharacters">0</dd></div>
+              <div><dt>阅读时长</dt><dd id="docStatReading">0秒</dd></div>
+            </dl>
+          </section>
           <div class="preview-footer">
             <div class="preview-footer-files">
               <button class="ghost-button" id="resetButton" type="button" title="恢复默认">
@@ -407,14 +415,6 @@
               </div>
             </section>
           </div>
-          <section class="doc-stats" id="docStats" aria-label="文档统计">
-            <h3>文档统计</h3>
-            <dl>
-              <div><dt>字数</dt><dd id="docStatWords">0</dd></div>
-              <div><dt>字符数</dt><dd id="docStatCharacters">0</dd></div>
-              <div><dt>阅读时长</dt><dd id="docStatReading">0秒</dd></div>
-            </dl>
-          </section>
         </aside>
       </section>
       </div>
@@ -509,7 +509,7 @@
     <script src="./doodle-divider.js?v=doodle-divider-v1"></script>
     <script type="module" src="./article-table.js?v=article-table-v1"></script>
     <script src="./app.js?v=doodle-paste-v1&amp;workspace=1"></script>
-    <script src="./doc-stats.js?v=doc-stats-v2"></script>
+    <script src="./doc-stats.js?v=doc-stats-v3"></script>
     <script src="./preview-outline.js?v=outline-workspace-v2"></script>
   </body>
 </html>

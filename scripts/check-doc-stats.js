@@ -37,16 +37,25 @@ const panelAt = html.indexOf('class="insight-panel"');
 const panelEnd = html.indexOf("</aside>", panelAt);
 if (panelAt < 0 || panelEnd < 0) fail("找不到右侧文章属性栏");
 const panel = html.slice(panelAt, panelEnd);
-if (!panel.includes('id="docStats"')) fail("文档统计不在右侧面板里");
-if (panel.indexOf('id="styleMount"') > panel.indexOf('id="docStats"')) fail("文档统计没有放在右侧面板底部");
+if (panel.includes('id="docStats"') || panel.includes(">字数<") || panel.includes(">阅读时长<")) {
+  fail("右侧面板还留着文档统计");
+}
+const frameAt = html.indexOf('id="previewFrame"');
+const statsAt = html.indexOf('id="docStats"');
+const footerAt = html.indexOf('class="preview-footer"');
+if (frameAt < 0 || statsAt < 0 || footerAt < 0 || !(frameAt < statsAt && statsAt < footerAt)) {
+  fail("文档统计不在文章纸面和底部工具条之间");
+}
+const stats = html.slice(statsAt, footerAt);
 for (const label of ["字数", "字符数", "阅读时长"]) {
-  if (!panel.includes(`>${label}<`)) fail(`右侧面板缺少「${label}」`);
+  if (!stats.includes(`>${label}<`)) fail(`文章下方缺少「${label}」`);
 }
 for (const banned of ["Without Spaces", ">Blocks<", "STATS", "Reading Time", ">Characters<", ">Words<"]) {
-  if (panel.includes(banned)) fail(`右侧面板抄了 Craft 的「${banned}」`);
+  if (stats.includes(banned)) fail(`文章下方抄了 Craft 的「${banned}」`);
 }
+if ((html.match(/id="docStats"/g) || []).length !== 1) fail("文档统计出现了不止一处");
 if (!html.includes("doc-stats.js")) fail("工作台没有加载文档统计脚本");
-if (!html.includes("studio-workspace.css?v=workspace-stats-v1")) fail("工作台外壳样式缓存没换");
+if (!html.includes("studio-workspace.css?v=workspace-stats-v2")) fail("工作台外壳样式缓存没换");
 const articleAt = html.indexOf('id="articlePage"');
 const articleEnd = html.indexOf("</article>", articleAt);
 if (html.slice(articleAt, articleEnd).includes("doc-stats") || html.slice(articleAt, articleEnd).includes("阅读时长")) {

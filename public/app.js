@@ -426,7 +426,7 @@ function applySkin(skinId, { fromUser = true } = {}) {
   syncVibeUI();
   syncControls();
   render();
-  if (sampleSource) setFeedback("已按当前主题重排示例，没有调用优化。");
+  if (sampleSource) setFeedback("示例已更新");
 }
 
 function isTheme() {
@@ -455,7 +455,7 @@ function applyTheme(themeId, { fromUser = true, articleType } = {}) {
   syncVibeUI();
   syncControls();
   render();
-  if (sampleSource) setFeedback("已按当前主题重排示例，没有调用优化。");
+  if (sampleSource) setFeedback("示例已更新");
 }
 
 function syncMoodUI() {
@@ -466,6 +466,70 @@ function syncMoodUI() {
   themeGrid?.querySelectorAll("[data-theme]").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.theme === state.theme);
   });
+}
+
+// 切换布局时锚定屏幕上的首个内容块。手机预览有自己的滚动容器。
+function rememberReadingPosition() {
+  if (previewStage.hidden || previewStage.classList.contains("is-normalizing")) return null;
+  const scroller = rainScroller();
+  const top = scroller.getBoundingClientRect().top;
+  const anchor = scroller.scrollTop > 0 && Array.from(articleBody.children).find(
+    (node) => node.hasAttribute("data-block-index") && node.getBoundingClientRect().bottom > top
+  );
+  const offset = anchor ? anchor.getBoundingClientRect().top - top : 0;
+  return () => {
+    if (previewStage.hidden) return;
+    const target = rainScroller();
+    if (!anchor) {
+      target.scrollTop = 0;
+      return;
+    }
+    const block = blockElementByKey(anchor.dataset.blockIndex);
+    if (block) target.scrollTop += block.getBoundingClientRect().top - target.getBoundingClientRect().top - offset;
+  };
+}
+
+for (const id of ["#phonePreviewToggle", "#previewOutlineToggle", "#propertiesToggle"]) {
+  document.querySelector(id)?.addEventListener("click", () => {
+    if (id === "#previewOutlineToggle" && window.matchMedia("(max-width: 823px)").matches) return;
+    const restore = rememberReadingPosition();
+    if (restore) window.requestAnimationFrame(restore);
+  }, true);
+}
+
+// 首行从正文提取成标题后，原文的块编号会变化。按屏幕中的正文顺序定位，再核对文字。
+function rememberPreviewRange(caret) {
+  const { host, range } = caret;
+  const blocks = () => articleBody.querySelectorAll(":scope > [data-block-index]");
+  const index = host === articleTitle ? -1 : Array.from(blocks()).indexOf(host);
+  const { plain, pieces } = plainPieces(host);
+  const start = boundaryOffset(pieces, range.startContainer, range.startOffset);
+  const end = boundaryOffset(pieces, range.endContainer, range.endOffset);
+  return () => {
+    const block = host === articleTitle ? articleTitle : blocks()[index];
+    if (!block || start < 0 || end < start || block.dataset.type !== host.dataset.type) return null;
+    const next = plainPieces(block);
+    if (next.plain !== plain) return null;
+    const at = (position) => next.pieces.find((p) => !p.br && position >= p.start && position <= p.start + p.text.length);
+    const a = at(start);
+    const b = at(end);
+    if (!a || !b) return null;
+    const restored = document.createRange();
+    restored.setStart(a.node, start - a.start);
+    restored.setEnd(b.node, end - b.start);
+    return { ...caret, host: block, range: restored };
+  };
+}
+
+function changeWorkspaceTheme(apply) {
+  flushPendingPreviewEdits();
+  const restore = rememberReadingPosition();
+  const caret = !previewStage.hidden && previewCaretHost();
+  const readRange = caret && rememberPreviewRange(caret);
+  apply();
+  const range = readRange && readRange()?.range;
+  if (range) window.getSelection()?.setBaseAndExtent(range.startContainer, range.startOffset, range.endContainer, range.endOffset);
+  restore?.();
 }
 
 function renderMoodUI() {
@@ -484,10 +548,10 @@ function renderMoodUI() {
   }).join("");
   themeGrid.innerHTML = moodButtons + themeButtons;
   themeGrid.querySelectorAll("[data-mood]").forEach((button) => {
-    button.addEventListener("click", () => applySkin(MOODS[button.dataset.mood].skins[0]));
+    button.addEventListener("click", () => changeWorkspaceTheme(() => applySkin(MOODS[button.dataset.mood].skins[0])));
   });
   themeGrid.querySelectorAll("[data-theme]").forEach((button) => {
-    button.addEventListener("click", () => applyTheme(button.dataset.theme));
+    button.addEventListener("click", () => changeWorkspaceTheme(() => applyTheme(button.dataset.theme)));
   });
   syncMoodUI();
 }
@@ -1062,7 +1126,7 @@ function applyVibe(id) {
   syncControls();
   syncVibeUI();
   render();
-  setFeedback(id === "default" ? "已回到这套主题自己的字号和留白" : "已换气质。没有重新优化，也没有扣积分。");
+  setFeedback(id === "default" ? "已回到这套主题自己的字号和留白" : "气质已更新 · 不计积分");
 }
 
 function syncVibeUI() {
@@ -1082,7 +1146,7 @@ function renderVibeUI() {
     button.className = "vibe-chip";
     button.dataset.vibe = item.id;
     button.textContent = item.label;
-    button.addEventListener("click", () => applyVibe(item.id));
+    button.addEventListener("click", () => changeWorkspaceTheme(() => applyVibe(item.id)));
     mount.append(button);
   });
   syncVibeUI();
@@ -1300,6 +1364,10 @@ function capturePreviewCaret() {
 }
 
 function previewCaretHost() {
+  const selection = window.getSelection();
+  if (selection?.rangeCount && articleTitle.contains(selection.getRangeAt(0).commonAncestorContainer)) {
+    return { host: articleTitle, range: selection.getRangeAt(0).cloneRange(), type: "title" };
+  }
   const saved = capturePreviewCaret();
   if (!saved || saved.kind !== "block") return null;
   return { host: saved.host, range: saved.range, type: saved.type };
@@ -1370,6 +1438,7 @@ function insertMarkdownAtPreviewSelection(markdown, saved) {
     next = base ? `${base}\n\n${clean}` : clean;
     where = "文章末尾";
   }
+  if (located && !articleTitle.hidden) articleTitleOverride = articleTitle.textContent.trim();
   commitArticleMarkdown(next, `已放到${where}。没有调用优化，也不计积分。`);
 }
 
@@ -2290,9 +2359,7 @@ function loadSampleTry() {
   showOptimizeHint("");
   selectEditorView(0);
   render({ keepSample: stayStatic });
-  setStatus(stayStatic
-    ? "已放入示例。这是站内预制排版，没有调用优化，也不计积分。"
-    : "已放入示例，并按当前样式在本地重排。没有调用优化，也不计积分。");
+  setStatus("示例文章 · 不计积分");
   setFeedback("");
 }
 
@@ -2831,6 +2898,7 @@ function applyStyleVars() {
   articlePage.style.setProperty("--card-padding", `${state.cardPadding}px`);
   articlePage.style.setProperty("--image-radius", `${state.imageRadius}px`);
   articlePage.style.setProperty("--content-width", `${state.contentWidth}px`);
+  previewStage?.style.setProperty("--workspace-text-width", `${state.contentWidth}px`);
   articlePage.dataset.headingStyle = state.headingStyle || "bar";
   articlePage.dataset.cardStyle = state.cardStyle || "border";
   articlePage.dataset.listStyle = state.listStyle || "dot";
@@ -3538,6 +3606,7 @@ function armNormalizeRain() {
 }
 
 async function normalizeWithDeepSeek() {
+  flushPendingPreviewEdits();
   const source = (articleInput ? articleInput.value : articleSource).trim();
   if (!source) {
     showOptimizeHint("请先添加文章内容");
@@ -3563,6 +3632,7 @@ async function normalizeWithDeepSeek() {
   }
   let rainAfter = false;
   try {
+    if (previewStage?.hidden) selectEditorView(0);
     beginNormalizeLoading();
     const assignment = nextNormalizeAssignment();
     const response = await fetch("/api/normalize", {
@@ -4588,13 +4658,17 @@ async function handleRichTextPaste(event) {
   const target = event.target?.nodeType === 1 ? event.target : event.target?.parentElement;
   const inSource = Boolean(articleInput && target && (target === articleInput || articleInput.contains(target)));
   // 上传会等网络。选区必须在等待之前记下，否则回来时光标可能已经不在原来的段落里。
-  const previewCaret = inSource ? null : capturePreviewCaret();
+  let previewCaret = inSource ? null : capturePreviewCaret();
   const inPreview = !inSource && Boolean(articleBody && target && (target === articleBody || articleBody.contains(target) || previewCaret));
   const html = data?.getData("text/html") || "";
   const hasHtml = Boolean(html && /<[a-z][\s\S]*>/i.test(html));
   const htmlHasImage = /<img\b/i.test(html);
   if (inPreview && !files.length && !htmlHasImage) return;
   if (!files.length && !hasHtml) return;
+  if (inPreview) flushPendingPreviewEdits();
+  const initialSource = articleSource;
+  const initialTitle = articleTitleOverride;
+  const readRange = previewCaret?.kind === "block" && rememberPreviewRange(previewCaret);
   const sourceCaret = inSource
     ? { start: articleInput.selectionStart ?? 0, end: articleInput.selectionEnd ?? 0 }
     : null;
@@ -4638,6 +4712,24 @@ async function handleRichTextPaste(event) {
     setStatus(imageUploadStatus(stored.status || uploadStatus || 503));
     return;
   }
+  // 上传期间可能已经换稿或重绘。不能把失效的选区当成文末。
+  if (inPreview) {
+    flushPendingPreviewEdits();
+    const retry = () => setFeedback("文章或光标位置已变化，请重新粘贴图片。");
+    if (articleSource !== initialSource || articleTitleOverride !== initialTitle) return retry();
+    if (previewCaret?.kind === "between") {
+      for (const side of ["before", "after"]) {
+        const old = previewCaret[side];
+        if (!old || old.isConnected) continue;
+        const current = blockElementByKey(old.dataset.blockIndex);
+        if (!current || current.dataset.type !== old.dataset.type || current.textContent !== old.textContent) return retry();
+        previewCaret[side] = current;
+      }
+    } else if (readRange && !previewCaret.host.isConnected) {
+      previewCaret = readRange();
+      if (!previewCaret) return retry();
+    }
+  }
   if (inPreview) insertMarkdownAtPreviewSelection(stored.markdown, previewCaret);
   else insertMarkdownAtCursor(stored.markdown, sourceCaret || {});
   if (!stored.ok || uploadStatus) setStatus(imageUploadStatus(stored.status || uploadStatus));
@@ -4656,7 +4748,9 @@ controls.forEach((control) => {
     styleTouched = true;
     syncControls();
     syncVibeUI();
-    render({ body: ["showQuote", "showDivider", "showImage", "showSignature", "highlightStyle", "headingStyle", "cardStyle", "listStyle", "bodyFont", "headingFont"].includes(key) });
+    const rebuild = ["showQuote", "showDivider", "showImage", "showSignature", "highlightStyle", "headingStyle", "cardStyle", "listStyle", "bodyFont", "headingFont"].includes(key);
+    if (rebuild) changeWorkspaceTheme(() => render());
+    else render({ body: false });
   };
   control.addEventListener("input", updateControl);
   if (control.tagName === "SELECT") control.addEventListener("change", updateControl);
@@ -4697,9 +4791,9 @@ function applyDividerStyle(style) {
 }
 
 document.querySelectorAll("[data-divider-style]").forEach((button) => {
-  button.addEventListener("click", () => applyDividerStyle(button.dataset.dividerStyle));
+  button.addEventListener("click", () => changeWorkspaceTheme(() => applyDividerStyle(button.dataset.dividerStyle)));
 });
-document.querySelector("#resetButton").addEventListener("click", () => {
+document.querySelector("#resetButton").addEventListener("click", () => changeWorkspaceTheme(() => {
   Object.assign(state, buildSkinState(DEFAULT_SKIN));
   state.theme = "classic";
   state.articleType = "auto";
@@ -4712,7 +4806,7 @@ document.querySelector("#resetButton").addEventListener("click", () => {
   syncControls();
   render();
   setFeedback("已恢复默认");
-});
+}));
 document.querySelector("#copyButton").addEventListener("click", copyRichText);
 document.querySelector("#exportButton").addEventListener("click", exportConfig);
 document.querySelector("#importInput").addEventListener("change", (event) => importConfig(event.target.files?.[0]));
@@ -4764,7 +4858,7 @@ function selectEditorView(index) {
   hideSlashMenu();
   hideMediaMenu();
   const showSource = index === 1;
-  if (showSource && articleInput) articleInput.value = articleSource;
+  if (showSource && articleInput && articleInput.value.trim() !== articleSource) articleInput.value = articleSource;
   document.querySelector("#sourcePanel").hidden = !showSource;
   previewStage.hidden = showSource;
   if (showSource) hideBlockStylePanel(true);
@@ -4773,7 +4867,25 @@ function selectEditorView(index) {
     tab.tabIndex = tabIndex === index ? 0 : -1;
   });
   scheduleHumanizeFloat();
+  window.requestAnimationFrame(fitMobileStudio);
 }
+document.querySelector("#previewOutlineNav")?.addEventListener("click", (event) => {
+  if (event.target.closest(".preview-outline-item") && window.matchMedia("(max-width: 823px)").matches) {
+    document.querySelector("#previewOutlineToggle")?.click();
+  }
+});
+document.querySelector("#startWriting")?.addEventListener("click", () => {
+  if (!previewStage.hidden) selectEditorView(1);
+  articleInput?.focus();
+});
+document.querySelector("#propertiesToggle")?.addEventListener("click", (event) => {
+  const toggle = event.currentTarget;
+  const open = toggle.getAttribute("aria-expanded") !== "true";
+  document.querySelector("#styleMount").hidden = !open;
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.title = open ? "收起文章属性" : "展开文章属性";
+  toggle.setAttribute("aria-label", toggle.title);
+});
 editorViewTabs.forEach((tab, index) => {
   tab?.addEventListener("click", () => selectEditorView(index));
   tab?.addEventListener("keydown", (event) => {
@@ -5904,15 +6016,17 @@ function placeBlockStylePanel() {
   const rect = blockStyleAnchorRect();
   const margin = 8;
   const width = Math.min(blockStylePanel.offsetWidth || 248, window.innerWidth - margin * 2);
-  const maxHeight = Math.max(160, window.innerHeight - margin * 2);
+  // 工具条上的手机预览与复制在划词时仍要能点到。
+  const topEdge = Math.max(margin, Math.min(previewStage.getBoundingClientRect().top + margin, window.innerHeight - 160 - margin));
+  const maxHeight = Math.max(160, window.innerHeight - topEdge - margin);
   blockStylePanel.style.maxHeight = `${Math.round(maxHeight)}px`;
   const height = Math.min(blockStylePanel.offsetHeight || 280, maxHeight);
   let left = rect ? rect.left + rect.width / 2 - width / 2 : margin;
   left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
-  let top = margin;
+  let top = topEdge;
   if (rect) {
     top = rect.top - height - 10;
-    if (top < margin) top = rect.bottom + 10;
+    if (top < topEdge) top = rect.bottom + 10;
   }
   if (top + height > window.innerHeight - margin) top = window.innerHeight - height - margin;
   if (top < margin) top = margin;
@@ -6214,6 +6328,12 @@ import("/emoji-theme.js?v=emoji-ordered-v1").then((mod) => {
   renderVibeUI();
   syncControls();
   render();
+  if (!articleSource.trim()) {
+    selectEditorView(1);
+    if (window.matchMedia("(pointer: fine)").matches && document.activeElement === document.body) {
+      articleInput?.focus({ preventScroll: true });
+    }
+  }
 
   try {
     if (localStorage.getItem("yooco-auto-optimize") === "1") {
@@ -6294,10 +6414,6 @@ async function rememberLayoutHistory(originalSource) {
 let historyUiReady = false;
 let historyCurrentId = "";
 
-function studioEmbedded() {
-  return document.documentElement.classList.contains("studio-embedded");
-}
-
 function setHistoryStatus(message) {
   const status = document.querySelector("#historyStatus");
   if (status) status.textContent = message || "";
@@ -6308,13 +6424,6 @@ function setHistoryFallback(open) {
   const opener = document.querySelector("#historyOpen");
   if (pop) pop.hidden = !open;
   if (opener) opener.setAttribute("aria-expanded", open ? "true" : "false");
-}
-
-function mountHistoryForShell() {
-  if (!studioEmbedded()) return;
-  const rail = document.querySelector("#historyRail");
-  const pop = document.querySelector("#historyPopover");
-  if (rail && pop && rail.parentElement !== pop) pop.append(rail);
 }
 
 function renderHistoryMessage(text) {
@@ -6411,7 +6520,7 @@ async function loadHistoryItem(id) {
       button.classList.toggle("is-current", button.dataset.id === id);
     });
     setHistoryStatus("");
-    if (studioEmbedded()) setHistoryFallback(false);
+    setHistoryFallback(false);
   } catch {
     setHistoryStatus("这条暂时打不开。");
   }
@@ -6420,8 +6529,6 @@ async function loadHistoryItem(id) {
 function setupHistoryUi() {
   if (historyUiReady) return;
   historyUiReady = true;
-  mountHistoryForShell();
-  if (!studioEmbedded()) return;
   document.querySelector("#historyOpen")?.addEventListener("click", (event) => {
     event.stopPropagation();
     const pop = document.querySelector("#historyPopover");
@@ -6581,10 +6688,8 @@ async function showLocalAccount() {
     account.hidden = false;
     if (login) login.hidden = true;
     setupHistoryUi();
-    if (studioEmbedded()) {
-      const fallback = document.querySelector("#historyFallback");
-      if (fallback) fallback.hidden = false;
-    }
+    const fallback = document.querySelector("#historyFallback");
+    if (fallback) fallback.hidden = false;
     void refreshHistoryList();
     const name = document.querySelector("#studioAccountName");
     if (name) {
@@ -7564,8 +7669,6 @@ fitMobileStudio();
 window.addEventListener("resize", fitMobileStudio);
 window.addEventListener("load", fitMobileStudio);
 window.visualViewport?.addEventListener("resize", fitMobileStudio);
-document.querySelector("#sourceViewTab")?.addEventListener("click", () => window.requestAnimationFrame(fitMobileStudio));
-document.querySelector("#resultViewTab")?.addEventListener("click", () => window.requestAnimationFrame(fitMobileStudio));
 if (window.ResizeObserver) {
   const fitHost = document.querySelector(".studio-main");
   if (fitHost) new ResizeObserver(() => fitMobileStudio()).observe(fitHost);

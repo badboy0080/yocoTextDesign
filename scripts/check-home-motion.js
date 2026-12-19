@@ -22,9 +22,17 @@ const reduced = book.split("@media (prefers-reduced-motion: reduce)")[1] || "";
 if (!reduced.includes(".bk-shift") || !reduced.includes(".ol-depth-far")) fail("减少动效时视差还在飘");
 if (showcase.includes("data-place")) fail("书架还在用整本换位");
 if (book.includes('data-place="far-left"')) fail("书架样式还是整本滑走");
-if (!book.includes("rotateY(calc(var(--turn, 0) * -180deg))")) fail("往后翻没有绕书脊转这一页");
-if (!book.includes("var(--bend")) fail("翻页没有外缘卷曲");
-if (!flip.includes('--bend')) fail("翻页脚本没有把卷曲写进去");
+const turn = fs.readFileSync(new URL("../app/home-turn.css", import.meta.url), "utf8");
+const parallax = fs.readFileSync(new URL("../components/home-parallax.tsx", import.meta.url), "utf8");
+if (!flip.includes("rotateY(") || !turn.includes("transform-origin: left") || !turn.includes(".bk-strip-back")) {
+  fail("单页没有绕书脊翻转或没有背面");
+}
+if (!turn.includes("var(--bend") || !flip.includes("--bend") || !flip.includes("Math.sin")) fail("翻页缺少纸张弯曲和动态阴影");
+if (!flip.includes("setPointerCapture") || !flip.includes("onPointerCancel") || !showcase.includes("onDragTurn={turn}")) fail("书架拖动未接通");
+if (!turn.includes("touch-action: pan-y") || !book.includes("touch-action: pan-y")) fail("触屏书页应保留上下滚动");
+if (!parallax.includes("pointercancel") || !parallax.includes("prefers-reduced-motion") || !flip.includes("ArrowLeft")) {
+  fail("检查拖动取消、减少动效和键盘翻页");
+}
 if (!showcase.includes("HomeFlipBook")) fail("书架没有用单页翻页");
 for (const kept of ["zhou-fang-court-ladies", "fan-kuan-travelers", "song-renzong-portrait", "van-gogh-almond-blossom", "bruegel-hunters-in-the-snow", "guo-xi-early-spring"]) {
   if (!specimens.includes(kept)) fail(`首页画作丢了：${kept}`);

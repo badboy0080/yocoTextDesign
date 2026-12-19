@@ -1,5 +1,13 @@
 # 历史交接记录
 
+### 2026-12-09 工作台插入图片和链接
+
+- 想做什么：在文章光标处贴图片，输入 `/` 插入图片和链接。本机图存到自己的图片库，复制稿用 yoooco.com 的 https 地址，不要再换成上传说明。只开预览 PR，不合并不部署。
+- 做成了什么：贴图按光标拆开这一段。斜杠菜单有「图片」和「链接」。本机图经 `/api/article-images` 存进 `yooco-article-images`，单张 2MB，同一地址每分钟 30 张、每天 200 张，编号是 32 位随机数。复制稿 img src 是 `https://www.yoooco.com/api/article-images/<编号>`。
+- 改了哪些文件：`public/app.js`、`public/slash-cards.js`、`public/copy-image.js`、`public/styles.css`、`public/studio.html`、`lib/article-images.js`、`app/api/article-images/`、`scripts/check-insert-media.js`、`scripts/check-article-images.js`、`scripts/check-slash-cards.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`docs/previews/insert-media/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
+- 如何验证：`npm run check` 22 项通过。本地贴图后预览能从自己的接口读出同一张图，复制稿 src 是正式站地址，没有 data、blob，也没有「请在公众号里上传这张原图」。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：没有在微信公众号后台真贴，也没有部署，所以正式站还读不到这些图。热链图公众号仍可能下载失败。本地开发用缓存代替图片库，正式环境才写 EdgeOne Blob。
+
 ### 2026-12-05 记下模型 token
 
 - 想做什么：每次真正打到模型、回包里带了 usage，就把 prompt、completion、total 按北京时间的自然日记下。早上能报昨天用了多少 token。不编历史，不换算成钱。不合并不部署。

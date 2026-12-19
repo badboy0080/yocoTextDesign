@@ -2,7 +2,9 @@
 
 ## 当前接手摘要
 
-工作台文档统计（2026-12-18，预览 PR #126，未合并、未部署）：字数、字符数、阅读时长在文章纸面下面、底部「恢复 / 导出」那一条上面。右侧栏不再显示。只按原文框算，切视图不跳。复制稿不含这三项。`npm run check`（25 项）已通过。截图在 `docs/previews/doc-stats/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴。
+说明页去掉「第一期不做」（2026-12-18，未合并、未部署）：`/mcp-guide` 末尾那一节（标题和两段正文）已删。开头「不做本地安装包」、领取钥匙里「第一期不允许未登录试用」仍留着。检查改成确认这一段不再出现。接到含文档统计的 master 后，`npm run check`（25 项）已通过。截图在 `docs/previews/mcp-guide/guide-day-no-phase1.png`、`guide-night-no-phase1.png`。没登录，没真调 DeepSeek，没扣积分。正式站还看得到这一段。
+
+工作台文档统计（2026-12-18，已合进 master `253ded5`，未部署）：字数、字符数、阅读时长在文章纸面下面、底部「恢复 / 导出」那一条上面。右侧栏不再显示。只按原文框算，切视图不跳。复制稿不含这三项。截图在 `docs/previews/doc-stats/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴。
 
 首页和工作台改版（2026-12-14，本地未部署）：首屏可拖动书本，书架可拖动翻页。导航上移，左右侧栏可收起，桌面空稿可直接粘贴。预览用 127.0.0.1:5317，截图、录屏、数据和原型对比在 `output/playwright/yooco/index.html`。24 项检查、本地构建和 324 组复制对照已通过。未实贴公众号、未用真实手机。
 
@@ -263,13 +265,21 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 
 ## 最近 5 次工作记录
 
+### 2026-12-18 说明页去掉「第一期不做」
+
+- 想做什么：从 `/mcp-guide` 删掉末尾「第一期不做」整段。不改 MCP 接口、鉴权、积分和限流。只开预览 PR，不合并不部署。
+- 做成了什么：说明页末尾那一节（标题和两段正文）删掉，后面没有空标题或空卡片。开头「不做本地安装包」和领取钥匙里「第一期不允许未登录试用」留着。检查改成确认这一段不再出现在说明页上。文档统计已在 master，这次只合上交接日志，统计本身没改。
+- 改了哪些文件：`app/mcp-guide/page.tsx`、`scripts/check-mcp.js`、`docs/previews/mcp-guide/guide-day-no-phase1.png`、`docs/previews/mcp-guide/guide-night-no-phase1.png`、`handoff-log.md`、`handoff-archive.md`。
+- 如何验证：接到 master 后 `npm run check` 25 项通过。本地打开 `/mcp-guide`，白天整页和黑夜底部都停在「可以调用的工具」和页脚，没有「第一期不做」。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：还没合并，还没部署。正式站 https://www.yoooco.com/mcp-guide 仍看得到这一段。
+
 ### 2026-12-18 工作台文档统计
 
 - 想做什么：给作者看字数、字符数、阅读时长。先放在右侧栏底部，阿超接着要求挪到文章纸面下面。复制稿里不要出现。只开预览 PR。
 - 做成了什么：三项在文章区域下面、底部「恢复 / 导出 / 导入」上面，居中一行。右侧栏不再显示。数字只读原文框，切视图不会跳。
 - 改了哪些文件：`public/doc-stats.js`、`public/studio.html`、`public/studio-workspace.css`、`scripts/check-doc-stats.js`、`docs/previews/doc-stats/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
-- 如何验证：`npm run check` 25 项通过。本机工作台：空稿 0 / 0 / 0秒；试用示例 1007 / 1220 / 2分31秒；文末加一句后 1015 / 1229 / 2分32秒，切回排版结果仍是这组。复制稿的 HTML 和纯文本都没有这三项。截图在 `docs/previews/doc-stats/`。没登录，没真调 DeepSeek，没扣积分。
-- 待办/风险：没有贴进公众号后台。窄屏只看了样式，没有再截一张。正式站没动。
+- 如何验证：本机工作台：空稿 0 / 0 / 0秒；试用示例 1007 / 1220 / 2分31秒；文末加一句后 1015 / 1229 / 2分32秒，切回排版结果仍是这组。复制稿的 HTML 和纯文本都没有这三项。截图在 `docs/previews/doc-stats/`。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：已合进 master `253ded5`，没有部署。没有贴进公众号后台。窄屏只看了样式，没有再截一张。
 
 ### 2026-12-14 首页纸书交互与工作台布局
 
@@ -292,11 +302,3 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 - 改了哪些文件：`public/app.js`、`public/studio.html`、`scripts/check-insert-media.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`docs/previews/paste-caret/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
 - 如何验证：`npm run check` 23 项通过。无头浏览器里，光标放在第二段「银杏」后面，上传过程中清掉选区，图仍出现在这一句中间，第四段留在底部。选区直接落在预览容器上，以及点在两段之间的空白上再贴，图都在两段之间，不是文末。复制稿 img src 是 `https://www.yoooco.com/api/article-images/` 加 32 位编号，图的顺序和预览一致。截图在 `docs/previews/paste-caret/`。没登录，没真调 DeepSeek，没扣积分。
 - 待办/风险：没有在真实系统剪贴板上按 Ctrl+V（无头浏览器写图片剪贴板被拒绝）。没有贴进公众号后台。没有部署，正式站还读不到这些新图。
-
-### 2026-12-09 工作台插入图片和链接
-
-- 想做什么：在文章光标处贴图片，输入 `/` 插入图片和链接。本机图存到自己的图片库，复制稿用 yoooco.com 的 https 地址，不要再换成上传说明。只开预览 PR，不合并不部署。
-- 做成了什么：贴图按光标拆开这一段。斜杠菜单有「图片」和「链接」。本机图经 `/api/article-images` 存进 `yooco-article-images`，单张 2MB，同一地址每分钟 30 张、每天 200 张，编号是 32 位随机数。复制稿 img src 是 `https://www.yoooco.com/api/article-images/<编号>`。
-- 改了哪些文件：`public/app.js`、`public/slash-cards.js`、`public/copy-image.js`、`public/styles.css`、`public/studio.html`、`lib/article-images.js`、`app/api/article-images/`、`scripts/check-insert-media.js`、`scripts/check-article-images.js`、`scripts/check-slash-cards.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`docs/previews/insert-media/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
-- 如何验证：`npm run check` 22 项通过。本地贴图后预览能从自己的接口读出同一张图，复制稿 src 是正式站地址，没有 data、blob，也没有「请在公众号里上传这张原图」。没登录，没真调 DeepSeek，没扣积分。
-- 待办/风险：没有在微信公众号后台真贴，也没有部署，所以正式站还读不到这些图。热链图公众号仍可能下载失败。本地开发用缓存代替图片库，正式环境才写 EdgeOne Blob。

@@ -20,7 +20,7 @@ const ARTICLE_TYPES = {
   caseStudy: { label: "案例实战 / 复盘" },
 };
 
-/* 十五套精选主题。classic 不在这里，沿用旧的 4 方向 11 皮肤体系。 */
+/* 十六套精选主题。classic 不在这里，沿用旧的 4 方向 11 皮肤体系。 */
 const THEMES = {
   // 清氧绿：教程测评，明亮高效，信息密度高
   fresh: {
@@ -505,6 +505,41 @@ const THEMES = {
     },
   },
 
+  // 墨封面：开头深灰封面带，正文白底。只改文章开头，不把整篇做成深色。
+  cover: {
+    label: "墨封面",
+    en: "COVER",
+    primary: "#2f2f2f",
+    fit: "空间随笔 · 设计故事 · 封面长文",
+    params: {
+      styleVariant: "standard",
+      textColor: "#2c2c2c", accentColor: "#2f2f2f",
+      highlightColor: "#ececec", highlightTextColor: "#1f1f1f",
+      cardColor: "#f6f6f6", quoteColor: "#f7f7f7", cardTitleColor: "#2f2f2f",
+      pageColor: "#ffffff", linkColor: "#2f2f2f",
+      codeBackground: "#f4f4f4", codeColor: "#2c2c2c", dividerColor: "#e4e4e4",
+      mutedColor: "#b3b3b3", titleColor: "#1f1f1f", borderColor: "#e6e6e6",
+      bodyFont: "system", headingFont: "system", textAlign: "left",
+      fontSize: 16, lineHeight: 1.85, letterSpacing: 0.2, paragraphSpacing: 22,
+      titleSize: 32, headingSize: 24, subheadingSize: 18, minorHeadingSize: 16,
+      headingWeight: 700, headingLineHeight: 1.3, headingLetterSpacing: -0.02,
+      headingSpacingBefore: 40, headingSpacingAfter: 14,
+      headingStyle: "line", cardStyle: "soft", listStyle: "dot",
+      highlightStyle: "underline", highlightRadius: 0, highlightPadding: 0,
+      cardRadius: 0, imageRadius: 0, cardPadding: 20,
+      showDivider: true,
+    },
+    recipe: {
+      lifestyle: { core: ["paragraph", "quote"], accent: ["card"] },
+      opinion: { core: ["paragraph", "quote"], accent: ["card"] },
+      interview: { core: ["paragraph", "quote"], accent: ["card"] },
+      caseStudy: { core: ["paragraph", "list"], accent: ["quote"] },
+      tutorial: { core: ["paragraph", "list"], accent: ["card"] },
+      checklist: { core: ["paragraph", "list"], accent: ["card"] },
+      dataReport: { core: ["paragraph", "list"], accent: ["card"] },
+    },
+  },
+
   /*
    * 动森：配色、圆角和阴影对照 guokaigdg/animal-island-ui（MIT）。
    * Copyright (c) 2026 guokaigdg
@@ -552,7 +587,7 @@ const THEMES = {
   },
 };
 
-const THEME_ORDER = ["fresh", "mono", "serene", "stub", "editorial", "nocturne", "citrus", "playful", "grunge", "flat", "newsprint", "bauhaus", "emoji", "texture", "island"];
+const THEME_ORDER = ["fresh", "mono", "serene", "stub", "editorial", "nocturne", "citrus", "playful", "grunge", "flat", "newsprint", "bauhaus", "emoji", "texture", "island", "cover"];
 const THEME_IDS = THEME_ORDER.concat(["classic"]);
 const ARTICLE_TYPE_IDS = Object.keys(ARTICLE_TYPES);
 

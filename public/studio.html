@@ -10,7 +10,7 @@
     <link rel="icon" href="/favicon.svg?v=bubble-c-v1" type="image/svg+xml" />
     <script src="./site-theme-boot.js?v=site-paper-v2"></script>
     <link rel="stylesheet" href="./design-tokens.css?v=dimensional-v11" />
-    <link rel="stylesheet" href="./styles.css?v=doodle-divider-v1" />
+    <link rel="stylesheet" href="./styles.css?v=cover-theme-v1" />
     <link rel="stylesheet" href="./studio-ui.css?v=normalize-focus-v1" />
     <link rel="stylesheet" href="./site-chrome.css?v=selection-popup-v1" />
     <link rel="stylesheet" href="./studio-workspace.css?v=workspace-stats-v2" />
@@ -152,7 +152,11 @@
               </div>
               <article class="web-preview" aria-label="公众号文章预览">
                 <div class="article-page" id="articlePage">
-                  <h2 id="articleTitle" contenteditable="true" spellcheck="false" hidden></h2>
+                  <div class="cover-band" id="coverBand">
+                    <p class="cover-kicker" id="coverKicker" hidden></p>
+                    <h2 id="articleTitle" contenteditable="true" spellcheck="false" hidden></h2>
+                    <p class="cover-meta" id="coverMeta" hidden></p>
+                  </div>
                   <div id="articleBody" class="article-content"></div>
                 </div>
               </article>
@@ -500,7 +504,7 @@
 
     <script src="./site-theme.js?v=site-paper-v2"></script>
     <script src="./analytics.js?v=credits-tools-v1"></script>
-    <script src="./themes.js?v=island-v4"></script>
+    <script src="./themes.js?v=cover-theme-v1"></script>
     <script src="./typeset-polish.js?v=engine-trio-v1"></script>
     <script src="./samples/sample-try.js?v=sample-yooco-article-v1"></script>
     <script src="./block-style.js?v=selection-popup-v1"></script>

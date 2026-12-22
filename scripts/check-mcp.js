@@ -29,7 +29,7 @@ const read = (relative) => readFileSync(path.join(root, relative), "utf8");
 const themesSource = read("public/themes.js");
 const orderLine = themesSource.slice(themesSource.indexOf("const THEME_ORDER"), themesSource.indexOf(";", themesSource.indexOf("const THEME_ORDER")));
 const themeOrder = [...orderLine.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
-assert(themeOrder.length === 16, "主题顺序应该是十六套");
+assert(themeOrder.length === 15, "主题顺序应该是十五套");
 for (const id of themeOrder) {
   const start = themesSource.indexOf(`\n  ${id}: {`);
   const slice = themesSource.slice(start, start + 240);
@@ -229,7 +229,7 @@ const returned = themeResponse.body.result.structuredContent.themes;
 assert(returned.find((theme) => theme.id === "mono")?.label === "素墨", "素墨标识要对");
 assert(returned.find((theme) => theme.id === "serene")?.label === "静山", "静山标识要对");
 assert(returned.find((theme) => theme.id === "island")?.label === "动森", "动森标识要对");
-assert(returned.find((theme) => theme.id === "cover")?.label === "墨封面", "墨封面标识要对");
+assert(!returned.find((theme) => theme.id === "cover"), "不要再列出墨封面");
 
 const normalized = deps();
 const normalizeResponse = await readJson(await handleMcpHttp(post(rpc("tools/call", {

@@ -2296,49 +2296,6 @@ function sampleTryCanStayStatic() {
   return ["bar", "line", "index", "block"].includes(state.headingStyle || "bar");
 }
 
-const COVER_KICKER = {
-  tutorial: "教程",
-  checklist: "盘点",
-  opinion: "观点",
-  interview: "访谈",
-  dataReport: "数据",
-  lifestyle: "随笔",
-  caseStudy: "案例",
-};
-
-function isCoverTheme() {
-  return state.theme === "cover";
-}
-
-function coverKickerText() {
-  return COVER_KICKER[state.articleType] || "";
-}
-
-function coverMetaText() {
-  const stats = globalThis.YoocoDocStats?.countDocumentStats?.(articleSource);
-  const time = String(stats?.readingTime || "").trim();
-  if (!time || time === "0秒") return "";
-  return `约${time}`;
-}
-
-function paintCoverChrome(hasTitle) {
-  const band = document.querySelector("#coverBand");
-  const kicker = document.querySelector("#coverKicker");
-  const meta = document.querySelector("#coverMeta");
-  const on = isCoverTheme() && hasTitle;
-  band?.classList.toggle("is-cover-on", on);
-  if (kicker) {
-    const text = on ? coverKickerText() : "";
-    kicker.hidden = !text;
-    kicker.textContent = text;
-  }
-  if (meta) {
-    const text = on ? coverMetaText() : "";
-    meta.hidden = !text;
-    meta.textContent = text;
-  }
-}
-
 function paintArticleTitle(titleText, titleClass) {
   if (!articleTitle) return;
   const text = String(titleText || "").trim();
@@ -2348,7 +2305,6 @@ function paintArticleTitle(titleText, titleClass) {
     articleTitle.textContent = "";
     articleTitle.contentEditable = "false";
     articleTitle.setAttribute("aria-hidden", "true");
-    paintCoverChrome(false);
     return;
   }
   articleTitle.removeAttribute("aria-hidden");
@@ -2357,12 +2313,10 @@ function paintArticleTitle(titleText, titleClass) {
     articleTitle.className = `ac-title ac-title-ribbon ac-${decor.color}`;
     articleTitle.contentEditable = "false";
     articleTitle.innerHTML = islandShapeHtml("ribbon", decor.color, escapeHtml(text), false, true);
-    paintCoverChrome(false);
     return;
   }
   articleTitle.textContent = text;
   articleTitle.contentEditable = "true";
-  paintCoverChrome(true);
 }
 
 function paintSampleTry() {
@@ -2928,7 +2882,7 @@ function applyStyleVars() {
   else delete articlePage.dataset.hardEdge;
   articlePage.style.backgroundColor = state.pageColor;
   previewStage?.style.setProperty("--preview-page-color", state.pageColor);
-  articleBody.style.maxWidth = isCoverTheme() ? "none" : `${state.contentWidth}px`;
+  articleBody.style.maxWidth = `${state.contentWidth}px`;
   updateOutputs();
   updateCompliancePanel();
   const currentTemplate = { type: "universal", name: isTheme()
@@ -3082,7 +3036,7 @@ function nextNormalizeAssignment() {
   if (awaitingContentPick) return { mode: "choose" };
   const pool = typeof THEME_IDS !== "undefined"
     ? THEME_IDS
-    : ["fresh", "mono", "serene", "stub", "editorial", "nocturne", "citrus", "playful", "grunge", "flat", "newsprint", "bauhaus", "emoji", "texture", "island", "cover", "classic"];
+    : ["fresh", "mono", "serene", "stub", "editorial", "nocturne", "citrus", "playful", "grunge", "flat", "newsprint", "bauhaus", "emoji", "texture", "island", "classic"];
   const theme = pool[Math.floor(Math.random() * pool.length)];
   return { mode: "fixed", theme };
 }
@@ -4280,23 +4234,6 @@ function buildCopyHtml() {
   // 深色底色画在这一层上，收左右距不会把底色收成窄条。对齐仍写 left，不用 start/end。
   const frameStyle = isDarkCopyPage() ? "padding:40px 4px;min-height:240px;" : "padding:40px 4px;";
   let html = `<section style="box-sizing:border-box;width:100%;max-width:100%;margin:0;${frameStyle}background-color:${state.pageColor};color:${state.textColor};font-size:${state.fontSize}px;line-height:${state.lineHeight};text-align:left;">${titleHtml}${bodyHtml}</section>`;
-  if (state.theme === "cover") {
-    const kicker = coverKickerText();
-    const meta = coverMetaText();
-    const kickerHtml = kicker
-      ? `<p style="margin:0 0 14px;padding:0;color:#c8c8c8;font-size:12px;line-height:1.4;letter-spacing:0.06em;text-align:left;">${escapeHtml(kicker)}</p>`
-      : "";
-    const coverTitle = model.title
-      ? paintCopyWithBlockStyle(`<h2 style="margin:0;padding:0;color:#ffffff;font-size:${state.titleSize}px;line-height:${state.headingLineHeight};font-weight:${state.headingWeight};letter-spacing:${headingLetterSpacingCss()};text-align:left;">${escapeHtml(model.title)}</h2>`, "title")
-      : "";
-    const metaHtml = meta
-      ? `<p style="margin:14px 0 0;padding:0;color:#c8c8c8;font-size:12px;line-height:1.4;text-align:left;">${escapeHtml(meta)}</p>`
-      : "";
-    const headerHtml = (kickerHtml || coverTitle || metaHtml)
-      ? `<section style="box-sizing:border-box;width:100%;margin:0;padding:48px 20px 36px;background-color:#2a2a2a;color:#ffffff;text-align:left;">${kickerHtml}${coverTitle}${metaHtml}</section>`
-      : "";
-    html = `<section style="box-sizing:border-box;width:100%;max-width:100%;margin:0;padding:0;background-color:${state.pageColor};color:${state.textColor};font-size:${state.fontSize}px;line-height:${state.lineHeight};text-align:left;">${headerHtml}<section style="box-sizing:border-box;width:100%;margin:0;padding:36px 4px 40px;background-color:${state.pageColor};color:${state.textColor};text-align:left;">${bodyHtml}</section></section>`;
-  }
   if (lockBrandColor?.checked) html = applyDataNoDark(html);
   html = stripLogicalTextAlign(html);
   const copyImage = globalThis.YoocoCopyImage;

@@ -10,22 +10,35 @@
   right: 18px;
   bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   z-index: 70;
-  min-width: 52px;
-  min-height: 52px;
-  padding: 0 16px;
+  width: 64px;
+  height: 64px;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
-  background: var(--site-accent, #A63A2B);
-  color: var(--site-accent-ink, #F3ECDD);
-  box-shadow: 0 10px 24px rgba(33, 26, 18, 0.22);
-  font: 600 14px/1 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
   cursor: pointer;
 }
 
-.yooco-feedback-fab:hover { background: var(--site-accent-hover, #B94434); }
+.yooco-feedback-orb {
+  display: block;
+  width: 64px;
+  height: 64px;
+  overflow: visible;
+  filter: drop-shadow(0 0 10px rgba(150, 235, 190, 0.85)) drop-shadow(0 0 22px rgba(90, 214, 210, 0.45));
+}
+
+.yooco-feedback-eyes {
+  transition: transform 80ms linear;
+}
+
 .yooco-feedback-fab:focus-visible {
-  outline: 2px solid var(--site-focus, rgba(166, 58, 43, 0.35));
-  outline-offset: 3px;
+  outline: 2px solid rgba(90, 214, 210, 0.7);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yooco-feedback-eyes { transition: none; }
 }
 
 .yooco-feedback-mask {
@@ -38,7 +51,7 @@
 .yooco-feedback-panel {
   position: fixed;
   right: 18px;
-  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(94px + env(safe-area-inset-bottom, 0px));
   z-index: 72;
   width: min(360px, calc(100vw - 28px));
   padding: 16px;
@@ -146,7 +159,7 @@ html:has(.ol-dock) .yooco-feedback-fab {
   bottom: calc(78px + env(safe-area-inset-bottom, 0px));
 }
 html:has(.ol-dock) .yooco-feedback-panel {
-  bottom: calc(142px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(154px + env(safe-area-inset-bottom, 0px));
 }
 
 @media (max-width: 720px) {

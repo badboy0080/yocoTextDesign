@@ -4,13 +4,37 @@
   if (document.documentElement.classList.contains("studio-embedded")) return;
   window.__yoocoFeedbackMounted = true;
 
+  /* 鼠标离按钮中心不超过这么多像素，眼睛才跟着走。按钮大约 64px，这个范围大约再往外一圈。 */
+  const FOLLOW_RANGE = 120;
+  const EYE_SHIFT = 8;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
   const fab = document.createElement("button");
   fab.type = "button";
   fab.className = "yooco-feedback-fab";
   fab.id = "yoocoFeedbackButton";
-  fab.textContent = "反馈";
+  fab.setAttribute("aria-label", "反馈");
   fab.setAttribute("aria-haspopup", "dialog");
   fab.setAttribute("aria-expanded", "false");
+  fab.innerHTML = [
+    '<svg class="yooco-feedback-orb" viewBox="0 0 64 64" aria-hidden="true">',
+    "<defs>",
+    '<radialGradient id="yoocoFeedbackGlow" cx="36%" cy="40%" r="58%">',
+    '<stop offset="0%" stop-color="#e8f56c"/>',
+    '<stop offset="36%" stop-color="#9aee96"/>',
+    '<stop offset="68%" stop-color="#4fd4d8"/>',
+    '<stop offset="100%" stop-color="#c5f7ee"/>',
+    "</radialGradient>",
+    '<filter id="yoocoFeedbackSoft" x="-45%" y="-45%" width="190%" height="190%">',
+    '<feGaussianBlur stdDeviation="1.35"/>',
+    "</filter>",
+    "</defs>",
+    '<circle cx="32" cy="32" r="24" fill="url(#yoocoFeedbackGlow)" filter="url(#yoocoFeedbackSoft)"/>',
+    '<g class="yooco-feedback-eyes" id="yoocoFeedbackEyes">',
+    '<ellipse cx="25.4" cy="31" rx="4.1" ry="7.8" fill="#0c0c0c"/>',
+    '<ellipse cx="38.6" cy="31" rx="4.1" ry="7.8" fill="#0c0c0c"/>',
+    "</g></svg>",
+  ].join("");
 
   const mask = document.createElement("div");
   mask.className = "yooco-feedback-mask";
@@ -50,6 +74,7 @@
   const fileNameEl = panel.querySelector("#yoocoFeedbackFileName");
   const statusEl = panel.querySelector("#yoocoFeedbackStatus");
   const submitEl = panel.querySelector("#yoocoFeedbackSubmit");
+  const eyesEl = fab.querySelector("#yoocoFeedbackEyes");
 
   function paintFileName() {
     const file = imageEl.files && imageEl.files[0] ? imageEl.files[0] : null;
@@ -66,6 +91,42 @@
   function setStatus(message) {
     statusEl.textContent = message || "";
   }
+
+  function restEyes() {
+    eyesEl.setAttribute("transform", "translate(0 0)");
+    fab.dataset.looking = "center";
+  }
+
+  function followPointer(event) {
+    if (reduceMotion.matches) {
+      restEyes();
+      return;
+    }
+    const box = fab.getBoundingClientRect();
+    const cx = box.left + box.width / 2;
+    const cy = box.top + box.height / 2;
+    const dx = event.clientX - cx;
+    const dy = event.clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > FOLLOW_RANGE) {
+      restEyes();
+      return;
+    }
+    const reach = dist || 1;
+    const x = (dx / reach) * EYE_SHIFT;
+    const y = (dy / reach) * EYE_SHIFT;
+    eyesEl.setAttribute("transform", "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ")");
+    if (dx < -8) fab.dataset.looking = "left";
+    else if (dx > 8) fab.dataset.looking = "right";
+    else fab.dataset.looking = "center";
+  }
+
+  restEyes();
+  window.addEventListener("pointermove", followPointer, { passive: true });
+  document.documentElement.addEventListener("pointerleave", restEyes);
+  reduceMotion.addEventListener("change", function () {
+    if (reduceMotion.matches) restEyes();
+  });
 
   fab.addEventListener("click", function () {
     setOpen(panel.hidden);

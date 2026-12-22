@@ -119,9 +119,14 @@ export function AdminAccounts({ actorEmail }: { actorEmail: string }) {
               人工开通，不收款。等级只是标记。每日积分留空，就用全站每天 {siteDailyLimit} 积分。打开不限积分后，这个账号不扣积分，也能进这个后台。当前登录：{actorEmail}
             </p>
           </div>
-          <a className="admin-back" href="/studio.html">
-            回到工作台
-          </a>
+          <div className="admin-top-links">
+            <a className="admin-back" href="/admin/feedback">
+              用户反馈
+            </a>
+            <a className="admin-back" href="/studio.html">
+              回到工作台
+            </a>
+          </div>
         </header>
 
         <form className="admin-search" onSubmit={onSearch}>

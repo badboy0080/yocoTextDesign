@@ -10,22 +10,21 @@
   right: 18px;
   bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   z-index: 70;
-  width: 64px;
+  width: 80px;
   height: 64px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 0;
   background: transparent;
   box-shadow: none;
   cursor: pointer;
 }
 
-.yooco-feedback-orb {
+.yooco-feedback-mark {
   display: block;
-  width: 64px;
+  width: 80px;
   height: 64px;
   overflow: visible;
-  filter: drop-shadow(0 0 10px rgba(150, 235, 190, 0.85)) drop-shadow(0 0 22px rgba(90, 214, 210, 0.45));
 }
 
 .yooco-feedback-eyes {
@@ -33,7 +32,7 @@
 }
 
 .yooco-feedback-fab:focus-visible {
-  outline: 2px solid rgba(90, 214, 210, 0.7);
+  outline: 2px solid #ccff00;
   outline-offset: 4px;
 }
 

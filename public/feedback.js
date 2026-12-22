@@ -4,9 +4,10 @@
   if (document.documentElement.classList.contains("studio-embedded")) return;
   window.__yoocoFeedbackMounted = true;
 
-  /* 鼠标离按钮中心不超过这么多像素，眼睛才跟着走。按钮大约 64px，这个范围大约再往外一圈。 */
+  /* 鼠标离按钮中心不超过这么多像素，眼睛才跟着走。 */
   const FOLLOW_RANGE = 120;
-  const EYE_SHIFT = 8;
+  /* 眼睛按 logo 原尺寸画在 160×128 的气泡里。位移用同一套坐标，大约相当于屏幕上 6 像素。 */
+  const EYE_SHIFT = 12;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const fab = document.createElement("button");
@@ -16,23 +17,13 @@
   fab.setAttribute("aria-label", "反馈");
   fab.setAttribute("aria-haspopup", "dialog");
   fab.setAttribute("aria-expanded", "false");
+  /* 外形直接用 public/yooco-mark-lime.svg 的气泡路径。眼睛比上一版圆球上的小，比例跟 logo 一样：rx 7.5、ry 14。 */
   fab.innerHTML = [
-    '<svg class="yooco-feedback-orb" viewBox="0 0 64 64" aria-hidden="true">',
-    "<defs>",
-    '<radialGradient id="yoocoFeedbackGlow" cx="36%" cy="40%" r="58%">',
-    '<stop offset="0%" stop-color="#e8f56c"/>',
-    '<stop offset="36%" stop-color="#9aee96"/>',
-    '<stop offset="68%" stop-color="#4fd4d8"/>',
-    '<stop offset="100%" stop-color="#c5f7ee"/>',
-    "</radialGradient>",
-    '<filter id="yoocoFeedbackSoft" x="-45%" y="-45%" width="190%" height="190%">',
-    '<feGaussianBlur stdDeviation="1.35"/>',
-    "</filter>",
-    "</defs>",
-    '<circle cx="32" cy="32" r="24" fill="url(#yoocoFeedbackGlow)" filter="url(#yoocoFeedbackSoft)"/>',
-    '<g class="yooco-feedback-eyes" id="yoocoFeedbackEyes">',
-    '<ellipse cx="25.4" cy="31" rx="4.1" ry="7.8" fill="#0c0c0c"/>',
-    '<ellipse cx="38.6" cy="31" rx="4.1" ry="7.8" fill="#0c0c0c"/>',
+    '<svg class="yooco-feedback-mark" viewBox="0 0 160 128" aria-hidden="true">',
+    '<path d="M16 57 C16 24 41 11 78 11 C118 11 143 23 143 57 C143 82 128 101 103 112 C96 115 93 113 96 105 C100 92 90 93 77 94 C39 98 16 84 16 57Z" fill="#ccff00"/>',
+    '<g class="yooco-feedback-eyes" id="yoocoFeedbackEyes" fill="#000">',
+    '<ellipse cx="61" cy="57" rx="7.5" ry="14"/>',
+    '<ellipse cx="97" cy="57" rx="7.5" ry="14"/>',
     "</g></svg>",
   ].join("");
 

@@ -273,7 +273,7 @@ function selectIcons(list, maxCount) {
 function findClosingIndex(blocks) {
   for (let index = blocks.length - 1; index >= 0; index -= 1) {
     const block = blocks[index];
-    if (block.type === "divider" || block.type === "image") continue;
+    if (block.type === "divider" || block.type === "image" || block.type === "blank") continue;
     if (block.type !== "paragraph") return -1;
     const plain = stripPrefixes(block.text);
     const count = countable(plain);
@@ -296,7 +296,7 @@ function isCommentLine(text) {
 function findTrailingCommentItem(blocks) {
   for (let index = blocks.length - 1; index >= 0; index -= 1) {
     const block = blocks[index];
-    if (block.type === "divider" || block.type === "image") continue;
+    if (block.type === "divider" || block.type === "image" || block.type === "blank") continue;
     if (block.type !== "list" || !Array.isArray(block.items) || !block.items.length) return null;
     const itemIndex = block.items.length - 1;
     const plain = listPlain(block.items[itemIndex]);

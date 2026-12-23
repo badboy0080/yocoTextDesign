@@ -1153,7 +1153,7 @@ function renderVibeUI() {
 }
 
 function cleanMarkdown(value) {
-  return String(value)
+  return globalThis.YoocoArticleGaps?.normalizeArticleSource(value) ?? String(value)
     .replace(/\u00a0/g, " ")
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
@@ -1373,16 +1373,17 @@ function previewCaretHost() {
   return { host: saved.host, range: saved.range, type: saved.type };
 }
 
-function commitArticleMarkdown(next, status) {
+function commitArticleMarkdown(next, status, caret) {
   if (previewSyncTimer) {
     window.clearTimeout(previewSyncTimer);
     previewSyncTimer = 0;
   }
   sampleStaticActive = false;
-  articleSource = String(next || "").replace(/\n{3,}/g, "\n\n").trim();
+  articleSource = globalThis.YoocoArticleGaps?.normalizeArticleSource(next) ?? String(next || "").replace(/\n{3,}/g, "\n\n").trim();
   if (articleInput) articleInput.value = articleSource;
   persistArticleSource();
   render();
+  if (caret) restoreStructureCaret(caret);
   if (status) setStatus(status);
 }
 
@@ -1664,6 +1665,12 @@ function parseArticle(source) {
       );
       continue;
     }
+    if (globalThis.YoocoArticleGaps?.isBlankMarker(trimmed)) {
+      flushParagraph();
+      flushList();
+      blocks.push({ type: "blank" });
+      continue;
+    }
     if (!trimmed) {
       flushParagraph();
       flushList();
@@ -1867,6 +1874,7 @@ function getBlockText(block) {
     const text = (block.items || []).map((item) => [item.title, item.text].filter(Boolean).join(" ")).filter(Boolean).join(" ");
     return text || "三列要点";
   }
+  if (block.type === "blank") return "空行";
   return block.text || "内容分隔线";
 }
 
@@ -2457,17 +2465,17 @@ function renderBody() {
       const quoteMarked = islandMarkedText(item.text, quotePool);
       const quoteHtml = islandFillTags(inlineMarkdown(quoteMarked.text), quoteMarked.slots, false);
       const quoteClass = state.theme === "island" ? islandBlockClass("quote-card", item.className) : "quote-card";
-      if (state.showQuote) return `<aside class="${quoteClass}" data-type="quote" ${idx} contenteditable="${editable}"><strong>${escapeHtml(item.title || "引用")}</strong>${quoteHtml}</aside>`;
-      return `<p class="plain-quote" data-type="quote" ${idx} contenteditable="${editable}">${quoteHtml}</p>`;
+      if (state.showQuote) return `<aside class="${quoteClass}" data-type="quote" ${idx} contenteditable="false"><strong contenteditable="${editable}">${escapeHtml(item.title || "引用")}</strong><span class="block-text" contenteditable="${editable}">${quoteHtml}</span></aside>`;
+      return `<p class="plain-quote" data-type="quote" ${idx} contenteditable="false"><span class="block-text" contenteditable="${editable}">${quoteHtml}</span></p>`;
     }
     if (item.type === "card") {
       const cardPool = (item.tags || []).map((tag) => ({ ...tag }));
       const cardMarked = islandMarkedText(item.text, cardPool);
       const cardHtml = islandFillTags(inlineMarkdown(cardMarked.text), cardMarked.slots, false);
       const cardClass = state.theme === "island" ? islandBlockClass("content-card", item.className) : "content-card";
-      return `<aside class="${cardClass}" data-type="card" ${idx} contenteditable="${editable}"><strong>${escapeHtml(item.title || "重点提示")}</strong>${cardHtml}</aside>`;
+      return `<aside class="${cardClass}" data-type="card" ${idx} contenteditable="false"><strong contenteditable="${editable}">${escapeHtml(item.title || "重点提示")}</strong><span class="block-text" contenteditable="${editable}">${cardHtml}</span></aside>`;
     }
-    if (item.type === "highlightBox") return `<aside class="content-card highlight-box" data-type="highlightBox" ${idx} contenteditable="${editable}"><strong>${escapeHtml(item.title || "重点")}</strong>${inlineMarkdown(item.text)}</aside>`;
+    if (item.type === "highlightBox") return `<aside class="content-card highlight-box" data-type="highlightBox" ${idx} contenteditable="false"><strong contenteditable="${editable}">${escapeHtml(item.title || "重点")}</strong><span class="block-text" contenteditable="${editable}">${inlineMarkdown(item.text)}</span></aside>`;
     if (item.type === "header") {
       const title = escapeHtml(item.title || "标题");
       const sub = escapeHtml(item.sub || "");
@@ -2499,7 +2507,7 @@ function renderBody() {
         return `<p class="emoji-rule" data-type="divider" ${idx} contenteditable="false">${rule}</p>`;
       }
       if (isTextureTheme()) return renderTextureDivider(idx);
-      return `<hr class="article-divider" data-type="divider" ${idx} />`;
+      return `<div class="article-divider" data-type="divider" role="separator" ${idx} contenteditable="false"></div>`;
     }
     if (item.type === "image") {
       if (item.url) return `<figure class="article-image" data-type="image" data-url="${escapeHtml(item.url)}" ${idx}><img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt)}" loading="lazy" /><figcaption contenteditable="${editable}">${escapeHtml(item.alt || "文章配图")}</figcaption></figure>`;
@@ -2512,6 +2520,9 @@ function renderBody() {
     }
     if (item.type === "table") return renderTableMarkup(item, idx, editable);
     if (item.type === "code") return `<pre class="article-code" data-type="code" data-language="${escapeHtml(item.language || "code")}" ${idx}><code contenteditable="${editable}">${escapeHtml(item.text)}</code></pre>`;
+    if (item.type === "blank") {
+      return `<p class="slash-slot is-blank" data-slash-slot="1" data-blank="1" data-type="blank" ${idx} contenteditable="${editable}" spellcheck="false" data-placeholder="空行敲 / 插入" aria-label="空行，敲斜杠插入排版块"></p>`;
+    }
     if (item.type === "paragraph") {
       const paragraphTags = (item.tags || []).map((tag) => ({ ...tag }));
       const marked = islandMarkedText(item.text, paragraphTags);
@@ -2635,6 +2646,23 @@ function serializePreviewToMarkdown(replaceEl, replacement) {
   const htmlToMd = (node) => inlineNodeToMarkdown(node).replace(/\u00a0/g, " ").trim();
   const parts = [];
   [...articleBody.children].forEach((el) => {
+    if (el.dataset.blank || el.dataset.type === "blank") {
+      const marker = globalThis.YoocoArticleGaps?.blankMarker() || "<br>";
+      if (replaceEl && el === replaceEl) {
+        if (replacement) parts.push(replacement);
+        return;
+      }
+      const typed = (el.innerText || "").replace(/\u00a0/g, " ").replace(/\n/g, "").trim();
+      const query = globalThis.YoocoSlashCards?.lineSlashQuery(typed);
+      if (typed && query == null) parts.push(typed);
+      else parts.push(marker);
+      return;
+    }
+    if (el.dataset.transientEmpty) {
+      const typed = htmlToMd(el);
+      if (typed) parts.push(typed);
+      return;
+    }
     if (el.dataset.slashSlot) return;
     if (replaceEl && el === replaceEl) {
       if (replacement) parts.push(replacement);
@@ -4050,6 +4078,9 @@ function buildCopyHtml() {
       }
       return `<h3 style="${headingStyle(level)}">${headingPrefix(level)}${copyInlineMarkdown(item.text)}</h3>`;
     }
+    if (item.type === "blank") {
+      return globalThis.YoocoArticleGaps?.blankCopyHtml(textStyle) || `<p style="${textStyle}"><br></p>`;
+    }
     if (item.type === "paragraph") {
       const paragraphTags = (item.tags || []).map((tag) => ({ ...tag }));
       const marked = islandMarkedText(item.text, paragraphTags);
@@ -4272,6 +4303,7 @@ function buildCopyPlain(html) {
     if (item.type === "header") return [item.title, item.sub, "头图"].filter(Boolean).join("\n");
     if (item.type === "mediaGrid") return [item.alt || "图片格", item.text].filter(Boolean).join("\n");
     if (item.type === "pointGrid") return (item.items || []).map((entry) => [entry.title, entry.text].filter(Boolean).join("：")).filter(Boolean).join("\n");
+    if (item.type === "blank") return "\n";
     return item.text || "";
   }).filter(Boolean);
   const plain = [model.title, ...blocks].filter(Boolean).join("\n\n") || html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
@@ -4808,16 +4840,6 @@ document.addEventListener("paste", (event) => {
   if (!capturePreviewCaret()) return;
   handleRichTextPaste(event);
 });
-articleBody?.addEventListener("click", (event) => {
-  const link = event.target?.closest?.("a.inline-link");
-  if (!link || !articleBody.contains(link)) return;
-  const href = absoluteHttpUrl(link.getAttribute("href") || "");
-  if (!href) return;
-  const selected = window.getSelection();
-  if (selected && !selected.isCollapsed && selected.rangeCount && link.contains(selected.anchorNode)) return;
-  event.preventDefault();
-  window.open(href, "_blank", "noopener,noreferrer");
-});
 articleInput?.addEventListener("input", () => {
   articleTitleOverride = "";
   applyArticleSource(false);
@@ -4883,20 +4905,17 @@ articleTitle.addEventListener("input", () => {
 });
 articleBody.addEventListener("input", (event) => {
   refreshSmartGridEmpty(event.target);
+  if (!event.target?.closest?.("[data-slash-slot]")) disarmStructureUndo();
   if (handleSlashInput(event)) return;
   window.clearTimeout(previewSyncTimer);
   previewSyncTimer = window.setTimeout(() => { previewSyncTimer = 0; syncPreviewEdits(); }, 200);
 });
 articleBody.addEventListener("keydown", (event) => {
   if (slashMenuKeydown(event)) return;
-  const slot = event.target.closest?.("[data-slash-slot]");
-  if (!slot || event.key !== "Enter") return;
-  event.preventDefault();
-  const text = slotPlainText(slot);
-  const api = globalThis.YoocoSlashCards;
-  if (!text || !api || api.lineSlashQuery(text) != null) return;
-  commitSlotParagraph(text);
+  if (event.key === "Enter") handlePreviewEnter(event);
 });
+articleBody.addEventListener("mousedown", handleAtomMouseDown, true);
+articleBody.addEventListener("click", handleAtomClick, true);
 articleBody.addEventListener("focusout", (event) => {
   const field = event.target.closest?.("[data-media-text], [data-point-title], [data-point-body], [data-media-alt]");
   if (field && !editablePlain(field)) field.innerHTML = "";
@@ -5004,10 +5023,15 @@ document.addEventListener("pointerdown", (event) => {
   if (blockTypeMenu && !blockTypeMenu.hidden && !blockTypeMenu.contains(event.target)) hideBlockTypeMenu();
   if (slashMenu && !slashMenu.hidden && !slashMenu.contains(event.target)) hideSlashMenu();
   if (mediaMenu && !mediaMenu.hidden && !mediaMenu.contains(event.target) && !event.target.closest?.("[data-media-action='pick']")) hideMediaMenu();
+  const selected = articleBody?.querySelector(".is-atom-selected");
+  if (selected && !selected.contains(event.target)) clearAtomSelection();
 });
 
 document.addEventListener("keydown", (event) => {
+  if (handleStructureUndo(event)) return;
+  if (handleAtomDelete(event)) return;
   if (event.key === "Escape") {
+    clearAtomSelection();
     hideBlockTypeMenu();
     hideBlockStylePanel(true);
     hideSlashMenu();
@@ -5201,12 +5225,15 @@ function handleSlashInput(event) {
     refreshSlashSlot(slot);
     const text = slotPlainText(slot);
     const query = api.lineSlashQuery(text);
+    const mode = slot.dataset.blank ? "replace" : "append";
     if (query == null) {
-      if (slashMenuState?.mode === "append") hideSlashMenu();
+      if (slashMenuState?.mode === "append" || (slashMenuState?.mode === "replace" && slashMenuState.block === slot)) hideSlashMenu();
       return true;
     }
-    const keep = slashMenuState?.mode === "append" && slashMenuState.query === query ? slashMenuState.active : 0;
-    showSlashMenu({ mode: "append", query, anchor: slot, block: null, active: keep });
+    const keep = slashMenuState?.mode === mode && slashMenuState.query === query && (mode === "append" || slashMenuState.block === slot)
+      ? slashMenuState.active
+      : 0;
+    showSlashMenu({ mode, query, anchor: slot, block: slot.dataset.blank ? slot : null, active: keep });
     return true;
   }
   const block = event.target.closest?.("[data-type='paragraph']");
@@ -5227,12 +5254,384 @@ function handleSlashInput(event) {
   return false;
 }
 
+function gapsApi() {
+  return globalThis.YoocoArticleGaps;
+}
+
+function previewBlocks() {
+  if (!articleBody) return [];
+  return [...articleBody.children].filter((el) => {
+    if (el.dataset.slashSlot && !el.dataset.blank) return false;
+    if (el.dataset.type === "toc" || el.dataset.type === "signature") return false;
+    return Boolean(el.dataset.type || el.dataset.blank);
+  });
+}
+
+function focusAtTextOffset(el, offset) {
+  const editable = editableInside(el);
+  if (!editable) return;
+  const walker = document.createTreeWalker(editable, NodeFilter.SHOW_TEXT);
+  let remaining = Math.max(0, offset);
+  let node = walker.nextNode();
+  while (node) {
+    const len = (node.textContent || "").length;
+    if (remaining <= len) {
+      const range = document.createRange();
+      range.setStart(node, remaining);
+      range.collapse(true);
+      const selection = window.getSelection();
+      if (!selection) return;
+      selection.removeAllRanges();
+      selection.addRange(range);
+      editable.focus();
+      return;
+    }
+    remaining -= len;
+    node = walker.nextNode();
+  }
+  focusBlockEdge(editable, true);
+}
+
+function restoreStructureCaret(caret) {
+  if (!caret || caret.blockIndex == null || !articleBody) return;
+  const blocks = previewBlocks();
+  const el = blocks[caret.blockIndex] || blocks[blocks.length - 1];
+  if (!el) return;
+  if (Number.isInteger(caret.textOffset)) {
+    focusAtTextOffset(el, caret.textOffset);
+    return;
+  }
+  const editable = editableInside(el);
+  if (editable?.matches?.("[contenteditable='true']")) {
+    focusBlockEdge(el, Boolean(caret.atEnd));
+    return;
+  }
+  if (!el.hasAttribute("tabindex")) el.tabIndex = -1;
+  el.focus();
+}
+
+let structurePast = [];
+let structureFuture = [];
+let structureUndoArmed = false;
+
+function rememberStructure() {
+  structurePast.push(articleSource);
+  if (structurePast.length > 40) structurePast.shift();
+  structureFuture = [];
+  structureUndoArmed = true;
+}
+
+function disarmStructureUndo() {
+  structureUndoArmed = false;
+  structurePast = [];
+  structureFuture = [];
+}
+
+function handleStructureUndo(event) {
+  if (!(event.metaKey || event.ctrlKey) || event.altKey) return false;
+  const key = event.key.toLowerCase();
+  const redo = (key === "z" && event.shiftKey) || key === "y";
+  const undo = key === "z" && !event.shiftKey;
+  if (!undo && !redo) return false;
+  if (!structureUndoArmed) return false;
+  if (event.target?.closest?.("textarea, input")) return false;
+  if (undo) {
+    if (!structurePast.length) return false;
+    event.preventDefault();
+    const current = articleSource;
+    const previous = structurePast.pop();
+    structureFuture.push(current);
+    commitArticleMarkdown(previous, "已撤销。");
+    structureUndoArmed = structurePast.length > 0;
+    return true;
+  }
+  if (!structureFuture.length) return false;
+  event.preventDefault();
+  const current = articleSource;
+  const next = structureFuture.pop();
+  structurePast.push(current);
+  commitArticleMarkdown(next, "已重做。");
+  structureUndoArmed = true;
+  return true;
+}
+
+function clearAtomSelection() {
+  articleBody?.querySelectorAll(".is-atom-selected").forEach((el) => el.classList.remove("is-atom-selected"));
+}
+
+function selectAtom(el) {
+  if (!el) return;
+  clearAtomSelection();
+  el.classList.add("is-atom-selected");
+  if (!el.hasAttribute("tabindex")) el.tabIndex = -1;
+  window.getSelection()?.removeAllRanges();
+  el.focus();
+}
+
+function linkIsAlone(link) {
+  const block = link.closest("[data-type='paragraph'], [data-type='lead']");
+  if (!block) return false;
+  const clone = block.cloneNode(true);
+  clone.querySelectorAll("a.inline-link").forEach((node) => node.remove());
+  return !(clone.innerText || "").replace(/\u00a0/g, " ").trim();
+}
+
+function removePreviewBlock(block, key) {
+  if (!block || !articleBody?.contains(block)) return;
+  const blocks = previewBlocks();
+  const index = blocks.indexOf(block);
+  const hasPrev = index > 0;
+  const hasNext = index >= 0 && index < blocks.length - 1;
+  const place = gapsApi()?.caretAfterRemoval(key, hasPrev, hasNext) || "start-next";
+  const caret = place === "end-prev"
+    ? { blockIndex: Math.max(0, index - 1), atEnd: true }
+    : place === "start-next"
+      ? { blockIndex: Math.max(0, index), atEnd: false }
+      : null;
+  articleSource = gapsApi()?.normalizeArticleSource(serializePreviewToMarkdown()) || serializePreviewToMarkdown();
+  rememberStructure();
+  clearAtomSelection();
+  commitArticleMarkdown(serializePreviewToMarkdown(block, ""), "已删除。没有调用优化，也不计积分。", caret);
+}
+
+function removeInlineLink(link) {
+  const block = link.closest("[data-type]");
+  if (!block) return;
+  const index = Math.max(0, previewBlocks().indexOf(block));
+  const range = document.createRange();
+  range.selectNodeContents(block);
+  range.setEndBefore(link);
+  const offset = range.toString().replace(/\u00a0/g, " ").replace(/\n/g, "").length;
+  articleSource = gapsApi()?.normalizeArticleSource(serializePreviewToMarkdown()) || serializePreviewToMarkdown();
+  rememberStructure();
+  clearAtomSelection();
+  link.remove();
+  commitArticleMarkdown(serializePreviewToMarkdown(), "已删除链接。没有调用优化，也不计积分。", {
+    blockIndex: index,
+    textOffset: offset,
+  });
+}
+
+function handleAtomDelete(event) {
+  const key = event.key;
+  if (key !== "Delete" && key !== "Backspace") return false;
+  if (event.metaKey || event.ctrlKey || event.altKey) return false;
+  if (event.target?.closest?.("textarea, input")) return false;
+  const selected = articleBody?.querySelector(".is-atom-selected");
+  if (selected && articleBody.contains(selected)) {
+    const link = selected.matches("a.inline-link") ? selected : null;
+    const block = link ? link.closest("[data-type]") : selected;
+    const decision = gapsApi()?.deleteAction({
+      key,
+      selected: link
+        ? { kind: "link", alone: linkIsAlone(link) }
+        : { kind: "block", type: block?.dataset.type || "" },
+    });
+    if (!decision || decision.action === "text" || decision.action === "none") return false;
+    event.preventDefault();
+    if (decision.action === "remove-link") removeInlineLink(link);
+    else removePreviewBlock(decision.action === "remove-line" ? link.closest("[data-type]") : block, key);
+    return true;
+  }
+  const slot = event.target?.closest?.("[data-blank]");
+  if (slot && articleBody.contains(slot) && !slotPlainText(slot)) {
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed) return false;
+    event.preventDefault();
+    removePreviewBlock(slot, key);
+    return true;
+  }
+  const transient = event.target?.closest?.("[data-transient-empty]");
+  if (transient && articleBody.contains(transient) && !(transient.innerText || "").replace(/\u00a0/g, " ").trim()) {
+    event.preventDefault();
+    const blocks = previewBlocks();
+    const index = blocks.indexOf(transient);
+    const previous = blocks[index - 1];
+    transient.remove();
+    if (previous) focusBlockEdge(previous, true);
+    return true;
+  }
+  return false;
+}
+
+function blockLooksEmpty(el) {
+  return !(el?.innerText || "").replace(/\u00a0/g, " ").trim();
+}
+
+function insertStoredBlank(el) {
+  const marker = gapsApi()?.blankMarker() || "<br>";
+  let markdown = "";
+  let caretIndex = 0;
+  if (el?.dataset.blank || el?.dataset.type === "blank") {
+    const index = previewBlocks().indexOf(el);
+    articleSource = gapsApi()?.normalizeArticleSource(serializePreviewToMarkdown()) || serializePreviewToMarkdown();
+    rememberStructure();
+    markdown = serializePreviewToMarkdown(el, `${marker}\n\n${marker}`);
+    caretIndex = index + 1;
+  } else if (el?.dataset.transientEmpty || ((el?.dataset.type === "paragraph" || el?.dataset.type === "lead") && blockLooksEmpty(el))) {
+    const index = previewBlocks().indexOf(el);
+    articleSource = gapsApi()?.normalizeArticleSource(serializePreviewToMarkdown()) || serializePreviewToMarkdown();
+    rememberStructure();
+    el.dataset.blank = "1";
+    el.dataset.type = "blank";
+    delete el.dataset.transientEmpty;
+    markdown = serializePreviewToMarkdown();
+    caretIndex = Math.max(0, index);
+  } else if (el?.dataset.slashSlot) {
+    const base = gapsApi()?.normalizeArticleSource(serializePreviewToMarkdown()) || serializePreviewToMarkdown();
+    articleSource = base;
+    rememberStructure();
+    markdown = base ? `${base}\n\n${marker}` : marker;
+    caretIndex = previewBlocks().length;
+  } else {
+    return;
+  }
+  commitArticleMarkdown(markdown, "已插入空行。没有调用优化，也不计积分。", { blockIndex: caretIndex, atEnd: false });
+}
+
+function splitParagraphOnEnter(block) {
+  const selection = window.getSelection();
+  if (!selection?.rangeCount || !block.contains(selection.getRangeAt(0).startContainer)) return false;
+  const split = splitEditableMarkdown(block, selection.getRangeAt(0));
+  const left = split.before.trim();
+  const right = split.after.trim();
+  if (left && right) {
+    const index = previewBlocks().indexOf(block);
+    const live = gapsApi()?.normalizeArticleSource(serializePreviewToMarkdown()) || serializePreviewToMarkdown();
+    articleSource = live;
+    rememberStructure();
+    commitArticleMarkdown(
+      serializePreviewToMarkdown(block, `${left}\n\n${right}`),
+      "已分段。没有调用优化，也不计积分。",
+      { blockIndex: index + 1, atEnd: false },
+    );
+    return true;
+  }
+  const empty = document.createElement("p");
+  empty.dataset.type = block.dataset.type === "lead" ? "lead" : "paragraph";
+  empty.dataset.transientEmpty = "1";
+  empty.contentEditable = "true";
+  empty.spellcheck = false;
+  if (!left) block.before(empty);
+  else block.after(empty);
+  focusBlockEdge(empty, false);
+  return true;
+}
+
+function handlePreviewEnter(event) {
+  if (event.key !== "Enter" || event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) return false;
+  if (event.isComposing || event.keyCode === 229) return false;
+  const gaps = gapsApi();
+  if (!gaps || !articleBody) return false;
+  const slot = event.target?.closest?.("[data-slash-slot]");
+  if (slot && articleBody.contains(slot)) {
+    const text = slotPlainText(slot);
+    const query = globalThis.YoocoSlashCards?.lineSlashQuery(text);
+    const action = gaps.enterAction({ kind: slot.dataset.blank ? "blank" : "slot", text, slashQuery: query });
+    if (action === "ignore") {
+      event.preventDefault();
+      return true;
+    }
+    if (action === "commit-text") {
+      event.preventDefault();
+      if (slot.dataset.blank) {
+        rememberStructure();
+        commitArticleMarkdown(serializePreviewToMarkdown(slot, text), "已在预览里加上一段。没有调用优化，也不计积分。");
+      } else commitSlotParagraph(text);
+      return true;
+    }
+    if (action === "insert-blank") {
+      event.preventDefault();
+      insertStoredBlank(slot);
+      return true;
+    }
+  }
+  const block = event.target?.closest?.("[data-type='paragraph'], [data-type='lead']");
+  if (!block || !articleBody.contains(block)) return false;
+  const text = (block.innerText || "").replace(/\u00a0/g, " ").replace(/\n/g, "").trim();
+  const action = gaps.enterAction({ kind: block.dataset.type === "lead" ? "lead" : "paragraph", text });
+  if (previewSyncTimer) {
+    window.clearTimeout(previewSyncTimer);
+    previewSyncTimer = 0;
+  }
+  if (action === "split") {
+    event.preventDefault();
+    splitParagraphOnEnter(block);
+    return true;
+  }
+  if (action === "insert-blank") {
+    event.preventDefault();
+    insertStoredBlank(block);
+    return true;
+  }
+  return false;
+}
+
+let atomPickedOnPointer = false;
+
+function atomTargetFromEvent(event) {
+  if (!articleBody || event.button !== 0) return null;
+  if (event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return null;
+  const link = event.target?.closest?.("a.inline-link");
+  if (link && articleBody.contains(link)) return { kind: "link", el: link };
+  if (event.target?.closest?.("button, input, textarea, label")) return null;
+  const block = event.target?.closest?.("[data-type]");
+  if (!block || !articleBody.contains(block) || !gapsApi()?.isAtomType(block.dataset.type)) return null;
+  return { kind: "block", el: block };
+}
+
+function handleAtomMouseDown(event) {
+  const hit = atomTargetFromEvent(event);
+  if (!hit) return;
+  const onText = Boolean(event.target?.closest?.("[contenteditable='true']"));
+  if (hit.el.classList.contains("is-atom-selected") && onText) {
+    clearAtomSelection();
+    return;
+  }
+  event.preventDefault();
+  event.stopPropagation();
+  atomPickedOnPointer = true;
+  selectAtom(hit.el);
+}
+
+function handleAtomClick(event) {
+  const hit = atomTargetFromEvent(event);
+  if (!hit) {
+    if (!event.target?.closest?.(".is-atom-selected")) clearAtomSelection();
+    return;
+  }
+  if (atomPickedOnPointer) {
+    atomPickedOnPointer = false;
+    event.preventDefault();
+    event.stopPropagation();
+    return;
+  }
+  const onText = Boolean(event.target?.closest?.("[contenteditable='true']"));
+  if (hit.kind === "link" && hit.el.classList.contains("is-atom-selected")) {
+    const picked = window.getSelection();
+    if (picked && !picked.isCollapsed && hit.el.contains(picked.anchorNode)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const href = absoluteHttpUrl(hit.el.getAttribute("href") || "");
+    if (href) window.open(href, "_blank", "noopener,noreferrer");
+    return;
+  }
+  if (hit.el.classList.contains("is-atom-selected") && onText) {
+    clearAtomSelection();
+    return;
+  }
+  event.preventDefault();
+  event.stopPropagation();
+  selectAtom(hit.el);
+}
+
 function commitSlotParagraph(text) {
   const clean = String(text || "").trim();
   if (!clean) return;
   flushPendingPreviewEdits();
+  rememberStructure();
   const base = articleSource.trim();
-  articleSource = base ? `${base}\n\n${clean}` : clean;
+  articleSource = globalThis.YoocoArticleGaps?.normalizeArticleSource(base ? `${base}\n\n${clean}` : clean) || (base ? `${base}\n\n${clean}` : clean);
   if (articleInput) articleInput.value = articleSource;
   if (previewSyncTimer) {
     window.clearTimeout(previewSyncTimer);
@@ -5270,7 +5669,8 @@ function applySlashMarkdown(pending, markdown, status) {
     previewSyncTimer = 0;
   }
   sampleStaticActive = false;
-  articleSource = String(next || "").trim();
+  rememberStructure();
+  articleSource = globalThis.YoocoArticleGaps?.normalizeArticleSource(next) || String(next || "").trim();
   if (articleInput) articleInput.value = articleSource;
   persistArticleSource();
   selectEditorView(0);
@@ -5420,7 +5820,8 @@ function commitBlockMarkdown(blockEl, markdown) {
   }
   const next = serializePreviewToMarkdown(blockEl, markdown);
   sampleStaticActive = false;
-  articleSource = String(next || "").trim();
+  rememberStructure();
+  articleSource = globalThis.YoocoArticleGaps?.normalizeArticleSource(next) || String(next || "").trim();
   if (articleInput) articleInput.value = articleSource;
   persistArticleSource();
   render();

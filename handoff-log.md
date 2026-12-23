@@ -2,9 +2,19 @@
 
 ## 当前接手摘要
 
-文章中间空行，以及选中斜杠块后删除（2026-12-19，未合并、未部署）：已接到含 #125、#126 的 master。预览里这段还有字时，回车只分段；已经空的位置再按一次回车，插入一条空行。原文用单独一行 `<br>` 记住，复制到公众号是空段落。光标在空行上按退格会删掉它。点一下分隔、图片、引用框、重点框、图文头、双栏、三列、表格等整块，出现绿框，再按 Delete 或退格删掉；链接单独成行整段删，夹在句子里只删链接。没选中整块时 Delete 只删文字。删完可以 Ctrl+Z 撤销。字数统计和文档统计脚本都留着。`npm run check`（26 项）已通过。截图在 `docs/previews/blank-delete/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴，正式站没动。
+文章中间空行，以及选中斜杠块后删除（2026-12-23，未合并、未部署）：已接到含 #127、#128、#129 的 master。预览里这段还有字时，回车只分段；已经空的位置再按一次回车，插入一条空行。原文用单独一行 `<br>` 记住，复制到公众号是空段落。光标在空行上按退格会删掉它。点一下分隔、图片、引用框、重点框、图文头、双栏、三列、表格等整块，出现绿框，再按 Delete 或退格删掉；链接单独成行整段删，夹在句子里只删链接。没选中整块时 Delete 只删文字。删完可以 Ctrl+Z 撤销。说明页、反馈按钮都留着，墨封面没有加回来。`npm run check`（28 项）已通过。截图在 `docs/previews/blank-delete/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴，正式站没动。
 
-工作台文档统计（2026-12-18，预览 PR #126，未合并、未部署）：字数、字符数、阅读时长在文章纸面下面、底部「恢复 / 导出」那一条上面。右侧栏不再显示。只按原文框算，切视图不跳。复制稿不含这三项。`npm run check`（25 项）已通过。截图在 `docs/previews/doc-stats/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴。
+反馈按钮改成气泡 logo（2026-12-22，未合并、未部署）：右下角按钮外形改成 `public/yooco-mark-lime.svg` 的对话气泡路径，颜色平涂 `#ccff00`，去掉圆形和发光渐变。页头 logo 没改。眼睛改成和 logo 一样的比例：rx 7.5、ry 14。按钮宽 80、高 64，屏幕上眼睛大约宽 7.5、高 14 像素；上一版圆球上的眼睛是 rx 4.1、ry 7.8，屏幕上大约宽 8.2、高 15.6 像素。鼠标离按钮中心 120 像素以内眼睛跟随，离开后居中。点击仍打开原来的表单。减少动态效果时眼睛不跟随。表单、提交、上传、站长查看页没改。墨封面没有加回来。`npm run check`（27 项）已通过。截图在 `docs/previews/feedback/10` 到 `15`。没登录阿超的真实账号，没真调 DeepSeek，没扣积分。
+
+反馈按钮改成发光眼睛（2026-12-22，未合并、未部署）：右下角红底白字「反馈」换成附图那种发光圆球，左边偏黄绿、右边偏青，中间两只黑眼睛。网站原有 logo 是气泡，和附图不一致，所以按附图做。鼠标离按钮中心超过 120 像素时眼睛居中；进入这 120 像素后两只眼睛跟着鼠标方向走；离开后回到居中。点按钮仍打开原来的反馈表单。系统开了减少动态效果时眼睛不跟随，按钮仍能点开。表单、提交、图片上传、站长查看页没改。墨封面没有加回来。`npm run check`（27 项）已通过。截图在 `docs/previews/feedback/06` 到 `09`。没登录阿超的真实账号，没真调 DeepSeek，没扣积分。
+
+去掉墨封面并加上右下角反馈（2026-12-22，未合并、未部署）：#128 加进产品的「墨封面」已从主题列表、随机抽取、优化选主题、精品模板筛选和 MCP 名单拿掉。封面带结构和只服务于它的样式也去掉了。字数统计、说明页删掉「第一期不做」都还在。首页、工作台、精品模板等页面右下角有「反馈」。未登录也能提交文字或图片。文字和图片存在 `yooco-feedback`，图片不进文章图片库，也不能公开打开。站长登录后到 `/admin/feedback` 看。`npm run check`（27 项）已通过。截图在 `docs/previews/feedback/`。没登录阿超的真实账号，没真调 DeepSeek，没扣积分。
+
+工作台新增文章主题「墨封面」（2026-12-21，未合并、未部署）：主题列表能选到。选中后只有开头是深灰封面带，白标题在深色带上，正文仍是白底。复制稿开头也写进深色底。网站白天/黑夜外壳没改，文章纸色不跟外壳变。没把 Dope、Ghost 写进界面，没拷对方字体、图片或品牌。日期没有原文就不编。`npm run check`（26 项）已通过。截图在 `docs/previews/cover-theme/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴。
+
+说明页去掉「第一期不做」（2026-12-18，未合并、未部署）：`/mcp-guide` 末尾那一节（标题和两段正文）已删。开头「不做本地安装包」、领取钥匙里「第一期不允许未登录试用」仍留着。检查改成确认这一段不再出现。接到含文档统计的 master 后，`npm run check`（25 项）已通过。截图在 `docs/previews/mcp-guide/guide-day-no-phase1.png`、`guide-night-no-phase1.png`。没登录，没真调 DeepSeek，没扣积分。正式站还看得到这一段。
+
+工作台文档统计（2026-12-18，已合进 master `253ded5`，未部署）：字数、字符数、阅读时长在文章纸面下面、底部「恢复 / 导出」那一条上面。右侧栏不再显示。只按原文框算，切视图不跳。复制稿不含这三项。截图在 `docs/previews/doc-stats/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴。
 
 首页和工作台改版（2026-12-14，本地未部署）：首屏可拖动书本，书架可拖动翻页。导航上移，左右侧栏可收起，桌面空稿可直接粘贴。预览用 127.0.0.1:5317，截图、录屏、数据和原型对比在 `output/playwright/yooco/index.html`。24 项检查、本地构建和 324 组复制对照已通过。未实贴公众号、未用真实手机。
 
@@ -265,40 +275,44 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 
 ## 最近 5 次工作记录
 
+### 2026-12-22 反馈按钮改成气泡 logo
+
+- 想做什么：阿超说 logo 不是正圆，眼睛也要小一点。继续改同一条分支、同一个 PR #129。不合并不部署。
+- 做成了什么：反馈按钮改用 `yooco-mark-lime.svg` 的气泡路径，平涂 `#ccff00`。眼睛改成 logo 比例 rx 7.5、ry 14。跟随范围仍是 120 像素。页头 logo、表单、提交、上传、站长查看页没改。墨封面没有加回来。
+- 改了哪些文件：`public/feedback.js`、`public/feedback.css`、`components/feedback-mount.tsx`、`public/studio.html`、`scripts/check-feedback.js`、`docs/previews/feedback/10` 到 `15`、`handoff-log.md`、`handoff-archive.md`。
+- 如何验证：`npm run check` 27 项通过。放大图能看到气泡、尾巴和小眼睛。远处居中，靠近左侧看左，靠近右侧看右，点击打开原来的表单。对比图里按钮和页头 logo 外形一致。没登录阿超的真实账号，没真调 DeepSeek，没扣积分。
+- 待办/风险：还没合并，还没部署。
+
+### 2026-12-22 反馈按钮改成发光眼睛
+
+- 想做什么：阿超看了 PR #129 的反馈按钮，要求改成附图里的发光圆球，眼睛在鼠标靠近时跟随。继续改同一条分支、同一个 PR。不合并不部署。
+- 做成了什么：右下角按钮换成发光圆球和两只黑眼睛。触发范围是按钮中心外 120 像素。远处眼睛居中，靠近后跟着看，离开后回到居中。点击仍打开原来的表单。减少动态效果时眼睛不动，按钮仍能点开。表单、提交、上传、站长查看页没改。墨封面没有加回来。
+- 改了哪些文件：`public/feedback.js`、`public/feedback.css`、`components/feedback-mount.tsx`、`public/studio.html`、`scripts/check-feedback.js`、`docs/previews/feedback/06-eyes-center.png`、`06-eyes-center-button.png`、`07-eyes-left.png`、`07-eyes-left-button.png`、`08-eyes-right.png`、`08-eyes-right-button.png`、`09-form-still-opens.png`、`handoff-log.md`、`handoff-archive.md`。
+- 如何验证：`npm run check` 27 项通过。本地首页：鼠标在远处眼睛居中；靠近左侧眼睛看左；靠近右侧眼睛看右；离开 120 像素后回到居中；点击打开原来的表单。减少动态效果时眼睛不跟，表单仍能打开。工作台也挂上了同一颗按钮。没登录阿超的真实账号，没真调 DeepSeek，没扣积分。
+- 待办/风险：还没合并，还没部署。按钮比原来的红底字小，眼睛方向要凑近才看得清。
+
+### 2026-12-22 去掉墨封面并加上右下角反馈
+
+- 想做什么：从含 #128 的 master 开预览，去掉「墨封面」，并在主要页面右下角加反馈。未登录可提交文字或图片。站长能私下看。不合并不部署。
+- 做成了什么：墨封面从主题列表、随机、优化、精品模板筛选和 MCP 名单拿掉。反馈存在 `yooco-feedback`，图片不进文章图片库。站长登录后到 `/admin/feedback` 看。
+- 改了哪些文件：主题和检查相关文件、`lib/feedback-store.js`、反馈接口和查看页、`public/feedback.js`、`public/feedback.css`、`docs/previews/feedback/01` 到 `05`、`handoff-log.md`。
+- 如何验证：当时 `npm run check` 27 项通过。首页能打开表单并提交。未登录读站长接口会被拒绝。没登录阿超的真实账号，没真调 DeepSeek，没扣积分。
+- 待办/风险：当时按钮还是红底白字。后来按附图改成了发光眼睛。还没合并，还没部署。
+
+### 2026-12-18 说明页去掉「第一期不做」
+
+- 想做什么：从 `/mcp-guide` 删掉末尾「第一期不做」整段。不改 MCP 接口、鉴权、积分和限流。只开预览 PR，不合并不部署。
+- 做成了什么：说明页末尾那一节（标题和两段正文）删掉，后面没有空标题或空卡片。开头「不做本地安装包」和领取钥匙里「第一期不允许未登录试用」留着。检查改成确认这一段不再出现在说明页上。文档统计已在 master，这次只合上交接日志，统计本身没改。
+- 改了哪些文件：`app/mcp-guide/page.tsx`、`scripts/check-mcp.js`、`docs/previews/mcp-guide/guide-day-no-phase1.png`、`docs/previews/mcp-guide/guide-night-no-phase1.png`、`handoff-log.md`、`handoff-archive.md`。
+- 如何验证：接到 master 后 `npm run check` 25 项通过。本地打开 `/mcp-guide`，白天整页和黑夜底部都停在「可以调用的工具」和页脚，没有「第一期不做」。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：还没合并，还没部署。正式站 https://www.yoooco.com/mcp-guide 仍看得到这一段。
+
 ### 2026-12-18 工作台文档统计
 
 - 想做什么：给作者看字数、字符数、阅读时长。先放在右侧栏底部，阿超接着要求挪到文章纸面下面。复制稿里不要出现。只开预览 PR。
 - 做成了什么：三项在文章区域下面、底部「恢复 / 导出 / 导入」上面，居中一行。右侧栏不再显示。数字只读原文框，切视图不会跳。
 - 改了哪些文件：`public/doc-stats.js`、`public/studio.html`、`public/studio-workspace.css`、`scripts/check-doc-stats.js`、`docs/previews/doc-stats/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
-- 如何验证：`npm run check` 25 项通过。本机工作台：空稿 0 / 0 / 0秒；试用示例 1007 / 1220 / 2分31秒；文末加一句后 1015 / 1229 / 2分32秒，切回排版结果仍是这组。复制稿的 HTML 和纯文本都没有这三项。截图在 `docs/previews/doc-stats/`。没登录，没真调 DeepSeek，没扣积分。
-- 待办/风险：没有贴进公众号后台。窄屏只看了样式，没有再截一张。正式站没动。
+- 如何验证：本机工作台：空稿 0 / 0 / 0秒；试用示例 1007 / 1220 / 2分31秒；文末加一句后 1015 / 1229 / 2分32秒，切回排版结果仍是这组。复制稿的 HTML 和纯文本都没有这三项。截图在 `docs/previews/doc-stats/`。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：已合进 master `253ded5`，没有部署。没有贴进公众号后台。窄屏只看了样式，没有再截一张。
 
-### 2026-12-14 首页纸书交互与工作台布局
 
-- 阿超希望减少说明、增强纸书真实感、优化工作台布局和编辑连续性，保留文章成品、接口和积分规则。
-- 落地限幅拖动、曲面翻页和精简样稿选集。工作台主操作并排，两侧可收起，改字后快速切样式不丢字，贴图上传期间换主题仍核对位置。
-- 首页改动在 `app/home-landing.tsx`、`app/home-{book,turn}.css` 和 `components/home-{showcase,parallax,flip-book}.tsx`，工作台在 `public/studio.html`、`public/studio-workspace.css`、`public/app.js`、`public/preview-outline.js`。另更新首页动效检查、交接和复盘。
-- Ego 和 Chrome 复测 1440、1280、390、日夜及减少动效。1280 宽中央区由 540 增至 804，1440 由 700 增至 940。24 项脚本、类型检查、改动的首页文件静态检查和本地构建通过。18 主题 × 3 屏宽 × 6 状态复制稿一致。
-- 模型、上传和剪贴板用本地模拟。录屏时帧间隔中位数仍为 16.7 毫秒，拖动和工作台部分慢帧耗时增加。未测真机、Safari 和公众号后台。未部署。
-
-### 2026-12-13 首页和工作台优化提示词
-
-- 目标是用 pstack:sharpen 把书的真实感、拖动手感、界面减字和工作台布局写成可验证的任务。
-- 对照代码及已有截图，确认首屏跟随鼠标倾斜、书架按键翻页和空稿指引位置冲突。提示词要求实测后推荐方案，审美偏好留给阿超。
-- 只写了 `docs/design/home-studio-prompt.md` 并更新两份交接日志。未改页面、未实测手感、未部署。
-
-### 2026-12-10 粘贴图片落到光标处
-
-- 想做什么：在已排版的文章里，光标放在一段文字中间或两段之间，Ctrl+V 一张图，图要出现在光标处，不要出现在文章底部。复制到公众号的稿也要留在这个位置。只开预览 PR，不合并不部署。
-- 做成了什么：上传前先记下光标。选区在预览容器自己身上时，记成「两段之间」，插到上一段后面；没有上一段就插到开头。点在段间距时，把光标收到上一段末尾或下一段开头。焦点不在文章上、但选区还在文章里时，粘贴仍按这个光标处理。段落中间仍按光标把这一段拆开。
-- 改了哪些文件：`public/app.js`、`public/studio.html`、`scripts/check-insert-media.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`docs/previews/paste-caret/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
-- 如何验证：`npm run check` 23 项通过。无头浏览器里，光标放在第二段「银杏」后面，上传过程中清掉选区，图仍出现在这一句中间，第四段留在底部。选区直接落在预览容器上，以及点在两段之间的空白上再贴，图都在两段之间，不是文末。复制稿 img src 是 `https://www.yoooco.com/api/article-images/` 加 32 位编号，图的顺序和预览一致。截图在 `docs/previews/paste-caret/`。没登录，没真调 DeepSeek，没扣积分。
-- 待办/风险：没有在真实系统剪贴板上按 Ctrl+V（无头浏览器写图片剪贴板被拒绝）。没有贴进公众号后台。没有部署，正式站还读不到这些新图。
-
-### 2026-12-09 工作台插入图片和链接
-
-- 想做什么：在文章光标处贴图片，输入 `/` 插入图片和链接。本机图存到自己的图片库，复制稿用 yoooco.com 的 https 地址，不要再换成上传说明。只开预览 PR，不合并不部署。
-- 做成了什么：贴图按光标拆开这一段。斜杠菜单有「图片」和「链接」。本机图经 `/api/article-images` 存进 `yooco-article-images`，单张 2MB，同一地址每分钟 30 张、每天 200 张，编号是 32 位随机数。复制稿 img src 是 `https://www.yoooco.com/api/article-images/<编号>`。
-- 改了哪些文件：`public/app.js`、`public/slash-cards.js`、`public/copy-image.js`、`public/styles.css`、`public/studio.html`、`lib/article-images.js`、`app/api/article-images/`、`scripts/check-insert-media.js`、`scripts/check-article-images.js`、`scripts/check-slash-cards.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`docs/previews/insert-media/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
-- 如何验证：`npm run check` 22 项通过。本地贴图后预览能从自己的接口读出同一张图，复制稿 src 是正式站地址，没有 data、blob，也没有「请在公众号里上传这张原图」。没登录，没真调 DeepSeek，没扣积分。
-- 待办/风险：没有在微信公众号后台真贴，也没有部署，所以正式站还读不到这些图。热链图公众号仍可能下载失败。本地开发用缓存代替图片库，正式环境才写 EdgeOne Blob。

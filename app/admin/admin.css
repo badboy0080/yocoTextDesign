@@ -52,6 +52,29 @@
   white-space: nowrap;
 }
 
+.admin-top-links {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.admin-feedback-text {
+  margin: 10px 0 0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.admin-feedback-image {
+  margin: 12px 0 0;
+}
+
+.admin-feedback-image img {
+  display: block;
+  max-width: min(100%, 420px);
+  height: auto;
+  border-radius: 12px;
+}
+
 .admin-search {
   display: flex;
   gap: 8px;

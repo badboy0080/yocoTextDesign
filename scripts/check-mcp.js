@@ -72,12 +72,20 @@ for (const piece of [
   "1 积分",
   "结构化主题稿",
   "未登录试用",
-  "人味改写",
-  "历史稿",
-  "OAuth",
   "本地安装包",
 ]) {
   assert(guide.includes(piece), `说明页要写明：${piece}`);
+}
+for (const piece of [
+  "第一期不做",
+  "不做人味改写",
+  "不读历史稿",
+  "不做 OAuth",
+  "不提供本地安装包",
+  "额度如果存不上或读不出来",
+  "这里不能付款",
+]) {
+  assert(!guide.includes(piece), `说明页不要再出现：${piece}`);
 }
 assert(!existsSync(new URL("../app/mcp/page.tsx", import.meta.url)), "说明页不能占用 /mcp");
 assert(guide.includes("AgentPrompt"), "说明页要放上可复制提示词");
@@ -221,6 +229,7 @@ const returned = themeResponse.body.result.structuredContent.themes;
 assert(returned.find((theme) => theme.id === "mono")?.label === "素墨", "素墨标识要对");
 assert(returned.find((theme) => theme.id === "serene")?.label === "静山", "静山标识要对");
 assert(returned.find((theme) => theme.id === "island")?.label === "动森", "动森标识要对");
+assert(!returned.find((theme) => theme.id === "cover"), "不要再列出墨封面");
 
 const normalized = deps();
 const normalizeResponse = await readJson(await handleMcpHttp(post(rpc("tools/call", {

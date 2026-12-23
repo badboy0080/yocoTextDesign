@@ -96,7 +96,7 @@ if (!app.includes("enterAction(") || !app.includes("deleteAction(")) fail("回�
 if (!app.includes("is-atom-selected") || !app.includes("handleStructureUndo")) fail("选中整块或撤销没有接上");
 if (!css.includes(".is-atom-selected")) fail("选中框没有样式");
 const gapsAt = html.indexOf("article-gaps.js");
-const appAt = html.indexOf("app.js?v=blank-delete-v2");
+const appAt = html.indexOf("app.js?v=blank-delete-v3");
 if (gapsAt < 0 || appAt < 0 || gapsAt > appAt) fail("工作台没有先加载空行脚本");
 
 console.log("blank line and block delete ok");

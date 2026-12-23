@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { FeedbackMount } from "@/components/feedback-mount";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/site-seo";
 import { siteThemeBoot } from "@/lib/site-theme-boot-source";
@@ -24,7 +25,10 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: siteThemeBoot }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <FeedbackMount />
+      </body>
     </html>
   );
 }

@@ -1,5 +1,35 @@
 # 历史交接记录
 
+### 2026-12-14 首页纸书交互与工作台布局
+
+- 阿超希望减少说明、增强纸书真实感、优化工作台布局和编辑连续性，保留文章成品、接口和积分规则。
+- 落地限幅拖动、曲面翻页和精简样稿选集。工作台主操作并排，两侧可收起，改字后快速切样式不丢字，贴图上传期间换主题仍核对位置。
+- 首页改动在 `app/home-landing.tsx`、`app/home-{book,turn}.css` 和 `components/home-{showcase,parallax,flip-book}.tsx`，工作台在 `public/studio.html`、`public/studio-workspace.css`、`public/app.js`、`public/preview-outline.js`。另更新首页动效检查、交接和复盘。
+- Ego 和 Chrome 复测 1440、1280、390、日夜及减少动效。1280 宽中央区由 540 增至 804，1440 由 700 增至 940。24 项脚本、类型检查、改动的首页文件静态检查和本地构建通过。18 主题 × 3 屏宽 × 6 状态复制稿一致。
+- 模型、上传和剪贴板用本地模拟。录屏时帧间隔中位数仍为 16.7 毫秒，拖动和工作台部分慢帧耗时增加。未测真机、Safari 和公众号后台。未部署。
+
+### 2026-12-13 首页和工作台优化提示词
+
+- 目标是用 pstack:sharpen 把书的真实感、拖动手感、界面减字和工作台布局写成可验证的任务。
+- 对照代码及已有截图，确认首屏跟随鼠标倾斜、书架按键翻页和空稿指引位置冲突。提示词要求实测后推荐方案，审美偏好留给阿超。
+- 只写了 `docs/design/home-studio-prompt.md` 并更新两份交接日志。未改页面、未实测手感、未部署。
+
+### 2026-12-10 粘贴图片落到光标处
+
+- 想做什么：在已排版的文章里，光标放在一段文字中间或两段之间，Ctrl+V 一张图，图要出现在光标处，不要出现在文章底部。复制到公众号的稿也要留在这个位置。只开预览 PR，不合并不部署。
+- 做成了什么：上传前先记下光标。选区在预览容器自己身上时，记成「两段之间」，插到上一段后面；没有上一段就插到开头。点在段间距时，把光标收到上一段末尾或下一段开头。焦点不在文章上、但选区还在文章里时，粘贴仍按这个光标处理。段落中间仍按光标把这一段拆开。
+- 改了哪些文件：`public/app.js`、`public/studio.html`、`scripts/check-insert-media.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`docs/previews/paste-caret/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
+- 如何验证：`npm run check` 23 项通过。无头浏览器里，光标放在第二段「银杏」后面，上传过程中清掉选区，图仍出现在这一句中间，第四段留在底部。选区直接落在预览容器上，以及点在两段之间的空白上再贴，图都在两段之间，不是文末。复制稿 img src 是 `https://www.yoooco.com/api/article-images/` 加 32 位编号，图的顺序和预览一致。截图在 `docs/previews/paste-caret/`。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：没有在真实系统剪贴板上按 Ctrl+V（无头浏览器写图片剪贴板被拒绝）。没有贴进公众号后台。没有部署，正式站还读不到这些新图。
+
+### 2026-12-09 工作台插入图片和链接
+
+- 想做什么：在文章光标处贴图片，输入 `/` 插入图片和链接。本机图存到自己的图片库，复制稿用 yoooco.com 的 https 地址，不要再换成上传说明。只开预览 PR，不合并不部署。
+- 做成了什么：贴图按光标拆开这一段。斜杠菜单有「图片」和「链接」。本机图经 `/api/article-images` 存进 `yooco-article-images`，单张 2MB，同一地址每分钟 30 张、每天 200 张，编号是 32 位随机数。复制稿 img src 是 `https://www.yoooco.com/api/article-images/<编号>`。
+- 改了哪些文件：`public/app.js`、`public/slash-cards.js`、`public/copy-image.js`、`public/styles.css`、`public/studio.html`、`lib/article-images.js`、`app/api/article-images/`、`scripts/check-insert-media.js`、`scripts/check-article-images.js`、`scripts/check-slash-cards.js`、`scripts/check-deai-toolbar.js`、`scripts/check-mobile-layout.js`、`scripts/check-selection-popup.js`、`docs/previews/insert-media/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
+- 如何验证：`npm run check` 22 项通过。本地贴图后预览能从自己的接口读出同一张图，复制稿 src 是正式站地址，没有 data、blob，也没有「请在公众号里上传这张原图」。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：没有在微信公众号后台真贴，也没有部署，所以正式站还读不到这些图。热链图公众号仍可能下载失败。本地开发用缓存代替图片库，正式环境才写 EdgeOne Blob。
+
 ### 2026-12-05 记下模型 token
 
 - 想做什么：每次真正打到模型、回包里带了 usage，就把 prompt、completion、total 按北京时间的自然日记下。早上能报昨天用了多少 token。不编历史，不换算成钱。不合并不部署。

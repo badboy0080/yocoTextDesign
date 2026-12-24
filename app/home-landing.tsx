@@ -26,6 +26,7 @@ import { shiftStyle, useHomeParallax } from "@/components/home-parallax";
 import "./home.css";
 import "./home-shell.css";
 import "./home-book.css";
+import "../public/frosted-buttons.css";
 
 const STUDIO_URL = "/studio.html";
 

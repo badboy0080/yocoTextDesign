@@ -1,0 +1,37 @@
+{
+  "note": "指针靠左约 -8.36%，靠右约 +8.36%，离开按钮后清空。公式是 (x/width - 0.5) * 22。色斑改成偏右的几团椭圆后重新测过。",
+  "report": [
+    {
+      "page": "home",
+      "theme": "day",
+      "leftDrift": "-8.359999317233845%",
+      "rightDrift": "8.359999317233845%",
+      "cleared": ""
+    },
+    {
+      "page": "home",
+      "theme": "night",
+      "leftDrift": "-8.359999317233845%",
+      "rightDrift": "8.359999317233845%",
+      "cleared": ""
+    },
+    {
+      "page": "studio",
+      "theme": "day",
+      "leftDrift": "-8.360000610351562%",
+      "rightDrift": "8.359985351562498%",
+      "copyLeftDrift": "-8.359994346217105%",
+      "copyRightDrift": "8.359994346217105%",
+      "cleared": ""
+    },
+    {
+      "page": "studio",
+      "theme": "night",
+      "leftDrift": "-8.360000610351562%",
+      "rightDrift": "8.359985351562498%",
+      "copyLeftDrift": "-8.359994346217105%",
+      "copyRightDrift": "8.359994346217105%",
+      "cleared": ""
+    }
+  ]
+}

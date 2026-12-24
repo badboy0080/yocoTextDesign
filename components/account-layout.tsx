@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { AccountMenu } from "@/components/account-menu";
 import { SiteThemeSwitch } from "@/components/site-theme-switch";
 import "@/app/account.css";
+import "@/public/frosted-buttons.css";
 
 export function AccountLayout({
   children,

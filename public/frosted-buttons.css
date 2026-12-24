@@ -1,0 +1,422 @@
+/* 网站外壳按钮的磨砂材质。只改外壳按钮，不写进文章纸面和复制稿。 */
+
+html[data-site="day"],
+html:not([data-site]) {
+  --frost-secondary-fill: color-mix(in srgb, #FBF7EE 56%, transparent);
+  --frost-secondary-fill-hover: color-mix(in srgb, #FBF7EE 72%, transparent);
+  --frost-secondary-fill-press: color-mix(in srgb, #EDE5D4 82%, transparent);
+  --frost-secondary-solid: #FBF7EE;
+  --frost-secondary-solid-press: #EDE5D4;
+  --frost-secondary-ink: #211A12;
+  --frost-stroke: rgba(33, 26, 18, 0.16);
+  --frost-edge: rgba(255, 252, 245, 0.78);
+  --frost-shade: rgba(33, 26, 18, 0.1);
+  --liquid-brick: #A63A2B;
+  --liquid-clay: #C46A3A;
+  --liquid-amber: #D4A15A;
+  --liquid-apricot: #E8C39A;
+  --liquid-primary-opacity: 1;
+  --liquid-secondary-opacity: 1;
+}
+
+html[data-site="night"] {
+  --frost-secondary-fill: color-mix(in srgb, #1E1813 58%, transparent);
+  --frost-secondary-fill-hover: color-mix(in srgb, #262019 74%, transparent);
+  --frost-secondary-fill-press: color-mix(in srgb, #16120F 86%, transparent);
+  --frost-secondary-solid: #1E1813;
+  --frost-secondary-solid-press: #16120F;
+  --frost-secondary-ink: #F3ECDD;
+  --frost-stroke: rgba(243, 236, 221, 0.16);
+  --frost-edge: rgba(243, 236, 221, 0.28);
+  --frost-shade: rgba(0, 0, 0, 0.28);
+  --liquid-brick: #CC6B57;
+  --liquid-clay: #D4845A;
+  --liquid-amber: #E0B56A;
+  --liquid-apricot: #F0D0B0;
+  --liquid-primary-opacity: 1;
+  --liquid-secondary-opacity: 1;
+}
+
+html[data-site],
+html:not([data-site]) {
+  --frost-blur: 8px;
+  --frost-primary-fill: color-mix(in srgb, #A63A2B 78%, transparent);
+  --frost-primary-hover: color-mix(in srgb, #B94434 84%, transparent);
+  --frost-primary-press: color-mix(in srgb, #7E2C20 90%, transparent);
+  --frost-primary-solid: #A63A2B;
+  --frost-primary-solid-press: #7E2C20;
+  --frost-primary-ink: #F3ECDD;
+  --frost-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='72' height='72' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+
+.ol-home .ol-primary,
+.ol-home .ol-dock .ol-primary,
+html[data-site] .preview-header .ai-button,
+.account-app.is-obsidian .account-primary-button,
+html[data-site] .work-btn-primary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #F3ECDD 34%, transparent);
+  background: var(--frost-primary-fill);
+  color: var(--frost-primary-ink);
+  box-shadow:
+    inset 0 1px 0 var(--frost-edge),
+    inset 0 -1px 0 var(--frost-shade);
+  -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(1.08);
+  backdrop-filter: blur(var(--frost-blur)) saturate(1.08);
+}
+
+.ol-home .ol-login,
+.ol-home .ol-upload,
+.ol-home .ol-secondary,
+html[data-site] .studio-login,
+html[data-site] .tool-menu-button,
+html[data-site] .preview-header .copy-button,
+html[data-site] .preview-empty-try,
+html[data-site] .preview-header .phone-preview-toggle,
+html[data-site] .preview-header .preview-tool-button,
+html[data-site] .preview-footer-files .ghost-button,
+.account-app.is-obsidian .account-secondary-button,
+.account-app.is-obsidian .auth-code-button,
+.account-app.is-obsidian .account-nav a[href="/login"],
+html[data-site] .work-btn:not(.work-btn-primary) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid var(--frost-stroke);
+  background: var(--frost-secondary-fill);
+  color: var(--frost-secondary-ink);
+  box-shadow:
+    inset 0 1px 0 var(--frost-edge),
+    inset 0 -1px 0 var(--frost-shade);
+  -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(1.06);
+  backdrop-filter: blur(var(--frost-blur)) saturate(1.06);
+}
+
+.ol-home .ol-primary::after,
+.ol-home .ol-dock .ol-primary::after,
+html[data-site] .preview-header .ai-button::after,
+.account-app.is-obsidian .account-primary-button::after,
+html[data-site] .work-btn-primary::after,
+.ol-home .ol-login::after,
+.ol-home .ol-upload::after,
+.ol-home .ol-secondary::after,
+html[data-site] .studio-login::after,
+html[data-site] .tool-menu-button::after,
+html[data-site] .preview-header .copy-button::after,
+html[data-site] .preview-empty-try::after,
+html[data-site] .preview-header .phone-preview-toggle::after,
+html[data-site] .preview-header .preview-tool-button::after,
+html[data-site] .preview-footer-files .ghost-button::after,
+.account-app.is-obsidian .account-secondary-button::after,
+.account-app.is-obsidian .auth-code-button::after,
+.account-app.is-obsidian .account-nav a[href="/login"]::after,
+html[data-site] .work-btn:not(.work-btn-primary)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.11;
+  background-image: var(--frost-grain);
+  background-size: 72px 72px;
+  mix-blend-mode: overlay;
+  z-index: 2;
+}
+
+.ol-home .ol-primary::before,
+.ol-home .ol-dock .ol-primary::before,
+html[data-site] .preview-header .ai-button::before,
+.account-app.is-obsidian .account-primary-button::before,
+html[data-site] .work-btn-primary::before,
+.ol-home .ol-login::before,
+.ol-home .ol-upload::before,
+.ol-home .ol-secondary::before,
+html[data-site] .studio-login::before,
+html[data-site] .tool-menu-button::before,
+html[data-site] .preview-header .copy-button::before,
+html[data-site] .preview-empty-try::before,
+html[data-site] .preview-header .phone-preview-toggle::before,
+html[data-site] .preview-header .preview-tool-button::before,
+html[data-site] .preview-footer-files .ghost-button::before,
+.account-app.is-obsidian .account-secondary-button::before,
+.account-app.is-obsidian .auth-code-button::before,
+.account-app.is-obsidian .account-nav a[href="/login"]::before,
+html[data-site] .work-btn:not(.work-btn-primary)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 24% 74% at calc(76% + var(--liquid-drift, 0%)) 24%, color-mix(in srgb, var(--liquid-brick) 96%, transparent), transparent 62%),
+    radial-gradient(ellipse 25% 68% at calc(70% + var(--liquid-drift, 0%)) 54%, color-mix(in srgb, var(--liquid-clay) 94%, transparent), transparent 60%),
+    radial-gradient(ellipse 28% 58% at calc(64% + var(--liquid-drift, 0%)) 80%, color-mix(in srgb, var(--liquid-amber) 94%, transparent), transparent 64%),
+    radial-gradient(ellipse 22% 66% at calc(90% + var(--liquid-drift, 0%)) 40%, color-mix(in srgb, var(--liquid-apricot) 98%, transparent), transparent 62%);
+  animation: yooco-liquid-flow 8.5s ease-in-out infinite alternate;
+}
+
+.ol-home .ol-primary::before,
+.ol-home .ol-dock .ol-primary::before,
+html[data-site] .preview-header .ai-button::before,
+.account-app.is-obsidian .account-primary-button::before,
+html[data-site] .work-btn-primary::before {
+  opacity: var(--liquid-primary-opacity);
+  background:
+    radial-gradient(ellipse 22% 64% at calc(74% + var(--liquid-drift, 0%)) 22%, color-mix(in srgb, var(--liquid-clay) 96%, transparent), transparent 60%),
+    radial-gradient(ellipse 24% 56% at calc(84% + var(--liquid-drift, 0%)) 78%, color-mix(in srgb, var(--liquid-amber) 98%, transparent), transparent 58%),
+    radial-gradient(ellipse 20% 60% at calc(94% + var(--liquid-drift, 0%)) 38%, color-mix(in srgb, var(--liquid-apricot) 100%, transparent), transparent 56%),
+    radial-gradient(ellipse 18% 50% at calc(66% + var(--liquid-drift, 0%)) 56%, color-mix(in srgb, var(--liquid-clay) 82%, transparent), transparent 54%);
+}
+
+.ol-home .ol-login::before,
+.ol-home .ol-upload::before,
+.ol-home .ol-secondary::before,
+html[data-site] .studio-login::before,
+html[data-site] .tool-menu-button::before,
+html[data-site] .preview-header .copy-button::before,
+html[data-site] .preview-empty-try::before,
+html[data-site] .preview-header .phone-preview-toggle::before,
+html[data-site] .preview-header .preview-tool-button::before,
+html[data-site] .preview-footer-files .ghost-button::before,
+.account-app.is-obsidian .account-secondary-button::before,
+.account-app.is-obsidian .auth-code-button::before,
+.account-app.is-obsidian .account-nav a[href="/login"]::before,
+html[data-site] .work-btn:not(.work-btn-primary)::before {
+  opacity: var(--liquid-secondary-opacity);
+}
+
+.ol-home .ol-primary:active:not(:disabled)::before,
+.ol-home .ol-dock .ol-primary:active:not(:disabled)::before,
+html[data-site] .preview-header .ai-button:active:not(:disabled)::before,
+.account-app.is-obsidian .account-primary-button:active:not(:disabled)::before,
+html[data-site] .work-btn-primary:active::before,
+.ol-home .ol-login:active::before,
+.ol-home .ol-upload:active:not(:disabled)::before,
+.ol-home .ol-secondary:active::before,
+html[data-site] .studio-login:active::before,
+html[data-site] .tool-menu-button:active::before,
+html[data-site] .preview-header .copy-button:active:not(:disabled)::before,
+html[data-site] .preview-empty-try:active::before,
+html[data-site] .preview-header .phone-preview-toggle:active::before,
+html[data-site] .preview-header .preview-tool-button:active::before,
+html[data-site] .preview-footer-files .ghost-button:active::before,
+.account-app.is-obsidian .account-secondary-button:active::before,
+.account-app.is-obsidian .auth-code-button:active:not(:disabled)::before,
+.account-app.is-obsidian .account-nav a[href="/login"]:active::before,
+html[data-site] .work-btn:not(.work-btn-primary):active::before {
+  opacity: 1;
+}
+
+@keyframes yooco-liquid-flow {
+  0% {
+    transform: translate3d(3%, 1%, 0) scale(1.02, 0.96);
+  }
+  50% {
+    transform: translate3d(-7%, 5%, 0) scale(1.1, 1.04);
+  }
+  100% {
+    transform: translate3d(5%, -6%, 0) scale(0.94, 1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ol-home .ol-primary::before,
+  .ol-home .ol-dock .ol-primary::before,
+  html[data-site] .preview-header .ai-button::before,
+  .account-app.is-obsidian .account-primary-button::before,
+  html[data-site] .work-btn-primary::before,
+  .ol-home .ol-login::before,
+  .ol-home .ol-upload::before,
+  .ol-home .ol-secondary::before,
+  html[data-site] .studio-login::before,
+  html[data-site] .tool-menu-button::before,
+  html[data-site] .preview-header .copy-button::before,
+  html[data-site] .preview-empty-try::before,
+  html[data-site] .preview-header .phone-preview-toggle::before,
+  html[data-site] .preview-header .preview-tool-button::before,
+  html[data-site] .preview-footer-files .ghost-button::before,
+  .account-app.is-obsidian .account-secondary-button::before,
+  .account-app.is-obsidian .auth-code-button::before,
+  .account-app.is-obsidian .account-nav a[href="/login"]::before,
+  html[data-site] .work-btn:not(.work-btn-primary)::before {
+    animation: none;
+    transform: none;
+  }
+}
+
+.ol-home .ol-primary:hover:not(:disabled),
+.ol-home .ol-dock .ol-primary:hover:not(:disabled),
+html[data-site] .preview-header .ai-button:hover:not(:disabled),
+.account-app.is-obsidian .account-primary-button:hover:not(:disabled),
+html[data-site] .work-btn-primary:hover {
+  background: var(--frost-primary-hover);
+  color: var(--frost-primary-ink);
+  transform: none;
+}
+
+.ol-home .ol-primary:active:not(:disabled),
+.ol-home .ol-dock .ol-primary:active:not(:disabled),
+html[data-site] .preview-header .ai-button:active:not(:disabled),
+.account-app.is-obsidian .account-primary-button:active:not(:disabled),
+html[data-site] .work-btn-primary:active {
+  background: var(--frost-primary-press);
+  color: var(--frost-primary-ink);
+}
+
+.ol-home .ol-login:hover,
+.ol-home .ol-upload:hover:not(:disabled),
+.ol-home .ol-secondary:hover,
+html[data-site] .studio-login:hover,
+html[data-site] .tool-menu-button:hover,
+html[data-site] .preview-header .copy-button:hover:not(:disabled),
+html[data-site] .preview-empty-try:hover,
+html[data-site] .preview-header .phone-preview-toggle:hover,
+html[data-site] .preview-header .preview-tool-button:hover,
+html[data-site] .preview-footer-files .ghost-button:hover,
+.account-app.is-obsidian .account-secondary-button:hover,
+.account-app.is-obsidian .auth-code-button:hover:not(:disabled),
+.account-app.is-obsidian .account-nav a[href="/login"]:hover,
+html[data-site] .work-btn:not(.work-btn-primary):hover {
+  background: var(--frost-secondary-fill-hover);
+  color: var(--frost-secondary-ink);
+  border-color: var(--frost-stroke);
+}
+
+.ol-home .ol-login:active,
+.ol-home .ol-upload:active:not(:disabled),
+.ol-home .ol-secondary:active,
+html[data-site] .studio-login:active,
+html[data-site] .tool-menu-button:active,
+html[data-site] .preview-header .copy-button:active:not(:disabled),
+html[data-site] .preview-empty-try:active,
+html[data-site] .preview-header .phone-preview-toggle:active,
+html[data-site] .preview-header .preview-tool-button:active,
+html[data-site] .preview-footer-files .ghost-button:active,
+.account-app.is-obsidian .account-secondary-button:active,
+.account-app.is-obsidian .auth-code-button:active:not(:disabled),
+.account-app.is-obsidian .account-nav a[href="/login"]:active,
+html[data-site] .work-btn:not(.work-btn-primary):active {
+  background: var(--frost-secondary-fill-press);
+  color: var(--frost-secondary-ink);
+}
+
+.ol-home .ol-login {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+}
+
+.ol-home .ol-upload,
+.bk-hero .ol-upload {
+  padding: 0 12px;
+  color: var(--frost-secondary-ink);
+  font-weight: 600;
+}
+
+html[data-site] .studio-login,
+html[data-site] .tool-menu-button {
+  padding: 5px 12px;
+}
+
+html[data-site] .preview-empty-try,
+html[data-site] .preview-footer-files .ghost-button {
+  padding: 6px 12px;
+}
+
+.account-app.is-obsidian .account-nav a[href="/login"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  text-decoration: none;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ol-home .ol-primary,
+  .ol-home .ol-dock .ol-primary,
+  html[data-site] .preview-header .ai-button,
+  .account-app.is-obsidian .account-primary-button,
+  html[data-site] .work-btn-primary {
+    background: var(--frost-primary-solid);
+    color: var(--frost-primary-ink);
+  }
+
+  .ol-home .ol-primary:active:not(:disabled),
+  .ol-home .ol-dock .ol-primary:active:not(:disabled),
+  html[data-site] .preview-header .ai-button:active:not(:disabled),
+  .account-app.is-obsidian .account-primary-button:active:not(:disabled),
+  html[data-site] .work-btn-primary:active {
+    background: var(--frost-primary-solid-press);
+  }
+
+  .ol-home .ol-login,
+  .ol-home .ol-upload,
+  .ol-home .ol-secondary,
+  html[data-site] .studio-login,
+  html[data-site] .tool-menu-button,
+  html[data-site] .preview-header .copy-button,
+  html[data-site] .preview-empty-try,
+  html[data-site] .preview-header .phone-preview-toggle,
+  html[data-site] .preview-header .preview-tool-button,
+  html[data-site] .preview-footer-files .ghost-button,
+  .account-app.is-obsidian .account-secondary-button,
+  .account-app.is-obsidian .auth-code-button,
+  .account-app.is-obsidian .account-nav a[href="/login"],
+  html[data-site] .work-btn:not(.work-btn-primary) {
+    background: var(--frost-secondary-solid);
+    color: var(--frost-secondary-ink);
+  }
+
+  .ol-home .ol-login:active,
+  .ol-home .ol-upload:active:not(:disabled),
+  .ol-home .ol-secondary:active,
+  html[data-site] .studio-login:active,
+  html[data-site] .tool-menu-button:active,
+  html[data-site] .preview-header .copy-button:active:not(:disabled),
+  html[data-site] .preview-empty-try:active,
+  html[data-site] .preview-header .phone-preview-toggle:active,
+  html[data-site] .preview-header .preview-tool-button:active,
+  html[data-site] .preview-footer-files .ghost-button:active,
+  .account-app.is-obsidian .account-secondary-button:active,
+  .account-app.is-obsidian .auth-code-button:active:not(:disabled),
+  .account-app.is-obsidian .account-nav a[href="/login"]:active,
+  html[data-site] .work-btn:not(.work-btn-primary):active {
+    background: var(--frost-secondary-solid-press);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ol-home .ol-primary,
+  .ol-home .ol-dock .ol-primary,
+  html[data-site] .preview-header .ai-button,
+  .account-app.is-obsidian .account-primary-button,
+  html[data-site] .work-btn-primary {
+    background: var(--frost-primary-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .ol-home .ol-login,
+  .ol-home .ol-upload,
+  .ol-home .ol-secondary,
+  html[data-site] .studio-login,
+  html[data-site] .tool-menu-button,
+  html[data-site] .preview-header .copy-button,
+  html[data-site] .preview-empty-try,
+  html[data-site] .preview-header .phone-preview-toggle,
+  html[data-site] .preview-header .preview-tool-button,
+  html[data-site] .preview-footer-files .ghost-button,
+  .account-app.is-obsidian .account-secondary-button,
+  .account-app.is-obsidian .auth-code-button,
+  .account-app.is-obsidian .account-nav a[href="/login"],
+  html[data-site] .work-btn:not(.work-btn-primary) {
+    background: var(--frost-secondary-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

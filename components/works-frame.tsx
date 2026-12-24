@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import "@/app/works.css";
+import "@/public/frosted-buttons.css";
 import { InviteModal } from "@/components/invite-modal";
 import { SiteThemeSwitch } from "@/components/site-theme-switch";
 import { WorksGallery } from "@/components/works-gallery";

@@ -15,8 +15,8 @@ html:not([data-site]) {
   --liquid-clay: #C46A3A;
   --liquid-amber: #D4A15A;
   --liquid-apricot: #E8C39A;
-  --liquid-primary-opacity: 0.92;
-  --liquid-secondary-opacity: 0.82;
+  --liquid-primary-opacity: 1;
+  --liquid-secondary-opacity: 1;
 }
 
 html[data-site="night"] {
@@ -33,8 +33,8 @@ html[data-site="night"] {
   --liquid-clay: #D4845A;
   --liquid-amber: #E0B56A;
   --liquid-apricot: #F0D0B0;
-  --liquid-primary-opacity: 0.88;
-  --liquid-secondary-opacity: 0.78;
+  --liquid-primary-opacity: 1;
+  --liquid-secondary-opacity: 1;
 }
 
 html[data-site],
@@ -148,15 +148,14 @@ html[data-site] .preview-footer-files .ghost-button::before,
 html[data-site] .work-btn:not(.work-btn-primary)::before {
   content: "";
   position: absolute;
-  inset: -28% -18%;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 46% 78% at calc(78% + var(--liquid-drift, 0%)) 48%, color-mix(in srgb, var(--liquid-apricot) 88%, transparent), transparent 72%),
-    radial-gradient(ellipse 38% 68% at calc(90% + var(--liquid-drift, 0%)) 62%, color-mix(in srgb, var(--liquid-amber) 82%, transparent), transparent 70%),
-    radial-gradient(ellipse 34% 60% at calc(70% + var(--liquid-drift, 0%)) 34%, color-mix(in srgb, var(--liquid-clay) 76%, transparent), transparent 68%),
-    radial-gradient(ellipse 30% 54% at calc(94% + var(--liquid-drift, 0%)) 38%, color-mix(in srgb, var(--liquid-brick) 70%, transparent), transparent 66%);
-  filter: blur(5px);
+    radial-gradient(ellipse 22% 70% at calc(75% + var(--liquid-drift, 0%)) 24%, color-mix(in srgb, var(--liquid-brick) 82%, transparent), transparent 96%),
+    radial-gradient(ellipse 23% 63% at calc(70% + var(--liquid-drift, 0%)) 53%, color-mix(in srgb, var(--liquid-clay) 74%, transparent), transparent 95%),
+    radial-gradient(ellipse 26% 54% at calc(63% + var(--liquid-drift, 0%)) 78%, color-mix(in srgb, var(--liquid-amber) 70%, transparent), transparent 97%),
+    radial-gradient(ellipse 20% 62% at calc(90% + var(--liquid-drift, 0%)) 40%, color-mix(in srgb, var(--liquid-apricot) 78%, transparent), transparent 96%);
   animation: yooco-liquid-flow 8.5s ease-in-out infinite alternate;
 }
 
@@ -166,6 +165,11 @@ html[data-site] .preview-header .ai-button::before,
 .account-app.is-obsidian .account-primary-button::before,
 html[data-site] .work-btn-primary::before {
   opacity: var(--liquid-primary-opacity);
+  background:
+    radial-gradient(ellipse 24% 68% at calc(66% + var(--liquid-drift, 0%)) 28%, color-mix(in srgb, var(--liquid-clay) 78%, transparent), transparent 92%),
+    radial-gradient(ellipse 26% 58% at calc(76% + var(--liquid-drift, 0%)) 72%, color-mix(in srgb, var(--liquid-amber) 82%, transparent), transparent 90%),
+    radial-gradient(ellipse 22% 64% at calc(88% + var(--liquid-drift, 0%)) 38%, color-mix(in srgb, var(--liquid-apricot) 90%, transparent), transparent 88%),
+    radial-gradient(ellipse 18% 52% at calc(58% + var(--liquid-drift, 0%)) 52%, color-mix(in srgb, var(--liquid-brick) 62%, transparent), transparent 86%);
 }
 
 .ol-home .ol-login::before,
@@ -205,7 +209,6 @@ html[data-site] .preview-footer-files .ghost-button:active::before,
 .account-app.is-obsidian .account-nav a[href="/login"]:active::before,
 html[data-site] .work-btn:not(.work-btn-primary):active::before {
   opacity: 1;
-  filter: blur(4px);
 }
 
 @keyframes yooco-liquid-flow {

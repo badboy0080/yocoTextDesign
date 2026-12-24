@@ -7,7 +7,7 @@ export function FrostedButtonsMount() {
     if (document.getElementById("yooco-frosted-buttons-script")) return;
     const script = document.createElement("script");
     script.id = "yooco-frosted-buttons-script";
-    script.src = "/frosted-buttons.js?v=frosted-btn-v3";
+    script.src = "/frosted-buttons.js?v=frosted-btn-v4";
     script.defer = true;
     document.body.appendChild(script);
   }, []);

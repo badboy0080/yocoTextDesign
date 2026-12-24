@@ -15,13 +15,13 @@ const drift = fs.readFileSync(new URL("../public/frosted-buttons.js", import.met
 const layout = fs.readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
 const mount = fs.readFileSync(new URL("../components/frosted-buttons-mount.tsx", import.meta.url), "utf8");
 
-if (!studio.includes("frosted-buttons.css?v=frosted-btn-v4")) fail("工作台没有加载磨砂按钮样式");
-if (!studio.includes("frosted-buttons.js?v=frosted-btn-v4")) fail("工作台没有加载液体跟随脚本");
+if (!studio.includes("frosted-buttons.css?v=frosted-btn-v5")) fail("工作台没有加载磨砂按钮样式");
+if (!studio.includes("frosted-buttons.js?v=frosted-btn-v5")) fail("工作台没有加载液体跟随脚本");
 if (!home.includes('frosted-buttons.css')) fail("首页没有加载磨砂按钮样式");
 if (!account.includes("frosted-buttons.css")) fail("登录等外壳页没有加载磨砂按钮样式");
 if (!works.includes("frosted-buttons.css")) fail("精品模板没有加载磨砂按钮样式");
 if (!layout.includes("FrostedButtonsMount")) fail("首页这些页面没有挂上液体跟随脚本");
-if (!mount.includes("frosted-buttons.js?v=frosted-btn-v4")) fail("液体跟随脚本缓存没换");
+if (!mount.includes("frosted-buttons.js?v=frosted-btn-v5")) fail("液体跟随脚本缓存没换");
 
 for (const needed of [
   "backdrop-filter",

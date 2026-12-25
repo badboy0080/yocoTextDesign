@@ -119,22 +119,42 @@ try {
   assert(limited, "普通账号同一分钟超过 2 次仍会被拦住");
 
   useAccountReaderForTests(async () => null);
-  const guest = await peekNormalizeQuota(requestFrom("203.0.113.11"));
-  assert(guest.unlimited !== true && guest.remaining === 3 && guest.limit === 3, "未登录仍是每天 3 次");
+  let guestBlocked = false;
+  try {
+    await peekNormalizeQuota(requestFrom("203.0.113.11"));
+  } catch (error) {
+    guestBlocked = error instanceof Error && "code" in error && (error as { code?: string }).code === "UNAUTHORIZED";
+  }
+  assert(guestBlocked, "未登录不能使用免费排版");
 
   useAccountReaderForTests(async () => {
     throw new Error("blob down");
   });
-  const fallback = await peekNormalizeQuota(requestFrom("203.0.113.12"));
-  assert(fallback.unlimited !== true && fallback.remaining === 3, "读账号失败时不要当成不限次数");
+  let fallbackBlocked = false;
+  let fallbackUnlimited = false;
+  try {
+    const fallback = await peekNormalizeQuota(requestFrom("203.0.113.12"));
+    fallbackUnlimited = fallback.unlimited === true;
+  } catch (error) {
+    fallbackBlocked = error instanceof Error && "code" in error && (error as { code?: string }).code === "UNAUTHORIZED";
+  }
+  assert(!fallbackUnlimited && fallbackBlocked, "读账号失败时不要当成不限次数，也不要给未登录免费次数");
 
   process.env.RATE_LIMIT_ENABLED = "0";
   useAccountReaderForTests(async () => ({ unlimitedUses: true }));
   const stillUnlimited = await peekNormalizeQuota(requestFrom("203.0.113.13"));
   assert(stillUnlimited.unlimited === true, "关掉全站限额时，不限次数账号仍要显示不限次数");
-  useAccountReaderForTests(async () => null);
+  useAccountReaderForTests(async () => ({ id: 6 }));
   const skipped = await peekNormalizeQuota(requestFrom("203.0.113.14"));
-  assert(skipped.unlimited !== true && skipped.enforced === false, "关掉全站限额时，访客逻辑不变");
+  assert(skipped.unlimited !== true && skipped.enforced === false, "关掉全站限额时，登录账号仍可不强制每天次数");
+  useAccountReaderForTests(async () => null);
+  let skippedGuestBlocked = false;
+  try {
+    await peekNormalizeQuota(requestFrom("203.0.113.15"));
+  } catch (error) {
+    skippedGuestBlocked = error instanceof Error && "code" in error && (error as { code?: string }).code === "UNAUTHORIZED";
+  }
+  assert(skippedGuestBlocked, "关掉全站限额时，未登录仍不能免费排版");
 } finally {
   useAccountReaderForTests(null);
   if (previousNodeEnv === undefined) delete process.env.NODE_ENV;

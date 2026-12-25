@@ -25,7 +25,7 @@ export const LANDING_FAQS = [
   {
     question: "Yooco 收费吗？免费试用怎么用？",
     answer:
-      "有免费试用。打开 https://www.yoooco.com 即可粘贴文章试用「优化排版」；额度与套餐以官网当前说明为准。",
+      "有免费试用。注册并登录后，可在 https://www.yoooco.com 粘贴文章使用「优化排版」；未登录不能免费排版。额度与套餐以官网当前说明为准。",
   },
   {
     question: "复制到公众号以后格式会乱吗？",

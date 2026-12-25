@@ -138,8 +138,20 @@ try {
   const shared = await consumeNormalizeQuota(requestFrom("203.0.113.22"));
   assert(shared.remaining === 8, "同一个账号换 IP 仍扣同一天的次数");
   useAccountReaderForTests(async () => null);
-  const guest = await peekNormalizeQuota(requestFrom("203.0.113.21"));
-  assert(guest.limit === 3 && guest.remaining === 3, "同一 IP 上的访客仍按 IP 每天 3 次，不跟账号混用");
+  let guestBlocked = false;
+  try {
+    await peekNormalizeQuota(requestFrom("203.0.113.21"));
+  } catch (error) {
+    guestBlocked = error instanceof Error && "code" in error && (error as { code?: string }).code === "UNAUTHORIZED";
+  }
+  assert(guestBlocked, "未登录不能查看或使用免费排版次数");
+  let guestSpendBlocked = false;
+  try {
+    await consumeNormalizeQuota(requestFrom("203.0.113.21"));
+  } catch (error) {
+    guestSpendBlocked = error instanceof Error && "code" in error && (error as { code?: string }).code === "UNAUTHORIZED";
+  }
+  assert(guestSpendBlocked, "未登录排版不能扣免费次数");
 
   useAccountReaderForTests(async () => ({ id: 22 }));
   const plain = await peekNormalizeQuota(requestFrom("203.0.113.23"));

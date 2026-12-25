@@ -2,9 +2,9 @@ import { AppError } from "./deepseek-normalizer";
 import { quotaRemaining } from "./invite-quota";
 import { consumeInviteBonus, peekInviteBonus } from "./invite-store";
 import { currentQuotaAccount, parseDailyLimit, type QuotaAccount } from "./local-accounts";
-import { TRIAL_LIMIT, UPGRADE_PROMPT } from "./trial-quota";
+import { LOGIN_REQUIRED_PROMPT, TRIAL_LIMIT, UPGRADE_PROMPT } from "./trial-quota";
 
-export { TRIAL_LIMIT, UPGRADE_PROMPT };
+export { LOGIN_REQUIRED_PROMPT, TRIAL_LIMIT, UPGRADE_PROMPT };
 
 const GLOBAL_DAILY_LIMIT = 500;
 const IP_PER_MINUTE_LIMIT = 2;
@@ -331,16 +331,25 @@ type QuotaSubject = {
   bonus: number;
 };
 
-/** 不限积分直接返回。已登录用账号每天额度和 userId 计数；访客仍按 IP 和全站 3 积分。 */
+function loginRequired(): AppError {
+  return new AppError("UNAUTHORIZED", LOGIN_REQUIRED_PROMPT, 401);
+}
+
+function accountUserId(account: Partial<QuotaAccount> | null): number | null {
+  return typeof account?.id === "number" && Number.isInteger(account.id) && account.id > 0 ? account.id : null;
+}
+
+/** 不限积分直接返回。已登录用账号每天额度和 userId 计数。未登录直接拒绝，不再按 IP 给免费积分。 */
 async function readQuotaSubject(request?: Request): Promise<{ unlimited: true } | { unlimited: false; subject: QuotaSubject }> {
   const account = await readQuotaAccount(request);
   if (account?.unlimitedUses === true) return { unlimited: true };
-  const userId = typeof account?.id === "number" && Number.isInteger(account.id) && account.id > 0 ? account.id : null;
+  const userId = accountUserId(account);
+  if (!userId) throw loginRequired();
   return {
     unlimited: false,
     subject: {
       userId,
-      limit: userId ? effectiveDailyLimit(account) : TRIAL_LIMIT,
+      limit: effectiveDailyLimit(account),
       bonus: await readBonus(userId),
     },
   };
@@ -349,7 +358,7 @@ async function readQuotaSubject(request?: Request): Promise<{ unlimited: true } 
 /**
  * Read remaining free AI-normalize uses without consuming a slot.
  * Logged-in accounts use their own daily limit and user id.
- * Guests stay on the IP counter plus no invite bonus.
+ * Guests are rejected. Free uses require a registered, logged-in account.
  * 额度存储打不开时拒绝，不再跳过。显式关掉全站限额时仍不强制。
  */
 export async function peekNormalizeQuota(request: Request): Promise<TrialQuota> {
@@ -424,7 +433,7 @@ async function resolveSpendSubject(request: Request, options?: CreditSpendOption
   if (options?.account || options?.requireAccount) {
     const account = options.account;
     if (!account || !Number.isInteger(account.id) || account.id <= 0) {
-      throw new AppError("UNAUTHORIZED", "请先登录。", 401);
+      throw loginRequired();
     }
     if (account.unlimitedUses === true) return { unlimited: true as const };
     return {
@@ -512,6 +521,7 @@ export async function spendCredits(user: CreditUser, action: string, cost: numbe
   const extra = { action, cost };
   if (user.unlimited) return presentQuota(unlimitedQuota(), extra);
   if (user.skipped) return presentQuota(skippedQuota(user.bonus), extra);
+  if (!user.userId) throw loginRequired();
   if (!Number.isInteger(cost) || cost < 1) {
     throw new AppError("INVALID_INPUT", "这次扣分不对。", 400);
   }

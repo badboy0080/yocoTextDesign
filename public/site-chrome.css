@@ -315,6 +315,19 @@ html[data-site] .trial-banner {
   color: var(--site-ink);
   box-shadow: none;
 }
+html[data-site] .trial-banner.is-login::before,
+html[data-site] .trial-banner.is-login::after { display: none; }
+html[data-site] .trial-banner.is-login .trial-banner-copy { color: var(--site-ink); }
+html[data-site] .trial-banner.is-login .trial-register {
+  color: var(--site-ink);
+  border-color: var(--site-line);
+  background: transparent;
+}
+@media (max-width: 860px) {
+  html[data-site] .trial-login-actions { flex-direction: column; align-items: stretch; }
+  html[data-site] .trial-login-actions .trial-invite,
+  html[data-site] .trial-login-actions .trial-register { width: 100%; }
+}
 html[data-site] .block-style-panel {
   background: #FBF7EE;
   color: #211A12;

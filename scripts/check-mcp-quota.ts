@@ -114,9 +114,12 @@ try {
 
   process.env.RATE_LIMIT_ENABLED = "0";
   useCounterStoreForTests(null);
-  useAccountReaderForTests(async () => null);
+  useAccountReaderForTests(async () => websiteAccount);
   const skipped = await peekNormalizeQuota(requestFrom("203.0.113.47"));
-  assert(skipped.enforced === false, "显式关掉全站限额时，网站仍可不强制");
+  assert(skipped.enforced === false, "显式关掉全站限额时，登录账号仍可不强制");
+  useAccountReaderForTests(async () => null);
+  await rejects(() => peekNormalizeQuota(requestFrom("203.0.113.49")), "UNAUTHORIZED");
+  await rejects(() => prepareCreditSpend(requestFrom("203.0.113.50"), 1), "UNAUTHORIZED");
   useCounterStoreForTests(async () => {
     throw new Error("blob down");
   });

@@ -157,10 +157,14 @@ function guestTrialLimit() {
 const TRIAL_STORAGE_KEY = "yooco-trial";
 const WAITLIST_COPY = "免费积分用完了。邀请好友，双方各再得 +5 积分。";
 const UPGRADE_PROMPT = WAITLIST_COPY;
+const LOGIN_LAYOUT_COPY = "免费排版需要先登录或注册。";
+const LOGIN_LAYOUT_PROMPT = "请先登录或注册后再使用免费排版。";
 let serverTrialRemaining = null;
 let serverTrialBonus = 0;
 let serverTrialEnforced = false;
 let serverTrialUnlimited = false;
+let studioLoggedIn = false;
+let studioSessionChecked = false;
 const articleTitle = document.querySelector("#articleTitle");
 const stylePane = document.querySelector("#stylePane");
 const styleMount = document.querySelector("#styleMount");
@@ -229,8 +233,27 @@ function writeLocalTrialUsed(used) {
 
 function remainingTrialCount() {
   if (serverTrialUnlimited) return Number.POSITIVE_INFINITY;
+  if (!studioSessionChecked || !studioLoggedIn) return 0;
   if (serverTrialRemaining !== null) return Math.max(0, serverTrialRemaining);
   return Math.max(0, guestTrialLimit() - readLocalTrialUsed());
+}
+
+function trialLoginBannerVisible() {
+  return Boolean(trialBanner && trialBanner.classList.contains("is-login") && trialBanner.hidden === false);
+}
+
+function setTrialBannerMode(mode) {
+  const paid = document.querySelector("#trialPaidActions");
+  const loginActions = document.querySelector("#trialLoginActions");
+  if (mode === "login") {
+    if (trialBanner) trialBanner.classList.add("is-login");
+    if (paid) paid.hidden = true;
+    if (loginActions) loginActions.hidden = false;
+    return;
+  }
+  if (trialBanner) trialBanner.classList.remove("is-login");
+  if (paid) paid.hidden = false;
+  if (loginActions) loginActions.hidden = true;
 }
 
 function renderTrialMeter() {
@@ -246,6 +269,18 @@ function renderTrialMeter() {
     }
     return;
   }
+  if (!studioSessionChecked || !studioLoggedIn) {
+    if (trialMeter) {
+      trialMeter.hidden = false;
+      trialMeter.textContent = "登录后可用";
+      trialMeter.classList.remove("is-empty");
+    }
+    if (trialBanner && !trialLoginBannerVisible()) trialBanner.hidden = true;
+    if (aiNormalizeButton && !aiNormalizeButton.dataset.busy) {
+      aiNormalizeButton.disabled = false;
+    }
+    return;
+  }
   const remaining = remainingTrialCount();
   if (trialMeter) {
     trialMeter.hidden = false;
@@ -254,7 +289,10 @@ function renderTrialMeter() {
     else trialMeter.textContent = `剩余 ${remaining} 积分`;
     trialMeter.classList.toggle("is-empty", remaining <= 0);
   }
-  if (trialBanner) trialBanner.hidden = remaining > 0;
+  if (trialBanner) {
+    setTrialBannerMode("paid");
+    trialBanner.hidden = remaining > 0;
+  }
   if (aiNormalizeButton && !aiNormalizeButton.dataset.busy) {
     aiNormalizeButton.disabled = remaining <= 0;
   }
@@ -291,10 +329,36 @@ function showUpgradePrompt(message) {
   setStatus(text);
   setFeedback("");
   if (trialBanner) {
+    setTrialBannerMode("paid");
     trialBanner.hidden = false;
     if (trialBannerText) trialBannerText.textContent = WAITLIST_COPY;
   }
   renderTrialMeter();
+}
+
+function promptNeedLogin() {
+  setStatus(LOGIN_LAYOUT_PROMPT);
+  setFeedback("");
+  showOptimizeHint("");
+  if (trialBanner) {
+    setTrialBannerMode("login");
+    trialBanner.hidden = false;
+    if (trialBannerText) trialBannerText.textContent = LOGIN_LAYOUT_COPY;
+  }
+  renderTrialMeter();
+}
+
+async function ensureStudioSession() {
+  if (studioSessionChecked) return studioLoggedIn;
+  try {
+    const response = await fetch("/api/auth/me", { cache: "no-store" });
+    const data = response.ok ? await response.json().catch(() => ({})) : {};
+    studioLoggedIn = Boolean(data?.email);
+  } catch {
+    studioLoggedIn = false;
+  }
+  studioSessionChecked = true;
+  return studioLoggedIn;
 }
 
 function validWaitlistEmail(value) {
@@ -353,6 +417,14 @@ async function refreshTrialFromServer() {
       cache: "no-store",
     });
     const payload = await response.json().catch(() => ({}));
+    if (response.status === 401 || payload?.error?.code === "UNAUTHORIZED") {
+      studioLoggedIn = false;
+      studioSessionChecked = true;
+      serverTrialRemaining = null;
+      serverTrialBonus = 0;
+      serverTrialUnlimited = false;
+      return;
+    }
     if (response.ok && payload?.ok) applyTrialFromServer(payload.trial);
   } catch {
     /* keep local remaining */
@@ -3613,6 +3685,10 @@ async function normalizeWithDeepSeek() {
     return;
   }
   showOptimizeHint("");
+  if (!(await ensureStudioSession())) {
+    promptNeedLogin();
+    return;
+  }
   if (remainingTrialCount() <= 0) {
     showUpgradePrompt(UPGRADE_PROMPT);
     return;
@@ -3646,6 +3722,12 @@ async function normalizeWithDeepSeek() {
         throw new Error("您的文章可能过长了，缩短一点再试一次吧！");
       }
       const message = formatNormalizeError(payload);
+      if (response.status === 401 || payload?.error?.code === "UNAUTHORIZED") {
+        studioLoggedIn = false;
+        studioSessionChecked = true;
+        promptNeedLogin();
+        return;
+      }
       if (payload?.error?.code === "TRIAL_EXHAUSTED" || payload?.error?.remaining === 0) {
         serverTrialUnlimited = false;
         serverTrialRemaining = 0;
@@ -6347,7 +6429,11 @@ import("/emoji-theme.js?v=emoji-ordered-v1").then((mod) => {
   } catch { /* ignore */ }
 
   renderTrialMeter();
-  refreshTrialFromServer();
+  void (async () => {
+    await ensureStudioSession();
+    await refreshTrialFromServer();
+    renderTrialMeter();
+  })();
   showLocalAccount();
 });
 
@@ -6373,22 +6459,10 @@ function oneLineExcerpt(text) {
   return String(text || "").replace(/\s+/g, " ").trim().slice(0, 80);
 }
 
-let studioLoggedIn = false;
-let studioSessionChecked = false;
-
 async function rememberLayoutHistory(originalSource) {
   const source = (articleInput ? articleInput.value : articleSource).trim().slice(0, 40000);
   if (!source) return;
-  if (!studioSessionChecked) {
-    try {
-      const me = await fetch("/api/auth/me", { cache: "no-store" });
-      const data = me.ok ? await me.json().catch(() => ({})) : {};
-      studioLoggedIn = Boolean(data?.email);
-    } catch {
-      studioLoggedIn = false;
-    }
-    studioSessionChecked = true;
-  }
+  await ensureStudioSession();
   // 没登录不记历史。未登录再打这个接口，浏览器控制台会留下 401。
   if (!studioLoggedIn) return;
   try {
@@ -6676,12 +6750,14 @@ async function showLocalAccount() {
     if (!response.ok) {
       studioLoggedIn = false;
       if (login) login.hidden = false;
+      renderTrialMeter();
       return;
     }
     const data = await response.json();
     if (!data?.email) {
       studioLoggedIn = false;
       if (login) login.hidden = false;
+      renderTrialMeter();
       return;
     }
     studioLoggedIn = true;
@@ -6703,7 +6779,12 @@ async function showLocalAccount() {
       avatar.style.setProperty("--avatar-color", colors[sum % colors.length]);
       avatar.innerHTML = `<svg viewBox="0 0 160 120" aria-hidden="true"><path d="M16 57C16 24 41 11 78 11C118 11 143 23 143 57C143 82 128 101 103 112C96 115 93 113 96 105C100 92 90 93 77 94C39 98 16 84 16 57Z" fill="currentColor"/><g fill="#20251F"><ellipse cx="61" cy="57" rx="7.5" ry="14"/><ellipse cx="97" cy="57" rx="7.5" ry="14"/></g></svg>`;
     }
-  } catch { /* 未登录时工作台仍可试用 */ }
+    renderTrialMeter();
+  } catch {
+    studioLoggedIn = false;
+    studioSessionChecked = true;
+    renderTrialMeter();
+  }
 }
 
 // 工具箱。以后加工具，只往这个数组里加一项。价格要和 lib/credits.js 一致。
@@ -6882,7 +6963,7 @@ function closeToolCompare() {
   if (modal) modal.hidden = true;
 }
 
-function beginTool(tool, picked) {
+async function beginTool(tool, picked) {
   showToolHint("");
   const chosen = picked || currentToolSelection();
   if (!chosen) {
@@ -6896,6 +6977,10 @@ function beginTool(tool, picked) {
     const message = `单次最多 ${TOOL_MAX_CHARS} 字，请少选一点。`;
     showToolHint(message);
     setStatus(message);
+    return;
+  }
+  if (!(await ensureStudioSession())) {
+    promptNeedLogin();
     return;
   }
   if (remainingTrialCount() < tool.cost) {
@@ -6944,6 +7029,13 @@ async function runTool() {
       toolSession.result = previous;
       const code = payload?.error?.code || "";
       const message = payload?.error?.message || "这次没改写完，请稍后再试。";
+      if (response.status === 401 || code === "UNAUTHORIZED") {
+        studioLoggedIn = false;
+        studioSessionChecked = true;
+        promptNeedLogin();
+        setToolError(LOGIN_LAYOUT_PROMPT);
+        return;
+      }
       if (code === "TRIAL_EXHAUSTED" || payload?.error?.remaining === 0) {
         serverTrialUnlimited = false;
         if (typeof payload?.credits?.remaining === "number") serverTrialRemaining = Math.max(0, payload.credits.remaining);
@@ -7612,8 +7704,13 @@ function setupStudioTools() {
     openToolMenu();
   });
   document.querySelector("#toolAccept")?.addEventListener("click", acceptToolRewrite);
-  document.querySelector("#toolRegen")?.addEventListener("click", () => {
+  document.querySelector("#toolRegen")?.addEventListener("click", async () => {
     if (!toolSession) return;
+    if (!(await ensureStudioSession())) {
+      promptNeedLogin();
+      setToolError(LOGIN_LAYOUT_PROMPT);
+      return;
+    }
     if (remainingTrialCount() < toolSession.tool.cost) {
       promptNeedCredits();
       return;

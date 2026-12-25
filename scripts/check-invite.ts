@@ -92,7 +92,7 @@ const inviteFaq = SITE_FAQ.find((item) => item.id === "invite");
 const inviteSuccessFaq = SITE_FAQ.find((item) => item.id === "invite-success");
 const inviteFailFaq = SITE_FAQ.find((item) => item.id === "invite-fail");
 assert(
-  trialFaq?.body === "未登录每天免费 3 积分，当天用完第二天自动恢复。请勿重复注册刷积分。一经核实，相关积分清零。",
+  trialFaq?.body === "登录后每天免费 3 积分，当天用完第二天自动恢复。未登录不能使用免费排版。请勿重复注册刷积分。一经核实，相关积分清零。",
   "试用积分只留额度，防刷只写清零",
 );
 assert(trialFaq?.body.includes("请勿重复注册刷积分。一经核实，相关积分清零。"), "防刷末句写清零");
@@ -100,7 +100,7 @@ assert(!trialFaq?.body.includes("用完了") && !trialFaq?.body.includes("封号
 assert(
   creditsOutFaq?.category === "积分" &&
     creditsOutFaq.body ===
-      "未登录每天 3 积分，当天用完第二天自动恢复。当天用完可：留下邮箱等订阅通知，或注册拿额度，或走邀请好友加积分。",
+      "登录后每天 3 积分，当天用完第二天自动恢复。未登录请先登录或注册。当天用完可：邀请好友加积分，或留下邮箱等订阅通知。",
   "当天用完单独一问，挂在积分",
 );
 assert(
@@ -153,7 +153,7 @@ assert(readInviteInput("  ").kind === "absent", "空邀请码应当没填");
 assert(readInviteInput("abc234").kind === "code", "小写邀请码要能认");
 assert(readInviteInput("000000").kind === "invalid", "不合法的码要拒绝");
 
-assert(TRIAL_LIMIT === 3, "访客每天仍是 3 次");
+assert(TRIAL_LIMIT === 3, "登录后默认每天仍是 3 次");
 assert(quotaRemaining(0, TRIAL_LIMIT, 0) === 3, "没加成时剩余就是每天 3 次");
 assert(quotaRemaining(0, TRIAL_LIMIT, 5) === 8, "每天 3 次加邀请 5 次");
 assert(planNormalizeSpend(0, TRIAL_LIMIT, 5).action === "daily", "还有当天次数时先扣当天的");

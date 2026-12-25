@@ -12,8 +12,8 @@ const app = fs.readFileSync(new URL("../public/app.js", import.meta.url), "utf8"
 const html = fs.readFileSync(new URL("../public/studio.html", import.meta.url), "utf8");
 const blockStyle = fs.readFileSync(new URL("../public/block-style.js", import.meta.url), "utf8");
 
-if (!html.includes("site-chrome.css?v=selection-popup-v1")) fail("划选弹窗样式缓存丢了");
-if (!html.includes("app.js?v=blank-delete-v3")) fail("划选弹窗脚本缓存丢了");
+if (!html.includes("site-chrome.css?v=login-layout-v1")) fail("划选弹窗样式缓存丢了");
+if (!html.includes("app.js?v=login-layout-v1")) fail("划选弹窗脚本缓存丢了");
 if (!html.includes("block-style.js?v=selection-popup-v1")) fail("划选弹窗位置脚本缓存丢了");
 
 const sandbox = {};

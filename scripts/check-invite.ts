@@ -100,7 +100,7 @@ assert(!trialFaq?.body.includes("用完了") && !trialFaq?.body.includes("封号
 assert(
   creditsOutFaq?.category === "积分" &&
     creditsOutFaq.body ===
-      "登录后每天 3 积分，当天用完第二天自动恢复。未登录请先登录或注册。当天用完可：邀请好友加积分，或留下邮箱等订阅通知。",
+      "免费账号登录后每天有 3 积分，第二天自动恢复。当天用完可邀请好友加积分，或从首页查看会员订阅。",
   "当天用完单独一问，挂在积分",
 );
 assert(

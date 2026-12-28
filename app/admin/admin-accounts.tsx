@@ -1,5 +1,6 @@
 "use client";
 
+import { PLANS, yuan } from "@/lib/membership-plans";
 import { FormEvent, useEffect, useState } from "react";
 
 type Plan = "free" | "member" | "admin";
@@ -45,7 +46,7 @@ function limitTextOf(value: number | null): string {
   return value === null ? "" : String(value);
 }
 
-export function AdminAccounts({ actorEmail }: { actorEmail: string }) {
+export function AdminAccounts({ actorEmail, vouchers }: { actorEmail: string; vouchers: boolean }) {
   const [query, setQuery] = useState("");
   const [siteDailyLimit, setSiteDailyLimit] = useState(3);
   const [accounts, setAccounts] = useState<AccountRow[]>([]);
@@ -129,6 +130,7 @@ export function AdminAccounts({ actorEmail }: { actorEmail: string }) {
           </div>
         </header>
 
+        {vouchers && <VoucherForm />}
         <form className="admin-search" onSubmit={onSearch}>
           <label className="admin-field">
             <span>按邮箱搜索</span>
@@ -327,4 +329,45 @@ function AccountEditor({
       ) : null}
     </article>
   );
+}
+
+function VoucherForm() {
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ message: string; voucher?: string }>();
+  async function issue(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const data = new FormData(event.currentTarget);
+    const plan = PLANS.find(p => p.months === Number(data.get("months")));
+    const code = String(data.get("code")).trim().toUpperCase();
+    const trade = String(data.get("trade")).trim();
+    const cents = Math.round(Number(data.get("amount")) * 100);
+    if (!plan || cents !== plan.cents) return setResult({ message: "实收金额和套餐不一致。" });
+    if (!confirm("已在微信账单确认收到 ¥" + yuan(cents) + "，为 " + code + " 生成" + plan.name + "兑换码？")) return;
+    setBusy(true);
+    setResult(undefined);
+    try {
+      const response = await fetch("/api/admin/vouchers", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, trade, cents, months: plan.months }),
+      });
+      setResult(await response.json());
+    } catch {
+      setResult({ message: "请用原交易单号重试。" });
+    } finally { setBusy(false); }
+  }
+  return <details>
+    <summary>微信收款后发放会员兑换码</summary>
+    <form onSubmit={issue} onChange={() => setResult(undefined)} autoComplete="off">
+      <fieldset className="admin-fields" disabled={busy}>
+        <label className="admin-field"><span>用户识别码</span><input name="code" placeholder="WX-…" required /></label>
+        <label className="admin-field"><span>微信交易单号</span><input name="trade" inputMode="numeric" required pattern="[0-9]{12,64}" /></label>
+        <label className="admin-field"><span>会员</span><select name="months">{PLANS.map(p =>
+          <option key={p.months} value={p.months}>{p.name} ¥{yuan(p.cents)}</option>)}</select></label>
+        <label className="admin-field"><span>实收金额（元）</span><input name="amount" type="number" step="0.01" min="0.01" required /></label>
+        <button className="admin-button">{busy ? "生成中…" : "核对并发码"}</button>
+      </fieldset>
+    </form>
+    {result && <p role="status" className="admin-note">{result.message} <code style={{userSelect:"all",overflowWrap:"anywhere"}}>{result.voucher}</code></p>}
+  </details>;
 }

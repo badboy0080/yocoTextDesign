@@ -1,5 +1,25 @@
 # 历史交接记录
 
+### 2026-12-18 说明页去掉「第一期不做」
+
+- 想做什么：从 `/mcp-guide` 删掉末尾「第一期不做」整段。不改 MCP 接口、鉴权、积分和限流。只开预览 PR，不合并不部署。
+- 做成了什么：说明页末尾那一节（标题和两段正文）删掉，后面没有空标题或空卡片。开头「不做本地安装包」和领取钥匙里「第一期不允许未登录试用」留着。检查改成确认这一段不再出现在说明页上。文档统计已在 master，这次只合上交接日志，统计本身没改。
+- 改了哪些文件：`app/mcp-guide/page.tsx`、`scripts/check-mcp.js`、`docs/previews/mcp-guide/guide-day-no-phase1.png`、`docs/previews/mcp-guide/guide-night-no-phase1.png`、`handoff-log.md`、`handoff-archive.md`。
+- 如何验证：接到 master 后 `npm run check` 25 项通过。本地打开 `/mcp-guide`，白天整页和黑夜底部都停在「可以调用的工具」和页脚，没有「第一期不做」。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：还没合并，还没部署。正式站 https://www.yoooco.com/mcp-guide 仍看得到这一段。
+
+### 2026-12-21 会员闪卡
+
+按阿超要求生成月度、季度、年度三张正方形 PNG，放在 `output/membership/cards/`。已核对中英文、1254 × 1254 尺寸和压缩包。未更换网页素材，未上传。
+
+### 2026-12-21 爱发电会员本地体验
+
+- 阿超还未创建爱发电方案，先体验会员订阅，不开真实支付。
+- 新增首页入口、四档订阅页和模拟开通、续费、重置。接入爱发电查单、通知、按账号绑定及付费期间额度，正式站入口默认关闭。
+- 文件在 `app/subscribe`、`app/api/membership`、`app/home-landing.tsx`、`app/account.css`、`components/subscribe-page.tsx`、`lib/{afdian,membership,membership-plans,local-accounts,edgeone-rate-limit}.ts`、`scripts/check-membership.js` 和 `docs/afdian-membership.md`。
+- Chrome 1440、1280、390 日夜截图、开通与续费流程通过。25 项统一检查、1029 种积分情况、类型检查、改动文件静态检查和正式构建通过。单独运行的 SEO 脚本仍要求原首页旧句，已核实改前也缺少该句。
+- 未部署。演示不影响真实积分。真实价格、平台准入、云端回调与退款处理待确认。
+
 ### 2026-12-18 工作台文档统计
 
 - 想做什么：给作者看字数、字符数、阅读时长。先放在右侧栏底部，阿超接着要求挪到文章纸面下面。复制稿里不要出现。只开预览 PR。

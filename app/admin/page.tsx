@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AdminAccounts } from "./admin-accounts";
-import { currentAccount, isAdminAccount } from "@/lib/local-accounts";
+import { manualEnabled } from "@/lib/membership";
+import { adminEmailSet, currentAccount, isAdminAccount } from "@/lib/local-accounts";
 import "./admin.css";
 
 export const dynamic = "force-dynamic";
@@ -31,5 +32,5 @@ export default async function AdminPage() {
       </main>
     );
   }
-  return <AdminAccounts actorEmail={account.email} />;
+  return <AdminAccounts actorEmail={account.email} vouchers={manualEnabled() && adminEmailSet().has(account.email)} />;
 }

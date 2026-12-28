@@ -409,6 +409,14 @@ if (waitlistForm) {
   });
 }
 
+// 从独立订阅页回来时只更新积分，不重载正在编辑的文章。
+window.addEventListener("storage", (event) => {
+  if (event.key === "yooco-membership-update" && studioLoggedIn) void refreshTrialFromServer();
+});
+window.addEventListener("focus", () => {
+  if (studioLoggedIn && serverTrialRemaining === 0) void refreshTrialFromServer();
+});
+
 async function refreshTrialFromServer() {
   try {
     const response = await fetch("/api/normalize", {
@@ -6637,6 +6645,10 @@ async function showLocalAccount() {
     more.setAttribute("aria-expanded", open ? "true" : "false");
   });
   document.querySelector("#studioProfile")?.addEventListener("click", closeMenu);
+  document.querySelector("#studioMembership")?.addEventListener("click", () => {
+    closeMenu();
+    window.open("/subscribe", "_blank", "noopener");
+  });
   document.querySelector("#studioApiKeys")?.addEventListener("click", () => {
     closeMenu();
     const url = "/account";

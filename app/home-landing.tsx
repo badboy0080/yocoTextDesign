@@ -21,7 +21,6 @@ import { HeroBook, HomeShowcase } from "@/components/home-showcase";
 import { SiteThemeSwitch } from "@/components/site-theme-switch";
 import Link from "next/link";
 
-import { TRIAL_LIMIT } from "@/lib/trial-quota";
 import { shiftStyle, useHomeParallax } from "@/components/home-parallax";
 import "./home.css";
 import "./home-shell.css";
@@ -104,14 +103,6 @@ async function readArticleFile(file: File): Promise<string> {
   }
   throw new Error("unsupported");
 }
-
-const SHOW_PRICING = false;
-
-const PLANS = [
-  { name: "试用", price: "免费", note: `限 ${TRIAL_LIMIT} 积分`, featured: true },
-  { name: "专业版", price: "¥9.9", note: "每月", featured: false },
-  { name: "专业版年付", price: "¥59.9", note: "每年", featured: false },
-] as const;
 
 export function HomeLanding() {
   useHomeParallax();
@@ -224,7 +215,7 @@ export function HomeLanding() {
         </Link>
         <nav className="ol-nav" aria-label="页面">
           <a href="#theme-shelf">精品模板</a>
-          {SHOW_PRICING ? <a href="#yooco-pricing">价格</a> : null}
+          <Link href="/subscribe">会员订阅</Link>
           <a href={STUDIO_URL}>工作台</a>
           <Link className="ol-mcp" href="/mcp-guide">
             <McpMark />
@@ -302,25 +293,6 @@ export function HomeLanding() {
         </button>
         <HomeShowcase />
 
-        {SHOW_PRICING ? (
-        <section className="ol-pricing" aria-labelledby="yooco-pricing-heading" id="yooco-pricing">
-          <div className="ol-pricing-intro">
-            <h2 id="yooco-pricing-heading">价格</h2>
-            <p>试用免费限 {TRIAL_LIMIT} 积分 / 专业版 ¥9.9/月 / ¥59.9/年</p>
-          </div>
-          <ul className="ol-pricing-grid">
-            {PLANS.map((plan) => (
-              <li key={plan.name} className={plan.featured ? "is-featured" : undefined}>
-                <p>{plan.name}</p>
-                <strong>{plan.price}</strong>
-                <span>{plan.note}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="ol-pricing-note">付费可开电子普票</p>
-          <p className="ol-pricing-note">符合条件可申请退款</p>
-        </section>
-        ) : null}
       </main>
 
       <HomeFaq />

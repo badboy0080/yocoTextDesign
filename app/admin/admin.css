@@ -294,3 +294,10 @@
     font-size: 28px;
   }
 }
+.admin-membership { margin-bottom: 16px; }
+.admin-membership summary { cursor:pointer; }
+.admin-membership-row { display:flex; gap:18px; flex-wrap:wrap; align-items:center; margin-top:16px; }
+.admin-membership-row img { border-radius:12px; object-fit:contain; background:white; }
+.admin-membership-row input { display:block; max-width:100%; margin-top:6px; }
+.admin-membership-row label { min-width:0; }
+.admin-membership [role="status"]:empty { display:none; }

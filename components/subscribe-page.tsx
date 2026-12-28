@@ -78,7 +78,7 @@ export function SubscribePage() {
       try {
         const next = await statusRequest();
         if (stopped) return;
-        if (!account || next.code !== account.code) {
+        if (!account || next.contact !== account.contact || next.code !== account.code) {
           dialog.current?.close();
           setAccount(next);
           setMessage("登录状态已变化，请重新选择。");
@@ -99,7 +99,7 @@ export function SubscribePage() {
     setBusy(true);
     try {
       const current = await statusRequest();
-      if (current.mode !== account?.mode || current.code !== account?.code || current.signedIn !== account?.signedIn) {
+      if (current.mode !== account?.mode || current.contact !== account?.contact || current.code !== account?.code || current.signedIn !== account?.signedIn) {
         dialog.current?.close();
         setAccount(current);
         setMessage("账号或购买状态已变更，请重新选择。");
@@ -267,10 +267,11 @@ export function SubscribePage() {
                 <button disabled={busy}>{busy ? "提交中…" : "通知我"}</button>
               </form>
             </> : manual ? <>
-              <p>复制购买信息，扫码添加微信后发送。确认金额再付款，收到兑换码后回到本页开通。</p>
+              <p>复制下方信息，扫码加微信后发送给站长。确认金额再付款，收到兑换码后回到本页开通。</p>
               <div className="mb-code"><code>{detail}</code><button onClick={copy}><Copy size={14} />{copied ? "已复制" : "复制"}</button></div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="mb-qr" src={account.contact} width="180" height="180" alt="添加微信好友二维码" onError={() => setMessage("微信二维码加载失败，请稍后再试。")} />
+              <img className="mb-qr" src={account.contact} width="236" height="300" alt="添加微信好友二维码" onError={() => setMessage("微信二维码加载失败，请稍后再试。")} />
+              <a className="mb-save" href={account.contact} download="Yooco-微信好友码.jpg">保存好友码，用微信扫一扫识别相册图片</a>
               <button className="mb-button" onClick={() => { setRecover(true); setMessage(""); }}>已有兑换码</button>
             </> : <>
               {demo ? <p>正式购买时，在爱发电选择 <b>{plan.months} 个月</b>，把下方绑定码填入订单留言。演示已自动填写。</p> :

@@ -1,5 +1,6 @@
 "use client";
 
+import { MembershipSettings } from "./membership-settings";
 import { PLANS, yuan } from "@/lib/membership-plans";
 import { FormEvent, useEffect, useState } from "react";
 
@@ -130,7 +131,7 @@ export function AdminAccounts({ actorEmail, vouchers }: { actorEmail: string; vo
           </div>
         </header>
 
-        {vouchers && <VoucherForm />}
+        {vouchers && <><MembershipSettings /><VoucherForm /></>}
         <form className="admin-search" onSubmit={onSearch}>
           <label className="admin-field">
             <span>按邮箱搜索</span>
@@ -334,6 +335,7 @@ function AccountEditor({
 function VoucherForm() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ message: string; voucher?: string }>();
+  const [copyLabel, setCopyLabel] = useState("复制兑换码");
   async function issue(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -346,6 +348,7 @@ function VoucherForm() {
     if (!confirm("已在微信账单确认收到 ¥" + yuan(cents) + "，为 " + code + " 生成" + plan.name + "兑换码？")) return;
     setBusy(true);
     setResult(undefined);
+    setCopyLabel("复制兑换码");
     try {
       const response = await fetch("/api/admin/vouchers", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -358,6 +361,7 @@ function VoucherForm() {
   }
   return <details>
     <summary>微信收款后发放会员兑换码</summary>
+    <p className="admin-note">请在微信账单核实实收金额。重复输入同一交易单号和方案可找回原码。</p>
     <form onSubmit={issue} onChange={() => setResult(undefined)} autoComplete="off">
       <fieldset className="admin-fields" disabled={busy}>
         <label className="admin-field"><span>用户识别码</span><input name="code" placeholder="WX-…" required /></label>
@@ -368,6 +372,10 @@ function VoucherForm() {
         <button className="admin-button">{busy ? "生成中…" : "核对并发码"}</button>
       </fieldset>
     </form>
-    {result && <p role="status" className="admin-note">{result.message} <code style={{userSelect:"all",overflowWrap:"anywhere"}}>{result.voucher}</code></p>}
+    {result && <p role="status" className="admin-note">{result.message} <code style={{userSelect:"all",overflowWrap:"anywhere"}}>{result.voucher}</code>{" "}
+      {result.voucher && <button type="button" className="admin-ghost" onClick={async () => {
+        try { await navigator.clipboard.writeText(result.voucher!); setCopyLabel("已复制"); }
+        catch { setCopyLabel("请选中手动复制"); }
+      }}>{copyLabel}</button>}</p>}
   </details>;
 }

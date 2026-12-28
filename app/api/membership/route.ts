@@ -1,3 +1,5 @@
+import { readContact } from "@/lib/membership-contact";
+import { validMembershipRequest } from "@/lib/membership-request";
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { afdianConfig, queryOrder, settle, tradePattern } from "@/lib/afdian";
@@ -56,7 +58,10 @@ export async function GET(req: NextRequest) {
   try {
     const config = afdianConfig();
     const live = config && process.env.NEXT_PUBLIC_MEMBERSHIP === "1" && process.env.AFDIAN_CHECKOUT_ENABLED === "1";
-    const contact = adminEmailSet().size ? contactQR() : undefined;
+    const allowed = adminEmailSet().size > 0 && process.env.YOOCO_WECHAT_OPEN !== "0";
+    const setting = allowed ? await readContact() : null;
+    const contact = setting ? (setting.open ? "/api/membership/contact?v=" + setting.version : undefined)
+      : allowed ? contactQR() : undefined;
     const user = (manualEnabled() || process.env.AFDIAN_BINDING_SECRET) ? await currentBillingIdentity(req) : null;
     const code = user && (contact ? memberRef(user) : bindingCode(user));
     const rows = user ? await memberReceipts(user) : [];
@@ -70,8 +75,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!req.headers.get("content-type")?.startsWith("application/json") ||
-      req.headers.get("origin") !== req.nextUrl.protocol + "//" + req.headers.get("host")) return fail("请求来源无效。", 403);
+  if (!validMembershipRequest(req)) return fail("请求来源无效。", 403);
   const body = await req.json().catch(() => null) as { voucher?: string; trade?: string; months?: number; reset?: boolean } | null;
   if (!body || typeof body !== "object") return fail("请检查订单信息。", 400);
   if (isDemo(req)) return demo(req, body);

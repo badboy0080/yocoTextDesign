@@ -157,3 +157,47 @@ Date.now = () => last.expires + 100;
 assert.equal((await quotaAccountById(buyer.id)).account.dailyLimit,3);
 Date.now = now;
 console.log("manual membership checks passed");
+
+// 购买设置、云端自检和好友码必须由站长控制。上传后仍须明确开放。
+const settingsRoute = await import("../app/api/admin/membership/route.ts");
+const imageRoute = await import("../app/api/membership/contact/route.ts");
+const { validMembershipRequest } = await import("../lib/membership-request.ts");
+const localReq = new NextRequest("http://localhost:5324/api/admin/vouchers", {
+  method: "POST", headers: {host:"127.0.0.1:5324",origin:"http://127.0.0.1:5324","content-type":"application/json"},
+});
+assert.equal(validMembershipRequest(localReq),true);
+assert.equal(validMembershipRequest(req(user,{},"http://example.org")),false);
+delete process.env.YOOCO_WECHAT_OPEN;
+const image = Buffer.concat([Buffer.from([255,216]),Buffer.alloc(512),Buffer.from([255,217]),Buffer.from("trailing metadata")]);
+const prepare = {action:"prepare",image:image.toString("base64")};
+const change = (data, who=user, url=origin) => settingsRoute.POST(req(who,data,url));
+assert.equal((await change(prepare,buyer)).status,403);
+assert.equal((await change(prepare,user,"https://evil.invalid")).status,403);
+assert.equal((await change({...prepare,image:"invalid"})).status,400);
+failIndex=true;
+assert.equal((await change(prepare)).status,503);
+failIndex=false;
+const {setting} = await (await change(prepare)).json();
+assert.equal(setting.open,false);
+const v=setting.version;
+const photo = person => imageRoute.GET(new NextRequest(origin+"/api/membership/contact?v="+v, {
+  headers:{cookie:"yooco_session=test-"+person.id},
+}));
+assert.equal((await photo(buyer)).status,404);
+assert.equal((await photo(user)).status,200);
+assert.equal((await change({action:"open",version:"stale"})).status,409);
+assert.equal((await change({action:"open",version:v}, buyer)).status,403);
+assert.equal((await change({action:"open",version:v})).status,200);
+assert.equal((await change(prepare)).status,409);
+const status=await (await api.GET(req(buyer))).json();
+assert.equal(status.mode,"manual");
+assert.equal(status.contact,"/api/membership/contact?v="+v);
+const response=await photo(buyer);
+assert.equal(response.headers.get("cache-control"),"private, no-store");
+assert.deepEqual(Buffer.from(await response.arrayBuffer()),image);
+assert.equal((await photo({id:999})).status,401);
+assert.equal((await change({action:"close",version:v})).status,200);
+assert.equal((await photo(buyer)).status,404);
+assert.equal((await (await api.GET(req(buyer))).json()).mode,"preview");
+assert.equal((await quotaAccountById(buyer.id)).account.dailyLimit,30);
+console.log("membership contact checks passed");

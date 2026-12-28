@@ -47,12 +47,14 @@ if (!mcp.includes("requireAccount: true")) fail("MCP 不再要求登录账号");
 if (!faq.includes("未登录不能使用免费排版")) fail("常见问题还在写未登录每天免费");
 if (faq.includes("未登录每天免费 3 积分")) fail("常见问题还留着未登录免费积分");
 if (auth.includes("免登录试用工作台")) fail("登录页还在写免登录试用");
+if (!auth.includes("忘记密码") || !auth.includes('href="/forgot-password"')) fail("登录页没有忘记密码入口");
 
 const tsx = path.join(root, "node_modules/tsx/dist/cli.mjs");
 for (const script of [
   "scripts/check-account-admin.ts",
   "scripts/check-unlimited-uses.ts",
   "scripts/check-invite.ts",
+  "scripts/check-reset-password.ts",
 ]) {
   const result = spawnSync(process.execPath, [tsx, path.join(root, script)], {
     stdio: "inherit",

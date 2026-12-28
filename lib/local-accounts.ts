@@ -393,6 +393,72 @@ export async function loginAccount(input: { email: string; password: string }) {
   return { ok: true as const, email: user.email, name: user.name, sessionToken };
 }
 
+/** 重置密码发码前用。只回答这个邮箱有没有账号，不带出密码或其它资料。 */
+export async function accountEmailRegistered(email: string): Promise<boolean> {
+  const normalized = normalizeEmail(email);
+  if (!validEmail(normalized) || normalized.length > 120) return false;
+  const { doc } = await openDoc();
+  return doc.users.some((user) => user.email === normalized);
+}
+
+/**
+ * 验证码通过后改密码。管理员和普通账号走同一条路，不看等级、不限次数或后台名单。
+ * 改完清掉这个账号的旧登录，避免旧会话继续用。
+ */
+export async function resetAccountPassword(input: { email: string; password: string }) {
+  const email = normalizeEmail(input.email);
+  if (!validEmail(email) || email.length > 120) {
+    return { ok: false as const, status: 400, message: "请填写有效的邮箱。" };
+  }
+  if (input.password.length < 8) return { ok: false as const, status: 400, message: "密码至少 8 位。" };
+  const { doc, save } = await openDoc();
+  const user = doc.users.find((item) => item.email === email);
+  if (!user) return { ok: false as const, status: 400, message: "这个邮箱还没有注册，请先创建账户。" };
+  user.passwordHash = hashPassword(input.password);
+  doc.sessions = doc.sessions.filter((item) => item.userId !== user.id);
+  await save(doc);
+  return { ok: true as const };
+}
+
+/** 检查脚本用。正式注册不会走这里。 */
+export async function createAccountForTests(input: {
+  email: string;
+  name: string;
+  password: string;
+  unlimitedUses?: boolean;
+}) {
+  const email = normalizeEmail(input.email);
+  const { doc, save } = await openDoc();
+  const existing = doc.users.find((user) => user.email === email);
+  if (existing) {
+    existing.name = input.name;
+    existing.passwordHash = hashPassword(input.password);
+    if (input.unlimitedUses === true) existing.unlimitedUses = true;
+    else delete existing.unlimitedUses;
+    await save(doc);
+    return existing.id;
+  }
+  const id = doc.users.reduce((max, user) => Math.max(max, user.id), 0) + 1;
+  doc.users.push({
+    id,
+    email,
+    name: input.name,
+    passwordHash: hashPassword(input.password),
+    createdAt: new Date().toISOString(),
+    ...(input.unlimitedUses === true ? { unlimitedUses: true as const } : {}),
+  });
+  await save(doc);
+  return id;
+}
+
+/** 检查脚本用。只回答密码对不对，不返回哈希或明文。 */
+export async function accountPasswordMatchesForTests(email: string, password: string): Promise<boolean> {
+  const normalized = normalizeEmail(email);
+  const { doc } = await openDoc();
+  const user = doc.users.find((item) => item.email === normalized);
+  return Boolean(user && passwordMatches(password, user.passwordHash));
+}
+
 async function currentUserRecord(request?: Request): Promise<UserRecord | null> {
   const headerTokens = request ? sessionTokensFromHeader(request.headers.get("cookie")) : [];
   const tokens = headerTokens.length ? headerTokens : [await tokenFromCookieJar()].filter(Boolean);

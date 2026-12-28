@@ -267,6 +267,9 @@ export function AuthPage({ mode }: { mode: Mode }) {
                   </button>
                 </span>
                 {passwordError && <small className="auth-field-error" role="alert">{passwordError}</small>}
+                {!isRegister && (
+                  <small className="auth-field-hint auth-forgot-hint"><Link href="/forgot-password">忘记密码</Link></small>
+                )}
               </label>
               {isRegister && (
                 <label className={`auth-field${confirmError ? " is-invalid" : ""}`}>

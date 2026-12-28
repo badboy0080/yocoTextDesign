@@ -1,5 +1,13 @@
 # 历史交接记录
 
+### 2026-12-18 说明页去掉「第一期不做」
+
+- 想做什么：从 `/mcp-guide` 删掉末尾「第一期不做」整段。不改 MCP 接口、鉴权、积分和限流。只开预览 PR，不合并不部署。
+- 做成了什么：说明页末尾那一节（标题和两段正文）删掉，后面没有空标题或空卡片。开头「不做本地安装包」和领取钥匙里「第一期不允许未登录试用」留着。检查改成确认这一段不再出现在说明页上。文档统计已在 master，这次只合上交接日志，统计本身没改。
+- 改了哪些文件：`app/mcp-guide/page.tsx`、`scripts/check-mcp.js`、`docs/previews/mcp-guide/guide-day-no-phase1.png`、`docs/previews/mcp-guide/guide-night-no-phase1.png`、`handoff-log.md`、`handoff-archive.md`。
+- 如何验证：接到 master 后 `npm run check` 25 项通过。本地打开 `/mcp-guide`，白天整页和黑夜底部都停在「可以调用的工具」和页脚，没有「第一期不做」。没登录，没真调 DeepSeek，没扣积分。
+- 待办/风险：还没合并，还没部署。正式站 https://www.yoooco.com/mcp-guide 仍看得到这一段。
+
 ### 2026-12-18 工作台文档统计
 
 - 想做什么：给作者看字数、字符数、阅读时长。先放在右侧栏底部，阿超接着要求挪到文章纸面下面。复制稿里不要出现。只开预览 PR。

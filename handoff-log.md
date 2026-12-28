@@ -2,7 +2,7 @@
 
 ## 当前接手摘要
 
-重置密码预览（2026-12-28，未合并、未部署）：登录页加了「忘记密码」。用户到 `/forgot-password` 填注册邮箱，收取 6 位验证码后设置新密码，再用新密码登录。发码复用现有验证码库和腾讯云 SES，不新引邮件服务。管理员和普通账号走同一套，没有绕过邮箱验证的后门。验证码 5 分钟过期，用过作废。重置接口不回验证码，也不回明文密码。`npm run check`（29 项）已通过。截图在 `docs/previews/reset-password/`。本地用测试账号和模拟发信走通。没登录线上管理员，没给线上邮箱发信，没真调 DeepSeek，没扣积分。线上管理员密码没有被改。
+正式构建类型检查（2026-12-28，未合并、未部署）：#132 合进 master 后，EdgeOne 正式构建卡在 `scripts/check-reset-password.ts` 给 `NODE_ENV` 赋值。这个本地检查脚本没写进 `tsconfig.json` 的排除名单，Next 生产构建会扫到它。现在跟其它检查脚本一样排除，脚本本身没改。重置密码功能和检查都留着。`npm run build:edgeone` 通过，`npm run check`（29 项）通过，`npx tsx scripts/check-reset-password.ts` 通过。页面没改。没合并，没部署正式站。
 
 未登录不能免费排版（2026-12-25，未合并、未部署）：未登录点「优化排版」不再扣次，工作台引导去登录或注册。服务端 `GET/POST /api/normalize` 和 `POST /api/tools` 对未登录返回 401「请先登录或注册后再使用免费排版。」登录用户每天次数规则没改：没填额度仍是 3 次，邀请加成仍叠在外面。MCP 仍要 API Key，规则没改。`npm run check`（29 项）已通过。截图在 `docs/previews/login-layout/`。没登录，没真调 DeepSeek，没扣积分。正式站没动。
 
@@ -279,6 +279,14 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 
 ## 最近 5 次工作记录
 
+### 2026-12-28 正式构建不再被重置密码检查脚本挡住
+
+- 想做什么：#132 合进 master 后正式构建失败，正式站停在 #131。从当前 master 做最小修复，让 `npm run build:edgeone` 通过，同时保留重置密码功能和检查。不合并不部署。
+- 做成了什么：`scripts/check-reset-password.ts` 跟其它本地检查脚本一样，不参加 Next 的类型检查。脚本本身没改。登录、排版、主题没动。
+- 改了哪些文件：`tsconfig.json`、`handoff-log.md`、`handoff-archive.md`。
+- 如何验证：`npm run build:edgeone` 通过，类型检查完成，重置密码相关页面和接口都生成了。`npm run check` 29 项通过。`npx tsx scripts/check-reset-password.ts` 通过。`npx tsx scripts/check-otp.ts`、`check-session-cookie.ts`、`check-layout-history.ts`、`check-known-accounts.ts` 也通过。没有部署。
+- 待办/风险：还没合并，还没部署。正式站仍停在 #131，要等这条合进 master 并重新构建。`npx tsx scripts/check-seo.ts` 在当前 master 上本来就会失败，失败句是「首页首屏用张默短句」，这次没改。
+
 ### 2026-12-28 重置密码预览
 
 - 想做什么：阿超忘了管理员密码，要一版重置密码预览。登录页能进忘记密码，邮箱验证码通过后设新密码。不合并不部署，不改线上账号。
@@ -311,13 +319,6 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 - 如何验证：当时 `npm run check` 27 项通过。首页能打开表单并提交。未登录读站长接口会被拒绝。没登录阿超的真实账号，没真调 DeepSeek，没扣积分。
 - 待办/风险：当时按钮还是红底白字。后来按附图改成了发光眼睛。还没合并，还没部署。
 
-### 2026-12-18 说明页去掉「第一期不做」
-
-- 想做什么：从 `/mcp-guide` 删掉末尾「第一期不做」整段。不改 MCP 接口、鉴权、积分和限流。只开预览 PR，不合并不部署。
-- 做成了什么：说明页末尾那一节（标题和两段正文）删掉，后面没有空标题或空卡片。开头「不做本地安装包」和领取钥匙里「第一期不允许未登录试用」留着。检查改成确认这一段不再出现在说明页上。文档统计已在 master，这次只合上交接日志，统计本身没改。
-- 改了哪些文件：`app/mcp-guide/page.tsx`、`scripts/check-mcp.js`、`docs/previews/mcp-guide/guide-day-no-phase1.png`、`docs/previews/mcp-guide/guide-night-no-phase1.png`、`handoff-log.md`、`handoff-archive.md`。
-- 如何验证：接到 master 后 `npm run check` 25 项通过。本地打开 `/mcp-guide`，白天整页和黑夜底部都停在「可以调用的工具」和页脚，没有「第一期不做」。没登录，没真调 DeepSeek，没扣积分。
-- 待办/风险：还没合并，还没部署。正式站 https://www.yoooco.com/mcp-guide 仍看得到这一段。
 
 
 

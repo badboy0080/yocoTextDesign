@@ -2,6 +2,8 @@
 
 ## 当前接手摘要
 
+重置密码预览（2026-12-28，未合并、未部署）：登录页加了「忘记密码」。用户到 `/forgot-password` 填注册邮箱，收取 6 位验证码后设置新密码，再用新密码登录。发码复用现有验证码库和腾讯云 SES，不新引邮件服务。管理员和普通账号走同一套，没有绕过邮箱验证的后门。验证码 5 分钟过期，用过作废。重置接口不回验证码，也不回明文密码。`npm run check`（29 项）已通过。截图在 `docs/previews/reset-password/`。本地用测试账号和模拟发信走通。没登录线上管理员，没给线上邮箱发信，没真调 DeepSeek，没扣积分。线上管理员密码没有被改。
+
 未登录不能免费排版（2026-12-25，未合并、未部署）：未登录点「优化排版」不再扣次，工作台引导去登录或注册。服务端 `GET/POST /api/normalize` 和 `POST /api/tools` 对未登录返回 401「请先登录或注册后再使用免费排版。」登录用户每天次数规则没改：没填额度仍是 3 次，邀请加成仍叠在外面。MCP 仍要 API Key，规则没改。`npm run check`（29 项）已通过。截图在 `docs/previews/login-layout/`。没登录，没真调 DeepSeek，没扣积分。正式站没动。
 
 文章中间空行，以及选中斜杠块后删除（2026-12-23，未合并、未部署）：已接到含 #127、#128、#129 的 master。预览里这段还有字时，回车只分段；已经空的位置再按一次回车，插入一条空行。原文用单独一行 `<br>` 记住，复制到公众号是空段落。光标在空行上按退格会删掉它。点一下分隔、图片、引用框、重点框、图文头、双栏、三列、表格等整块，出现绿框，再按 Delete 或退格删掉；链接单独成行整段删，夹在句子里只删链接。没选中整块时 Delete 只删文字。删完可以 Ctrl+Z 撤销。说明页、反馈按钮都留着，墨封面没有加回来。`npm run check`（28 项）已通过。截图在 `docs/previews/blank-delete/`。没登录，没真调 DeepSeek，没扣积分，没在公众号后台真贴，正式站没动。
@@ -277,6 +279,14 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 
 ## 最近 5 次工作记录
 
+### 2026-12-28 重置密码预览
+
+- 想做什么：阿超忘了管理员密码，要一版重置密码预览。登录页能进忘记密码，邮箱验证码通过后设新密码。不合并不部署，不改线上账号。
+- 做成了什么：登录页密码框下有「忘记密码」。`/forgot-password` 填邮箱、收验证码、设新密码。发码走现有 `issueEmailCode` 和腾讯云 SES。没注册的邮箱也回同一句提示，避免被试出哪些邮箱有号。管理员不另开通道。
+- 改了哪些文件：`components/auth-page.tsx`、`components/reset-password-page.tsx`、`app/forgot-password/page.tsx`、`app/api/auth/reset-code/route.ts`、`app/api/auth/reset-password/route.ts`、`lib/local-accounts.ts`、`app/account.css`、`scripts/check-reset-password.ts`、`scripts/check-login-layout.js`、`docs/previews/reset-password/`、`handoff-log.md`、`handoff-archive.md`。
+- 如何验证：`npm run check` 29 项通过，另跑了 `npx tsx scripts/check-otp.ts`。本地测试账号：旧密码失效，新密码能登录，用过的验证码不能再用。截图在 `docs/previews/reset-password/`。没登录线上管理员，没给线上邮箱发信，没真调 DeepSeek，没扣积分。
+- 待办/风险：还没合并，还没部署。代码里看不到 `admin@yoooco.com` 这个邮箱能不能真正收信。正式站 SES 是否仍可用，要等合并部署后才能验。
+
 ### 2026-12-22 反馈按钮改成气泡 logo
 
 - 想做什么：阿超说 logo 不是正圆，眼睛也要小一点。继续改同一条分支、同一个 PR #129。不合并不部署。
@@ -309,12 +319,5 @@ Logo（2026-09-23，本地待部署）：折页 Y 图形与 Georgia 书刊字标
 - 如何验证：接到 master 后 `npm run check` 25 项通过。本地打开 `/mcp-guide`，白天整页和黑夜底部都停在「可以调用的工具」和页脚，没有「第一期不做」。没登录，没真调 DeepSeek，没扣积分。
 - 待办/风险：还没合并，还没部署。正式站 https://www.yoooco.com/mcp-guide 仍看得到这一段。
 
-### 2026-12-18 工作台文档统计
-
-- 想做什么：给作者看字数、字符数、阅读时长。先放在右侧栏底部，阿超接着要求挪到文章纸面下面。复制稿里不要出现。只开预览 PR。
-- 做成了什么：三项在文章区域下面、底部「恢复 / 导出 / 导入」上面，居中一行。右侧栏不再显示。数字只读原文框，切视图不会跳。
-- 改了哪些文件：`public/doc-stats.js`、`public/studio.html`、`public/studio-workspace.css`、`scripts/check-doc-stats.js`、`docs/previews/doc-stats/`、`handoff-log.md`、`handoff-archive.md`、`workUp.md`。
-- 如何验证：本机工作台：空稿 0 / 0 / 0秒；试用示例 1007 / 1220 / 2分31秒；文末加一句后 1015 / 1229 / 2分32秒，切回排版结果仍是这组。复制稿的 HTML 和纯文本都没有这三项。截图在 `docs/previews/doc-stats/`。没登录，没真调 DeepSeek，没扣积分。
-- 待办/风险：已合进 master `253ded5`，没有部署。没有贴进公众号后台。窄屏只看了样式，没有再截一张。
 
 

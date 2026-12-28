@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-export function AccountMenu() {
+export function AccountMenu({ loginHref = "/login" }: { loginHref?: string }) {
   const [email, setEmail] = useState("");
   const [open, setOpen] = useState(false);
 
@@ -39,7 +39,7 @@ export function AccountMenu() {
     location.href = "/login";
   }
 
-  if (!email) return <Link href="/login">登录</Link>;
+  if (!email) return <Link href={loginHref}>登录</Link>;
 
   return (
     <>

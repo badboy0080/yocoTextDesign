@@ -28,7 +28,7 @@ export function AccountLayout({
             <Link href="/works">精品模板</Link>
             <Link href="/studio.html">工作台 <ArrowUpRight size={14} aria-hidden="true" /></Link>
             {obsidian ? <SiteThemeSwitch /> : null}
-            <AccountMenu />
+            <AccountMenu loginHref={section === "会员订阅" ? "/login?next=/subscribe" : undefined} />
           </nav>
         </div>
       </header>

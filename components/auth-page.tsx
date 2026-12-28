@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
@@ -22,8 +22,14 @@ function nextAfterLogin(): string {
   return "/studio.html";
 }
 
+function watchLocation(refresh: () => void) {
+  window.addEventListener("popstate", refresh);
+  return () => window.removeEventListener("popstate", refresh);
+}
+
 export function AuthPage({ mode }: { mode: Mode }) {
   const isRegister = mode === "register";
+  const fromSubscribe = useSyncExternalStore(watchLocation, nextAfterLogin, () => "/studio.html") === "/subscribe";
   const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -161,7 +167,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
         setNotice(data.message || "暂时无法完成，请稍后再试。");
         return;
       }
-      location.href = isRegister ? "/studio.html" : nextAfterLogin();
+      location.href = isRegister && nextAfterLogin() !== "/subscribe" ? "/studio.html" : nextAfterLogin();
     } catch {
       setNotice("暂时无法连接本机账号服务。");
     } finally {
@@ -299,7 +305,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
             </div>
 
             <div className="auth-panel-bottom">
-              <p>{isRegister ? "已经有账户？" : "还没有账户？"} <Link href={isRegister ? "/login" : "/register"}>{isRegister ? "返回登录" : "创建账户"} ↗</Link></p>
+              <p>{isRegister ? "已经有账户？" : "还没有账户？"} <Link href={(isRegister ? "/login" : "/register") + (fromSubscribe ? "?next=/subscribe" : "")}>{isRegister ? "返回登录" : "创建账户"} ↗</Link></p>
               <Link className="account-secondary-button" href="/studio.html">先打开工作台 <ArrowRight size={17} aria-hidden="true" /></Link>
             </div>
           </section>

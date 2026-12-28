@@ -163,6 +163,7 @@ async function readQuotaAccount(request?: Request): Promise<Partial<QuotaAccount
     return await readAccountForQuota(request);
   } catch (error) {
     console.warn("[rate-limit] account check failed", error);
+    if (process.env.AFDIAN_BINDING_SECRET || process.env.YOOCO_VOUCHER_SECRET) throw quotaUnavailable("账号额度暂时无法读取，请稍后再试。");
     return null;
   }
 }

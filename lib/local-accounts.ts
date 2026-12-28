@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { appendAdminAudit, type AdminAuditEvent } from "./admin-audit";
 import { normalizeEmail, validEmail } from "./email-address";
 import { readInviteBonusMap, peekInviteBonus } from "./invite-store";
+import { memberRef, manualEnabled, membershipExpiry } from "./membership";
+import { MEMBER_LIMIT } from "./membership-plans";
 import { TRIAL_LIMIT } from "./trial-quota";
 
 export { normalizeEmail, validEmail };
@@ -459,11 +461,12 @@ export async function accountPasswordMatchesForTests(email: string, password: st
   return Boolean(user && passwordMatches(password, user.passwordHash));
 }
 
-async function currentUserRecord(request?: Request): Promise<UserRecord | null> {
+async function currentUserRecord(request?: Request, requirePersistent = false): Promise<UserRecord | null> {
   const headerTokens = request ? sessionTokensFromHeader(request.headers.get("cookie")) : [];
   const tokens = headerTokens.length ? headerTokens : [await tokenFromCookieJar()].filter(Boolean);
   if (!tokens.length) return null;
-  const { doc } = await openDoc();
+  const { doc, persistent } = await openDoc();
+  if (requirePersistent && !persistent) throw new Error("Account storage unavailable");
   const now = Date.now();
   for (const token of tokens) {
     const session = doc.sessions.find((item) => item.tokenHash === hashToken(token) && item.expiresAt > now);
@@ -472,6 +475,17 @@ async function currentUserRecord(request?: Request): Promise<UserRecord | null> 
     if (user) return user;
   }
   return null;
+}
+
+export async function currentBillingIdentity(request: Request) {
+  const user = await currentUserRecord(request, true);
+  return user ? { id: user.id, email: user.email, createdAt: user.createdAt } : null;
+}
+
+export async function billingIdentityExists(code: string) {
+  const { doc, persistent } = await openDoc();
+  if (!persistent) throw new Error("Account storage unavailable");
+  return doc.users.some(user => memberRef(user) === code);
 }
 
 export async function currentAccount(request?: Request) {
@@ -487,16 +501,20 @@ export type QuotaAccount = {
 
 /** 排版配额用。带上每日额度，不带密码。 */
 export async function currentQuotaAccount(request?: Request): Promise<QuotaAccount | null> {
-  const user = await currentUserRecord(request);
+  const user = await currentUserRecord(request, manualEnabled() || !!process.env.AFDIAN_BINDING_SECRET);
   if (!user) return null;
   return quotaAccountFromUser(user);
 }
 
-function quotaAccountFromUser(user: UserRecord): QuotaAccount {
+async function quotaAccountFromUser(user: UserRecord): Promise<QuotaAccount> {
+  let limit = user.dailyLimit;
+  if (!user.unlimitedUses && (limit ?? 0) < MEMBER_LIMIT && await membershipExpiry(user) > Date.now()) {
+    limit = MEMBER_LIMIT;
+  }
   return {
     id: user.id,
     ...(user.unlimitedUses === true ? { unlimitedUses: true } : {}),
-    ...(user.dailyLimit !== undefined ? { dailyLimit: user.dailyLimit } : {}),
+    ...(limit !== undefined ? { dailyLimit: limit } : {}),
   };
 }
 
@@ -522,7 +540,11 @@ export async function quotaAccountById(userId: number): Promise<
   }
   const user = opened.doc.users.find((item) => item.id === userId);
   if (!user) return { ok: false, reason: "missing" };
-  return { ok: true, account: quotaAccountFromUser(user) };
+  try {
+    return { ok: true, account: await quotaAccountFromUser(user) };
+  } catch {
+    return { ok: false, reason: "unavailable" };
+  }
 }
 
 export type ManagedAccount = {

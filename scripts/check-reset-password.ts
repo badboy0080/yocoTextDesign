@@ -91,7 +91,7 @@ assert(!/ADMIN_EMAILS|unlimitedUses|isAdminAccount/.test(resetCodeRoute + resetP
 assert(accounts.includes("管理员和普通账号走同一条路"), "改密码不能按管理员分开处理");
 
 enableMemoryOtpStoreForTests();
-process.env.NODE_ENV = "development";
+Object.assign(process.env, { NODE_ENV: "development" });
 clearMailEnv();
 
 const email = "reset-preview@example.com";

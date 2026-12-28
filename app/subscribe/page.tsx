@@ -1,6 +1,10 @@
-import { redirect } from "next/navigation";
+import { SubscribePage } from "@/components/subscribe-page";
 
-// 订阅先不对外展示。方案页组件还留在 components/subscribe-page.tsx，开通时再接回来。不收款。
+export const metadata = {
+  title: "会员订阅 · Yooco",
+  robots: { index: false, follow: false },
+};
+
 export default function SubscribeRoute() {
-  redirect("/");
+  return <SubscribePage />;
 }

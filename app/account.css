@@ -88,50 +88,8 @@
 .auth-panel-bottom p { margin: 0; color: var(--account-muted); font-size: 13px; }
 .auth-panel-bottom p a { margin-left: 4px; color: var(--account-link); font-weight: 700; text-decoration: none; }
 .auth-panel-bottom p a:hover { text-decoration: underline; }
-.subscribe-hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(250px, .65fr); gap: 48px; align-items: end; min-height: 400px; padding: 64px 0 58px; }
-.subscribe-hero-main h1 { margin: 24px 0 0; font-family: var(--yooco-font-display, Georgia, "Songti SC", serif); font-size: clamp(56px, 8vw, 106px); font-weight: 500; line-height: 1.02; letter-spacing: -.07em; }
-.subscribe-hero-main h1 em { color: var(--account-link); font-style: normal; }
-.subscribe-period { color: var(--account-link); }
-.subscribe-hero-side { display: grid; gap: 22px; padding-bottom: 8px; }
-.subscribe-hero-side p { max-width: 340px; margin: 0; color: var(--account-muted); font-size: 14px; line-height: 1.8; }
-.subscribe-issue { display: flex; align-items: baseline; gap: 10px; font-family: var(--yooco-font-mono, ui-monospace, monospace); font-size: 20px; font-weight: 700; letter-spacing: .04em; }
-.subscribe-issue small { color: var(--account-muted); font-family: inherit; font-size: 11px; font-weight: 600; letter-spacing: .08em; }
-.subscribe-plans { padding: 34px 0 64px; border-top: 1px solid var(--account-line); }
-.subscribe-section-top { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
-.subscribe-section-top h2 { margin: 0; font-family: var(--yooco-font-display, Georgia, "Songti SC", serif); font-size: clamp(26px, 3vw, 38px); font-weight: 500; letter-spacing: -.04em; }
-.subscribe-section-top > span { color: var(--account-muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; }
-.subscribe-billing { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin: 30px 0 20px; color: var(--account-muted); font-size: 13px; }
-.subscribe-billing-controls { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--account-line); border-radius: var(--yooco-radius-md, 8px); background: var(--yooco-color-soft, #edf2e8); }
-.subscribe-billing-controls button { min-height: 36px; padding: 0 13px; border: 0; border-radius: 6px; background: transparent; color: var(--account-muted); cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; }
-.subscribe-billing-controls button.is-active { background: var(--yooco-color-surface, #fff); color: var(--account-ink); box-shadow: 0 1px 4px rgb(32 37 31 / 10%); }
-.subscribe-billing-controls button span { margin-left: 4px; color: var(--account-link); font-size: 11px; }
-.subscribe-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.subscribe-card { display: flex; flex-direction: column; min-height: 500px; padding: clamp(24px, 3vw, 36px); border: 1px solid var(--account-line); border-radius: var(--yooco-radius-lg, 12px); background: var(--yooco-color-surface, #fff); }
-.subscribe-card-pro { border-color: #a6c494; background: var(--yooco-color-soft, #edf2e8); }
-.subscribe-card-top { display: flex; justify-content: space-between; align-items: start; margin-bottom: 56px; color: var(--account-muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; }
-.subscribe-card-symbol { color: var(--account-link); font-family: var(--yooco-font-mono, ui-monospace, monospace); font-size: 14px; }
-.subscribe-card h3 { margin: 0; font-family: var(--yooco-font-display, Georgia, "Songti SC", serif); font-size: clamp(28px, 3vw, 40px); font-weight: 500; letter-spacing: -.04em; }
-.subscribe-card-description { min-height: 44px; margin: 8px 0 0; color: var(--account-muted); font-size: 14px; line-height: 1.6; }
-.subscribe-price { display: flex; align-items: baseline; gap: 7px; margin: 24px 0; }
-.subscribe-price strong { font-family: var(--yooco-font-display, Georgia, "Songti SC", serif); font-size: clamp(42px, 5vw, 64px); font-weight: 500; letter-spacing: -.06em; line-height: 1; }
-.subscribe-price span { color: var(--account-muted); font-size: 13px; }
-.subscribe-features { display: grid; gap: 12px; min-height: 106px; margin: 0 0 28px; padding: 20px 0 0; border-top: 1px solid var(--account-line); list-style: none; }
-.subscribe-features li { display: flex; align-items: flex-start; gap: 9px; color: var(--account-muted); font-size: 13px; line-height: 1.5; }
-.subscribe-features svg { flex: none; margin-top: 2px; color: var(--account-link); }
-.subscribe-card > .account-secondary-button, .subscribe-card > .account-primary-button { width: 100%; margin-top: auto; }
-.subscribe-card > .account-primary-button:disabled { opacity: .72; cursor: not-allowed; transform: none; }
-.subscribe-disclosure { max-width: 750px; margin: 18px 0 0; color: var(--account-muted); font-size: 12px; line-height: 1.7; }
-.subscribe-bottom { display: grid; grid-template-columns: minmax(120px, .35fr) minmax(0, 1fr) minmax(220px, .55fr); gap: 32px; align-items: end; min-height: 300px; padding: 56px 0 64px; border-top: 1px solid var(--account-line); }
-.subscribe-bottom-label { align-self: start; color: var(--account-link); font-size: 11px; font-weight: 700; letter-spacing: .1em; }
-.subscribe-bottom h2 { margin: 0; font-family: var(--yooco-font-display, Georgia, "Songti SC", serif); font-size: clamp(38px, 4.8vw, 64px); font-weight: 500; line-height: 1.1; letter-spacing: -.06em; }
-.subscribe-bottom-details { display: grid; gap: 24px; }
-.subscribe-bottom-details p { margin: 0; color: var(--account-muted); font-size: 14px; line-height: 1.8; }
-.subscribe-bottom-details a { width: max-content; display: inline-flex; align-items: center; gap: 8px; padding-bottom: 7px; border-bottom: 1px solid var(--account-link); color: var(--account-link); font-size: 14px; font-weight: 700; text-decoration: none; }
 @media (max-width: 820px) {
   .auth-grid { grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr); gap: 36px; }
-  .subscribe-hero { gap: 28px; }
-  .subscribe-bottom { grid-template-columns: 1fr 1fr; }
-  .subscribe-bottom-label { grid-column: 1 / -1; }
 }
 @media (max-width: 680px) {
   .account-container { width: min(100% - 32px, 560px); }
@@ -145,14 +103,6 @@
   .auth-panel { width: 100%; }
   .account-footer-inner { flex-wrap: wrap; padding-block: 18px; }
   .account-footer-inner span:nth-child(2) { display: none; }
-  .subscribe-hero { grid-template-columns: 1fr; gap: 30px; min-height: 0; padding: 48px 0; }
-  .subscribe-hero-main h1 { font-size: clamp(52px, 14vw, 78px); }
-  .subscribe-hero-side { grid-template-columns: auto 1fr; align-items: end; gap: 20px; }
-  .subscribe-card-grid { grid-template-columns: 1fr; }
-  .subscribe-card { min-height: 0; }
-  .subscribe-card-top { margin-bottom: 38px; }
-  .subscribe-bottom { grid-template-columns: 1fr; gap: 20px; min-height: 0; padding: 48px 0; }
-  .subscribe-bottom-label { grid-column: auto; }
 }
 @media (max-width: 420px) {
   .auth-email-row { gap: 6px; }
@@ -165,17 +115,12 @@
   .auth-editorial-top { font-size: 9px; }
   .auth-editorial h1 { font-size: 39px; }
   .account-tail { font-size: 9px; letter-spacing: .03em; }
-  .subscribe-hero-main h1 { font-size: 49px; }
-  .subscribe-hero-side { grid-template-columns: 1fr; gap: 10px; }
-  .subscribe-billing { align-items: flex-start; flex-direction: column; }
-  .subscribe-card { padding: 22px; }
-  .subscribe-section-top > span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .account-app *, .account-app *::before, .account-app *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
-/* 登录、常见问题和答案页外壳。跟工作台同一套暖米 / 暖黑。订阅页不走这里。 */
+/* 登录、常见问题和答案页外壳。跟工作台同一套暖米 / 暖黑。 */
 html[data-site] body:has(.account-app.is-obsidian) {
   background: var(--site-canvas);
   color: var(--site-ink);

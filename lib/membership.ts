@@ -43,9 +43,10 @@ export function membership(receipts: Receipt[]) {
 }
 
 // 每笔订单只创建一次。先锁定原始归属和时间，再补账号索引，中途失败可原样重试。
-export async function paymentLedger(): Promise<Ledger> {
+export type LedgerStore = "yooco-membership" | "yooco-membership-checks";
+export async function paymentLedger(name: LedgerStore = "yooco-membership"): Promise<Ledger> {
   const { getStore } = await import("@edgeone/pages-blob");
-  const store = await getStore("yooco-membership");
+  const store = await getStore(name);
   return {
     async record(trade, receipt) {
       const key = "orders/" + trade;

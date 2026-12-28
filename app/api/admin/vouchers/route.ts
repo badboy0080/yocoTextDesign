@@ -1,3 +1,4 @@
+import { validMembershipRequest } from "@/lib/membership-request";
 import { currentBillingIdentity, adminEmailSet, billingIdentityExists } from "@/lib/local-accounts";
 import { PLANS } from "@/lib/membership-plans";
 import { manualEnabled } from "@/lib/membership";
@@ -9,8 +10,7 @@ function respond(message: string, status: number, voucher?: string) {
 
 export async function POST(request: Request) {
   if (!manualEnabled()) return respond("未开放兑换。", 404);
-  if (request.headers.get("origin") !== new URL(request.url).origin ||
-      request.headers.get("content-type")?.split(";")[0] !== "application/json") return respond("请求来源无效。", 403);
+  if (!validMembershipRequest(request)) return respond("请求来源无效。", 403);
   try {
     const user = await currentBillingIdentity(request);
     if (!user || !adminEmailSet().has(user.email)) return respond("仅指定站长可发码。", 403);

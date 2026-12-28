@@ -151,7 +151,7 @@ html[data-site="night"] .mb-card.tier-1 {
   .mb-dialog { padding:24px 20px; }
   .mb-code code { font-size:12px; }
 }
-.mb-dialog .mb-qr { display:block; margin: 8px auto 20px; object-fit:contain; background:white; border-radius:12px; padding:6px; }
+.mb-dialog .mb-qr { display:block; width:min(236px,100%); height:auto; margin: 8px auto 6px; object-fit:contain; background:white; border-radius:12px; padding:6px; }
 .mb-dialog form input { min-width:0; flex:1; color:inherit; }
 .mb-dialog form button { min-height:36px; flex:none; font-weight:600; }
 .mb-price { min-height:50px; }
@@ -160,3 +160,5 @@ html[data-site="night"] .mb-card.tier-1 {
   .mb-page *, .mb-dialog[open] { transition:none !important; animation:none !important; }
   .mb-card:hover .mb-book, .mb-card:focus-within .mb-book, .mb-button:hover, .mb-button:active { transform:none; }
 }
+.mb-dialog .mb-save { display:block; text-align:center; color:var(--site-muted); font-size:12px; margin-bottom:14px; text-decoration:underline; text-underline-offset:3px; }
+.mb-dialog { max-height:92dvh; overflow-y:auto; overscroll-behavior:contain; }

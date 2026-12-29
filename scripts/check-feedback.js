@@ -54,6 +54,18 @@ if (css.includes("border-radius: 50%") || css.includes("drop-shadow")) fail("反
 if (css.includes("#A63A2B") && css.includes(".yooco-feedback-fab:hover")) fail("反馈按钮不要再做成红色圆底");
 if (!css.includes("position: fixed") || !css.includes("right:")) fail("反馈按钮没有固定在右下角");
 if (!css.includes(".ol-dock")) fail("首页底部试用条没有给反馈按钮让位");
+if (!widget.includes("yoocoFeedbackFill") || !widget.includes("linearGradient")) fail("反馈按钮要加上同色系渐变");
+if (!widget.includes("#f4ff7a") || !widget.includes("#9ad400")) fail("反馈按钮渐变要留在荧光绿这一系");
+if (!widget.includes("DRAG_THRESHOLD")) fail("反馈按钮拖动和点击要分开");
+if (!widget.includes("yooco-feedback-fab-pos") || !widget.includes("localStorage")) fail("拖开后的位置要记在浏览器本地");
+if (!widget.includes("BOUNCE_MIN_MS = 10000") || !widget.includes("BOUNCE_MAX_MS = 20000")) fail("弹跳间隔要在 10 到 20 秒之间随机");
+if (!widget.includes("Math.random()")) fail("弹跳间隔要随机");
+if (!css.includes("yooco-feedback-q-bounce")) fail("反馈按钮要有 Q 弹动画");
+if (!css.includes("is-dragging")) fail("拖动时不要让弹跳影响移动");
+if (!css.includes("touch-action: none")) fail("触摸拖动时不要带动页面滚动");
+const reducedFab = css.split("prefers-reduced-motion: reduce")[1] || "";
+if (!reducedFab.includes("animation: none")) fail("减少动态效果时不要播放弹跳");
+if (!studio.includes("feedback-v5")) fail("工作台反馈按钮缓存没有更新");
 if (!adminApi.includes("isAdminAccount") || !adminImage.includes("isAdminAccount")) fail("反馈查看接口没有限制管理员");
 if (!adminPage.includes("isAdminAccount")) fail("反馈查看页没有限制管理员");
 if (publicApi.includes("isAdminAccount") || publicApi.includes("currentAccount")) fail("提交反馈不应要求登录");

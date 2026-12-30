@@ -1,49 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-labelledby="title desc">
-  <title id="title">Yooco WeChat Style Lab</title>
-  <desc id="desc">Paste an article, let AI choose a theme and parameters, then copy WeChat-ready HTML. Right side shows six theme specimens.</desc>
-  <defs>
-    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#F7F4EC"/>
-      <stop offset="100%" stop-color="#EDE8DC"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="380" rx="28" fill="url(#paper)"/>
-  <rect x="24" y="24" width="1152" height="332" rx="22" fill="none" stroke="#D9D2C3" stroke-width="1.5"/>
-  <rect x="64" y="56" width="44" height="44" rx="12" fill="#141414"/>
-  <text x="86" y="87" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="26" font-weight="800" fill="#C8F000">Y</text>
-  <text x="122" y="74" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" letter-spacing="2" fill="#7A7468">WECHAT STYLE LAB</text>
-  <text x="122" y="112" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="52" font-weight="800" fill="#141414">Yooco</text>
-  <text x="64" y="172" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="26" font-weight="600" fill="#2A2A2A">把一篇好文章，排成读者愿意读完的样子</text>
-  <text x="64" y="212" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="20" fill="#5C574C">粘贴原文 → AI 选主题与参数 → 一键复制进微信</text>
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#6E675C">
-    <text x="64" y="268">repo · yocoTextDesign</text>
-    <text x="64" y="296">6 themes · classic lab · WeChat-ready HTML</text>
-  </g>
-  <g transform="translate(720 54)">
-    <rect x="18" y="18" width="360" height="250" rx="18" fill="#FFFFFF" stroke="#D9D2C3" stroke-width="1.5"/>
-    <text x="42" y="58" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="18" font-weight="700" fill="#141414">精选主题</text>
-    <text x="42" y="84" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#8A8578">THEME SPECIMENS</text>
-    <g transform="translate(42 100)">
-      <rect width="16" height="16" rx="4" fill="#0a9d75"/>
-      <text x="28" y="13" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="17" fill="#2A2A2A">清氧绿</text>
-      <text x="200" y="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#8A8578">教程</text>
-      <rect y="28" width="16" height="16" rx="4" fill="#d43d33"/>
-      <text x="28" y="41" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="17" fill="#2A2A2A">朱白评论</text>
-      <text x="200" y="41" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#8A8578">观点</text>
-      <rect y="56" width="16" height="16" rx="4" fill="#52525b"/>
-      <text x="28" y="69" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="17" fill="#2A2A2A">素墨</text>
-      <text x="200" y="69" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#8A8578">长文</text>
-      <rect y="84" width="16" height="16" rx="4" fill="#476055"/>
-      <text x="28" y="97" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="17" fill="#2A2A2A">静山</text>
-      <text x="200" y="97" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#8A8578">随笔</text>
-      <rect y="112" width="16" height="16" rx="4" fill="#0f9d8a"/>
-      <text x="28" y="125" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="17" fill="#2A2A2A">票据卡</text>
-      <text x="200" y="125" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#8A8578">清单</text>
-      <rect y="140" width="16" height="16" rx="4" fill="#1e1f23"/>
-      <rect x="2" y="142" width="12" height="12" rx="2" fill="#e07b2c"/>
-      <text x="28" y="153" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif" font-size="17" fill="#2A2A2A">手札橙</text>
-      <text x="200" y="153" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#8A8578">复盘</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="194" viewBox="0 0 1200 194" role="img" aria-labelledby="title description">
+  <title id="title">Yooco · 公众号排版工作台</title>
+  <desc id="description">Yooco 的荧光绿对话气泡与字标，右侧用编辑选区标出「排版」二字。</desc>
+  <rect width="1200" height="194" rx="18" fill="#191a18"/>
+  <g id="yooco" transform="translate(41 36) scale(.93)">
+    <g transform="translate(0 8)">
+      <path d="M16 57C16 24 41 11 78 11C118 11 143 23 143 57C143 82 128 101 103 112C96 115 93 113 96 105C100 92 90 93 77 94C39 98 16 84 16 57Z" fill="#ccff00"/>
+      <ellipse cx="61" cy="57" rx="7.5" ry="14"/>
+      <ellipse cx="97" cy="57" rx="7.5" ry="14"/>
+    </g>
+    <g transform="translate(175 23)" fill="none" stroke="#f9f7ed" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 8L44 39L75 8M44 39V77"/>
+      <circle cx="114" cy="52" r="25"/>
+      <circle cx="187" cy="52" r="25"/>
+      <path d="M278 34A25.456 25.456 0 1 0 278 70"/>
+      <circle cx="333" cy="52" r="25"/>
     </g>
   </g>
-  <rect x="64" y="328" width="72" height="6" rx="3" fill="#C8F000"/>
+  <g id="column-rule" stroke="#87887e" stroke-width="2">
+    <path d="M588 97H722M588 89V105M722 89V105"/>
+  </g>
+  <g id="type-specimen" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600" font-size="44" fill="#f9f7ed" letter-spacing="2">
+    <text x="762" y="113">公众号</text>
+    <rect x="909" y="65" width="108" height="64" fill="#ccff00"/>
+    <path d="M909 55V129M1017 65V139" stroke="#ccff00" stroke-width="3"/>
+    <circle cx="909" cy="53" r="6" fill="#ccff00"/>
+    <circle cx="1017" cy="141" r="6" fill="#ccff00"/>
+    <text x="918" y="113" fill="#191a18">排版</text>
+    <text x="1027" y="113">工作台</text>
+  </g>
 </svg>

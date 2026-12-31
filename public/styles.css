@@ -2184,6 +2184,48 @@ input[type="range"]::-moz-range-thumb { width: 13px; height: 13px; border: 2px s
   opacity: 1;
 }
 
+/* ---------- 商业 business：深灰底、浅灰正文、亮橙加粗小节标题 ---------- */
+.article-page[data-theme="business"] {
+  color-scheme: dark;
+  background-color: #191919;
+}
+.article-page[data-theme="business"] h2,
+.article-page[data-theme="business"] .section-title {
+  color: var(--title-color, #fe4706);
+  font-style: normal;
+}
+.article-page[data-theme="business"][data-heading-style="line"] .section-title {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.article-page[data-theme="business"] .article-content .article-image,
+.article-page[data-theme="business"] .article-content .article-image figcaption {
+  text-align: left;
+}
+.article-page[data-theme="business"] .article-content .article-image figcaption {
+  color: var(--muted-color, #989898);
+  font-size: var(--caption-size, 12px);
+}
+.article-page[data-theme="business"] .content-card,
+.article-page[data-theme="business"] .quote-card,
+.article-page[data-theme="business"] .steps-block,
+.article-page[data-theme="business"] .stat-block {
+  border: 1px solid var(--border-color, #333333);
+  color: var(--text-color, #989898);
+}
+.article-page[data-theme="business"] .content-card,
+.article-page[data-theme="business"] .steps-block {
+  background: var(--card-color, #222222);
+}
+.article-page[data-theme="business"] .quote-card {
+  background: var(--quote-color, #1f1f1f);
+}
+.article-page[data-theme="business"] .article-content .inline-code,
+.article-page[data-theme="business"] .article-content .article-code {
+  background: var(--code-background, #141414);
+  color: var(--code-color, #d4d4d4);
+}
+
 /* 涂鸦分隔仍用原来的分隔线位置。主题给细线写的高度和虚线，不能把图画扁。 */
 .article-page .article-divider.doodle-divider,
 .article-page .emoji-rule.doodle-divider {

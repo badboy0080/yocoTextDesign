@@ -4058,7 +4058,7 @@ function buildCopyHtml() {
     }
     if (kind === "outline") return `${base}padding:${state.cardPadding}px;border:${state.cardBorderWidth}px solid ${state.accentColor};border-radius:${state.cardRadius}px;background-color:transparent;`;
     if (kind === "soft") {
-      const edge = state.theme === "nocturne" ? `border:1px solid ${state.borderColor};` : "border:0;";
+      const edge = state.theme === "nocturne" || state.theme === "business" ? `border:1px solid ${state.borderColor};` : "border:0;";
       return `${base}padding:${state.cardPadding}px;${edge}border-radius:${state.cardRadius}px;background-color:${bgColor};`;
     }
     if (kind === "band") return `${base}padding:0 0 ${state.cardPadding}px;border:0;border-radius:${state.cardRadius}px;overflow:hidden;background-color:${bgColor};`;

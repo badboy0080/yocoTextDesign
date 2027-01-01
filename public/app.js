@@ -3144,7 +3144,7 @@ function nextNormalizeAssignment() {
   if (awaitingContentPick) return { mode: "choose" };
   const pool = typeof THEME_IDS !== "undefined"
     ? THEME_IDS
-    : ["fresh", "mono", "serene", "stub", "editorial", "nocturne", "citrus", "playful", "grunge", "flat", "newsprint", "bauhaus", "emoji", "texture", "island", "classic"];
+    : ["fresh", "mono", "serene", "stub", "editorial", "nocturne", "citrus", "playful", "grunge", "flat", "newsprint", "bauhaus", "emoji", "texture", "island", "business", "classic"];
   const theme = pool[Math.floor(Math.random() * pool.length)];
   return { mode: "fixed", theme };
 }
@@ -3983,11 +3983,12 @@ function buildCopyHtml() {
   const textStyle = `margin:0 0 ${state.paragraphSpacing}px;color:${state.textColor};font-size:${state.fontSize}px;line-height:${state.lineHeight};letter-spacing:${state.letterSpacing}px;text-align:${bodyAlign};text-indent:${state.textIndent}em;`;
   const headingStyle = (level) => {
     const size = getHeadingSize(level);
-    const headingInk = state.theme === "nocturne" ? titleColor : state.textColor;
+    const headingInk = state.theme === "nocturne" || state.theme === "business" ? titleColor : state.textColor;
     const nightItalic = isDeepNight && state.theme !== "nocturne" ? "font-style:italic;" : "";
     const base = `margin:${state.headingSpacingBefore}px 0 ${state.headingSpacingAfter}px;color:${headingInk};font-size:${size}px;line-height:${state.headingLineHeight};font-weight:${state.headingWeight};letter-spacing:${headingLetterSpacingCss()};${nightItalic}`;
     let style = `${base}padding-left:12px;border-left:4px solid ${state.accentColor};`;
-    if (headingKind === "line") {
+    if (state.theme === "business") style = base;
+    else if (headingKind === "line") {
       const rule = state.theme === "newsprint" ? `3px solid ${state.borderColor}` : `1px solid ${state.accentColor}`;
       style = `${base}padding-bottom:8px;border-bottom:${rule};`;
     }
@@ -4057,7 +4058,7 @@ function buildCopyHtml() {
     }
     if (kind === "outline") return `${base}padding:${state.cardPadding}px;border:${state.cardBorderWidth}px solid ${state.accentColor};border-radius:${state.cardRadius}px;background-color:transparent;`;
     if (kind === "soft") {
-      const edge = state.theme === "nocturne" ? `border:1px solid ${state.borderColor};` : "border:0;";
+      const edge = state.theme === "nocturne" || state.theme === "business" ? `border:1px solid ${state.borderColor};` : "border:0;";
       return `${base}padding:${state.cardPadding}px;${edge}border-radius:${state.cardRadius}px;background-color:${bgColor};`;
     }
     if (kind === "band") return `${base}padding:0 0 ${state.cardPadding}px;border:0;border-radius:${state.cardRadius}px;overflow:hidden;background-color:${bgColor};`;
@@ -4258,7 +4259,8 @@ function buildCopyHtml() {
         const dataAttrs = meta
           ? ` data-w="${meta.width}"${meta.ratio ? ` data-ratio="${meta.ratio}"` : ""}`
           : "";
-        return `<section style="margin:22px 0 26px;text-align:center;"><img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt)}"${dataAttrs} style="display:block;width:100%;max-width:100%;height:auto;margin:0 auto;border-radius:${state.imageRadius}px;" /><p style="margin:7px 0 0;color:${mutedColor};font-size:${state.captionSize}px;line-height:1.6;text-align:center;">${escapeHtml(item.alt || "文章配图")}</p></section>`;
+        const captionAlign = state.theme === "business" ? "left" : "center";
+        return `<section style="margin:22px 0 26px;text-align:${captionAlign};"><img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt)}"${dataAttrs} style="display:block;width:100%;max-width:100%;height:auto;margin:0 auto;border-radius:${state.imageRadius}px;" /><p style="margin:7px 0 0;color:${mutedColor};font-size:${state.captionSize}px;line-height:1.6;text-align:${captionAlign};">${escapeHtml(item.alt || "文章配图")}</p></section>`;
       }
       if (state.showImage) {
         return `<section style="${imageBoxStyle}"><p style="margin:0;color:inherit;text-align:center;">${escapeHtml(item.alt || "图片待补")}</p></section>`;

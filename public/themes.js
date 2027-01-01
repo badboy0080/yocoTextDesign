@@ -20,7 +20,7 @@ const ARTICLE_TYPES = {
   caseStudy: { label: "案例实战 / 复盘" },
 };
 
-/* 十五套精选主题。classic 不在这里，沿用旧的 4 方向 11 皮肤体系。 */
+/* 十六套精选主题。classic 不在这里，沿用旧的 4 方向 11 皮肤体系。 */
 const THEMES = {
   // 清氧绿：教程测评，明亮高效，信息密度高
   fresh: {
@@ -550,9 +550,44 @@ const THEMES = {
       caseStudy: { core: ["paragraph", "list"], accent: ["quote", "highlight"] },
     },
   },
+
+  // 商业：深灰底、浅灰正文、亮橙加粗小节标题。图注小号灰色、靠左。适合商业评论、产品评测、行业观察。
+  business: {
+    label: "商业",
+    en: "BUSINESS",
+    primary: "#fe4706",
+    fit: "商业评论 · 产品评测 · 行业观察",
+    params: {
+      styleVariant: "standard",
+      textColor: "#989898", accentColor: "#fe4706",
+      highlightColor: "#3a241c", highlightTextColor: "#fe4706",
+      cardColor: "#222222", quoteColor: "#1f1f1f", cardTitleColor: "#fe4706",
+      pageColor: "#191919", linkColor: "#fe4706",
+      codeBackground: "#141414", codeColor: "#d4d4d4", dividerColor: "#333333",
+      mutedColor: "#989898", titleColor: "#fe4706", borderColor: "#333333",
+      bodyFont: "system", headingFont: "system", textAlign: "left",
+      fontSize: 16, lineHeight: 1.9, letterSpacing: 0.2, paragraphSpacing: 28,
+      titleSize: 28, headingSize: 26, subheadingSize: 22, minorHeadingSize: 18,
+      headingWeight: 800, headingLineHeight: 1.4, headingLetterSpacing: 0,
+      headingSpacingBefore: 42, headingSpacingAfter: 16,
+      headingStyle: "line", cardStyle: "soft", listStyle: "dot",
+      highlightStyle: "underline", cardRadius: 12, imageRadius: 14, cardPadding: 20,
+      captionSize: 12,
+      showDivider: true,
+    },
+    recipe: {
+      opinion: { core: ["paragraph", "quote"], accent: ["card", "highlight"] },
+      tutorial: { core: ["paragraph", "list"], accent: ["card", "quote"] },
+      checklist: { core: ["list", "card"], accent: ["paragraph"] },
+      interview: { core: ["paragraph", "quote"], accent: ["card"] },
+      dataReport: { core: ["paragraph", "list"], accent: ["stat", "card"] },
+      lifestyle: { core: ["paragraph", "quote"], accent: ["card"] },
+      caseStudy: { core: ["paragraph", "list", "card"], accent: ["quote"] },
+    },
+  },
 };
 
-const THEME_ORDER = ["fresh", "mono", "serene", "stub", "editorial", "nocturne", "citrus", "playful", "grunge", "flat", "newsprint", "bauhaus", "emoji", "texture", "island"];
+const THEME_ORDER = ["fresh", "mono", "serene", "stub", "editorial", "nocturne", "citrus", "playful", "grunge", "flat", "newsprint", "bauhaus", "emoji", "texture", "island", "business"];
 const THEME_IDS = THEME_ORDER.concat(["classic"]);
 const ARTICLE_TYPE_IDS = Object.keys(ARTICLE_TYPES);
 
